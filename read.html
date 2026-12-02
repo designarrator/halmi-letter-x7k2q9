@@ -25,6 +25,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 16px calc(12px
 .msg{padding:120px 20px;text-align:center;font:17px/32px var(--serif)}
 /* 12/3 결제 뒤 1·2번 화면 규격(키트): 글자 20/15/13 + 버튼 17·56, 좌우 20, 덩어리 사이 32·24·16 */
 .cap2{padding:32px 20px 0;line-height:30px}.mfl{margin:32px 20px 0!important}.mfl input{font-size:15px!important}.agr{margin:16px 20px 0!important;gap:8px!important;font-size:13px!important;line-height:19px!important;align-items:start}.prog{margin:24px 20px 0!important}.mnote{margin:16px 20px 0!important}nav{padding-left:20px!important;padding-right:20px!important}nav button{height:56px!important;font-size:17px!important}
+.bf .mfl{margin-top:24px!important}.bf .mfl:first-child{margin-top:32px!important}.bf input,.bf select,.bf textarea{width:100%;min-height:56px;padding:0 16px;border:2px solid #1d1d1d;border-radius:0;background:#fff;font-size:15px;line-height:24px;color:var(--ink);box-sizing:border-box;font-family:var(--sans)}.bf textarea{padding:16px;resize:none}.bf input:disabled{background:#F4EFE7}.bf2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.bseg{display:flex;gap:8px}.bseg button{min-width:72px;height:56px;padding:0 16px;border:2px solid #1d1d1d;background:#fff;font-size:15px;color:var(--ink)}.bseg button.on{background:#1d1d1d;color:#fff}#xg button{flex:1}.berr{margin:16px 20px 0;min-height:19px;font-size:13px;line-height:19px;color:var(--red)}.bf{padding-bottom:120px}.bf .mfl b{margin-bottom:8px}.bf .mfl small{margin:-4px 0 8px}
 </style></head><body>
 <div class="bar" id="bar" hidden><div><button id="home">목차</button><span id="bt"></span><span></span></div><i><b id="bp"></b></i></div><main id="m"><p class="msg">할미가 처방전을 펴는 중이란다.</p></main><nav id="nav" hidden></nav>
 <script>
@@ -79,6 +80,39 @@ function sumCard() {
   const cau = (S.caution || []).map((c) => `${esc(c.label)}${c.days?.length ? ` <small>${c.days.map((d) => esc(dd(c.label, d))).join(", ")}</small>` : ""}`).join("<br>");
   return `<section class="sum"><p class="sh">이것만 먼저 보거라.<br><em>자세한 건 뒤에 다 적어 두었다.</em></p>${S.verdict ? `<div class="sb"><p class="sl">네가 물은 것</p><p class="sq">${esc(ASK || "")}</p><p class="sv">${esc(S.verdict.replace(/\n/g, " "))}</p></div>` : ""}<div class="sb"><div class="sr"><span>좋은 달</span><b>${esc((S.good || []).join(", ") || "-")}</b></div><div class="sr"><span>조심할 달</span><b>${cau || "-"}</b></div></div>${(S.todo || []).length ? `<div class="sb"><p class="sl">할미가 꼭 시키는 세 가지</p><ol class="st">${S.todo.map((t, k) => `<li><i>${k + 1}</i><span>${esc(t)}</span></li>`).join("")}</ol></div>` : ""}</section>`;
 }
+
+/* 12/3 다른 기기에서 열었을 때 생일을 다시 넣는 화면(결과 화면 입력과 같은 값) */
+const LVS = [["솔로", "솔로"], ["썸타는중", "썸타는 중"], ["짝사랑중", "짝사랑 중"], ["연애중", "연애 중"], ["기혼", "기혼"]], LLS = ["3개월 미만", "3개월 ~ 1년", "1년 ~ 3년", "3년 ~ 5년", "5년 이상"];
+function askBirth() {
+  return new Promise((done) => {
+    $("#bar").hidden = true;
+    $("#m").innerHTML = `<div class="hero"><img src="img/y/R6b.jpg" alt=""></div><p class="cap cap2">결제를 확인했단다.<br><em>여기엔 네 생일이 없구나.</em></p>
+<div class="bf">
+<label class="mfl"><b>이름</b><input id="xn" maxlength="10" autocomplete="name" placeholder="홍길동"></label>
+<div class="mfl"><b>생년월일</b><div class="bf2"><input id="xd" inputmode="numeric" maxlength="10" placeholder="예: 1995.10.20"><div class="bseg" id="xc"><button type="button" data-v="solar" class="on">양력</button><button type="button" data-v="lunar">음력</button></div></div></div>
+<div class="mfl"><b>태어난 시간</b><div class="bf2"><input id="xt" inputmode="numeric" maxlength="5" placeholder="예: 09:30"><div class="bseg"><button type="button" id="xu">모름</button></div></div></div>
+<div class="mfl"><b>성별</b><div class="bseg" id="xg"><button type="button" data-v="f" class="on">여자</button><button type="button" data-v="m">남자</button></div></div>
+<label class="mfl"><b>연애 상태</b><select id="xl">${LVS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label>
+<label class="mfl" id="xll" hidden><b>얼마나 됐니?</b><select id="xln">${LLS.map((x) => `<option>${x}</option>`).join("")}</select></label>
+<label class="mfl"><b>내년 고민</b><small>결제 전에 적은 고민과 같게 적어 주세요.</small><textarea id="xw" maxlength="500" rows="4" placeholder="예: 내년에 이직해도 될까요?"></textarea></label>
+<p class="berr" id="xe"></p></div>`;
+    $("#nav").hidden = false; $("#nav").innerHTML = `<div><button class="nx one">다 적었어요</button></div>`;
+    const seg = (id) => document.querySelectorAll(`#${id} button`).forEach((b) => (b.onclick = () => document.querySelectorAll(`#${id} button`).forEach((x) => x.classList.toggle("on", x === b))));
+    seg("xc"); seg("xg");
+    $("#xu").onclick = () => { const on = !$("#xu").classList.contains("on"); $("#xu").classList.toggle("on", on); $("#xt").disabled = on; if (on) $("#xt").value = ""; };
+    $("#xl").onchange = () => ($("#xll").hidden = $("#xl").value === "솔로");
+    $("#xd").oninput = (e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 8); e.target.value = d.length > 6 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)}` : d.length > 4 ? `${d.slice(0, 4)}.${d.slice(4)}` : d; };
+    $("#xt").oninput = (e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); e.target.value = d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d; };
+    $(".nx").onclick = () => {
+      const name = $("#xn").value.trim(), d = $("#xd").value.replace(/\D/g, ""), y = +d.slice(0, 4), m = +d.slice(4, 6), dd = +d.slice(6, 8), known = !$("#xu").classList.contains("on"), t = $("#xt").value.replace(/\D/g, ""), h = +t.slice(0, 2), mi = +t.slice(2, 4);
+      const bad = !name ? "이름을 적어 주거라." : d.length !== 8 || y < 1900 || y > 2026 || m < 1 || m > 12 || dd < 1 || dd > 31 ? "생년월일을 8자리로 적어 주거라. 예) 1995.10.20" : known && (t.length !== 4 || h > 23 || mi > 59) ? "태어난 시간을 적거나 «모름»을 눌러 주거라." : "";
+      if (bad) { $("#xe").textContent = bad; return; }
+      const lv = $("#xl").value;
+      done({ name, y, m, d: dd, cal: document.querySelector("#xc .on").dataset.v, known, hour: known ? h : "", minute: known ? mi : "", gender: document.querySelector("#xg .on").dataset.v, love: lv, loveLen: lv === "솔로" ? "" : $("#xln").value, wish: $("#xw").value.trim() });
+    };
+    scrollTo(0, 0);
+  });
+}
 function home() {
   cur = -1; const done = store.get(); $("#bar").hidden = true; mark(-1);
   $("#m").innerHTML = `<div class="hero"><img src="img/y/R6b.jpg" alt="약주머니를 든 할미" width="1024" height="1024"><div class="bb">다 지었단다.<br><b>천천히 읽거라.</b></div></div>${sumCard()}<p class="cap">2027 처방전<br><em>모두 아홉 첩이란다.</em></p><section class="open">${D.open.split("\n").filter((x) => x.trim()).map((x) => `<p>${inl(x)}</p>`).join("")}</section><div class="toc">${D.nine.map(([t, b], i) => `<button data-i="${i}" class="${done.includes(i) ? "rd" : ""}"><span>${i + 1}첩</span><b>${CH[i][0]}</b><em>${done.includes(i) ? "읽음" : `${Math.max(1, Math.round(b.length / 430))}분`}</em></button>`).join("")}</div>`;
@@ -108,13 +142,15 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
   try {
     if (ID) return /^[0-9a-f-]{36}$/.test(ID) ? await load(ID) : fail("처방전 주소가 맞지 않아요.<br>받은 링크를 다시 열어 주세요.");
     /* 12/1 결제하고 돌아온 손님: 주문 참조값으로 결제를 확인하고, 손님이 누르면 짓는다 */
-    const ls = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ref = Q.get("o") || ls("yak_ref"), U = ls("yak_user");
+    const ls = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ref = Q.get("o") || ls("yak_ref");
+    let U = ls("yak_user");
     if (!ref) return fail("결제한 브라우저에서 열어 주세요.<br>처방전을 찾을 수 없어요.");
     const st = () => post({ action: "order_status", ref }).then((r) => r.json());
     let o = await st(); for (let k = 0; !o.paid && k < 15; k++) { $("#m").innerHTML = `<p class="msg">결제를 확인하고 있단다.</p>`; await new Promise((r) => setTimeout(r, 2000)); o = await st(); }
     if (!o.paid) return fail("아직 결제를 확인하지 못했어요.<br>결제했다면 1분 뒤 이 화면을 다시 열어 주세요.");
     if (o.reading_id) { history.replaceState(null, "", "read.html?id=" + o.reading_id); return await load(o.reading_id); }
-    if (!U || !U.name || !U.y) return fail("처음 결과를 본 브라우저에서 열어 주세요.<br>거기에 네 생년월일이 남아 있어요.");
+    /* 12/3 다른 기기·브라우저: 생일이 남아 있지 않으면 여기서 다시 받는다 */
+    if (!U || !U.name || !U.y) { U = await askBirth(); try { localStorage.setItem("yak_user", JSON.stringify(U)); } catch {} }
     const inp = { action: "compose", ref, name: U.name, question: U.wish || "", y: +U.y, m: +U.m, d: +U.d, hour: U.known ? +U.hour : null, minute: U.known ? +U.minute : null, calendar: U.cal, gender: U.gender, love: U.love, loveLen: U.loveLen };
     const okEm = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(($("#em")?.value || "").trim());
     if (!inp.email) inp.email = ls("yak_email") || "";
