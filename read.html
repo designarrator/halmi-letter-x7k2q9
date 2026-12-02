@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>할미 처방전</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@font-face{font-family:KoPub;src:url(fonts/KoPubWorldBatang-Medium.woff2) format("woff2");font-weight:400 500;font-display:swap}@font-face{font-family:KoPub;src:url(fonts/KoPubWorldBatang-Bold.woff2) format("woff2");font-weight:600 800;font-display:swap}
+/* 글자 13 15 17 20 24, 간격 4px 배수, 상자는 웹툰 검은 테두리 */
+:root{--ink:#2B2219;--ink2:#6B5A49;--red:#B8402F;--wood:#5A3A24;--serif:KoPub,"Noto Serif KR",AppleMyungjo,serif;--sans:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif}
+*{box-sizing:border-box}html{background:#EFE9E2}body{margin:0;color:var(--ink);font:15px/24px var(--sans);word-break:keep-all;overflow-wrap:break-word}p,h1,h2,h3,h4,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}button{font-family:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+main{max-width:448px;min-height:100vh;margin:0 auto;padding-bottom:calc(120px + env(safe-area-inset-bottom));background:#fff;overflow:hidden}
+.bar{position:sticky;top:0;z-index:5;max-width:448px;margin:0 auto;background:#fff}.bar>div{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;height:56px;text-align:center;font-size:15px;font-weight:600}.bar button{width:48px;height:48px;border:0;background:none;font-size:13px;font-weight:600;color:var(--wood)}.bar i{display:block;height:4px;background:#EFE6D8}.bar i b{display:block;height:4px;background:var(--red)}
+.cap{padding:40px 20px 24px;text-align:center;font:20px/36px var(--serif);color:#4a4038;text-wrap:balance}.cap em{font-style:normal;color:var(--red)}
+.hero{position:relative}.hero img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}.hero .bb{position:absolute;left:8%;top:4%;padding:24px;border:1.5px solid #3a3a3a;border-radius:50%;background:#fff;text-align:center;font-size:15px;line-height:24px}.bb b{color:var(--red)}
+.toc{display:grid;gap:8px;margin:0 16px}.toc button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:64px;padding:12px 16px;border:2px solid #1d1d1d;background:#FFF9EC;text-align:left}.toc span{font-size:13px;line-height:20px;color:var(--ink2)}.toc b{font:700 17px/28px var(--serif)}.toc em{font-style:normal;font-size:13px;line-height:20px;color:var(--ink2)}.toc .rd{background:#fff;border-color:#CFC3B2}.toc .rd em{color:var(--red)}
+.open{margin:24px 16px 40px;padding:24px 20px;background:linear-gradient(rgba(255,251,240,.6),rgba(255,251,240,.6)),url(img/ui/hanji.jpg) center/cover;font:17px/32px var(--serif)}.open p+p{margin-top:16px}
+.ch{padding:0 20px}.ch h2{margin:4px 0 24px;font:700 24px/40px var(--serif);text-wrap:balance}.ch h3{margin:48px 0 16px;padding-top:24px;border-top:2px solid #1d1d1d;font:700 20px/32px var(--serif);color:var(--wood);text-wrap:balance}.ch h4{margin:32px 0 12px;font:700 17px/28px var(--serif);color:var(--red)}.ch p{margin-bottom:20px;font:17px/32px var(--serif);text-wrap:pretty}
+.ch li{position:relative;margin-bottom:12px;padding:12px 16px;border:2px solid #1d1d1d;background:#FFF9EC;font:17px/32px var(--serif)}.ch ol{counter-reset:n}.ch ol li{counter-increment:n;padding-left:48px}.ch ol li::before{content:counter(n);position:absolute;left:16px;top:12px;font-weight:700;color:var(--red)}
+.ch p.no{margin:0;font:600 13px/20px var(--sans);color:var(--red)}.kv{margin-bottom:20px}.kv b{display:inline-block;margin-bottom:8px;padding:0 12px;border-radius:999px;background:#F3E3BF;font:600 13px/28px var(--sans);color:var(--wood)}.kv p{margin:0}.kv.rx{padding:16px;border:2px solid #1d1d1d;background:#FFF9EC}.kv.rx b{background:var(--red);color:#fff}
+.pic{margin:48px -20px 0}.pic img{display:block;width:100%;height:auto}.pic+h3{margin-top:16px;border:0;padding-top:0}
+.mo{display:grid;grid-template-columns:56px minmax(0,1fr);border:2px solid #1d1d1d;margin-bottom:12px;background:#fff}.mo>b{padding:12px 0;text-align:center;font:700 17px/32px var(--serif);background:#F7EBD3}.mo>div{padding:12px 16px}.mo p{margin:0;font-size:15px;line-height:28px}.mo p+p{margin-top:8px;color:var(--wood)}.mo.bad>b{background:var(--red);color:#fff}.mo.good>b{background:#E3EEDD}.mo .d{margin-top:8px;padding:8px 12px;background:#FBE4DC;font:15px/24px var(--sans)}
+.end{margin:48px 16px 24px;padding:80px 44px;aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:center;background:url(img/ui/LT1.jpg) center/100% 100%;font:17px/32px var(--serif)}.end.long{aspect-ratio:auto}.end p+p{margin-top:16px}.end .s{text-align:right}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 24%)}nav div{display:grid;grid-template-columns:1fr 2fr;gap:8px;max-width:416px;margin:0 auto}nav button{height:52px;border:2px solid var(--wood);border-radius:16px;background:#fff;font-size:15px;font-weight:600;color:var(--wood)}nav .nx{background:var(--wood);color:#FFF4E2}nav .one{grid-column:1/3}
+.mfl{display:block;margin:8px 16px 0}.mfl b{display:block;font-size:15px;line-height:24px;font-weight:600}.mfl small{display:block;margin-bottom:8px;font-size:13px;line-height:19px;color:var(--ink2)}.mfl input{width:100%;height:56px;padding:0 16px;border:2px solid #1d1d1d;border-radius:0;background:#fff;font-size:17px;color:var(--ink);box-sizing:border-box}.mnote{margin:16px 20px 0;text-align:center;font-size:13px;line-height:19px;color:var(--ink2)}
+.sum{margin:0 16px}.sum .sh{margin:24px 0 0;text-align:center;font:20px/30px var(--serif);color:#4a4038}.sum .sh em{font-style:normal;color:var(--red)}.sb{margin-top:16px;padding:16px 20px;border:2px solid #1d1d1d;background:#fff}.sl{margin:0;font-size:13px;line-height:19px;color:var(--ink2)}.sq{margin:4px 0 0;font-size:15px;line-height:24px;color:var(--ink)}.sv{margin:8px 0 0;font:700 20px/30px var(--serif);color:var(--red)}.sr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:15px;line-height:24px}.sr+.sr{border-top:1px solid #E8DCC8}.sr span{flex:none;color:var(--ink2)}.sr b{font-weight:600;text-align:right}.sr b small{font-size:13px;line-height:19px;font-weight:400;color:var(--ink2)}.st{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}.st li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:15px;line-height:24px}.st i{display:grid;place-items:center;width:24px;height:24px;border-radius:999px;background:#1d1d1d;color:#fff;font:600 13px/19px var(--sans);font-style:normal}
+.help{text-align:center}.help a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;color:var(--red)}.chk{margin:0 16px;border-top:2px solid #1d1d1d}.chk div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:12px 0;border-bottom:1px dashed #D3B983}.chk dt{font-size:13px;line-height:28px;color:var(--ink2)}.chk dd{margin:0;font:17px/28px var(--serif)}.agr{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;margin:24px 16px 0;font-size:15px;line-height:24px}.agr input{width:24px;height:24px;margin:0;accent-color:var(--red)}.agr a{color:var(--red)}nav button:disabled{opacity:.35}.prog{height:8px;margin:0 40px;background:#EFE6D8;overflow:hidden}.prog i{display:block;width:40%;height:8px;background:var(--red);animation:pg 1.6s ease-in-out infinite alternate}@keyframes pg{to{transform:translateX(150%)}}@media(prefers-reduced-motion:reduce){.prog i{animation:none;width:100%}}
+.msg{padding:120px 20px;text-align:center;font:17px/32px var(--serif)}
+/* 12/3 결제 뒤 1·2번 화면 규격(키트): 글자 20/15/13 + 버튼 17·56, 좌우 20, 덩어리 사이 32·24·16 */
+.cap2{padding:32px 20px 0;line-height:30px}.mfl{margin:32px 20px 0!important}.mfl input{font-size:15px!important}.agr{margin:16px 20px 0!important;gap:8px!important;font-size:13px!important;line-height:19px!important;align-items:start}.prog{margin:24px 20px 0!important}.mnote{margin:16px 20px 0!important}nav{padding-left:20px!important;padding-right:20px!important}nav button{height:56px!important;font-size:17px!important}
+</style></head><body>
+<div class="bar" id="bar" hidden><div><button id="home">목차</button><span id="bt"></span><span></span></div><i><b id="bp"></b></i></div><main id="m"><p class="msg">할미가 처방전을 펴는 중이란다.</p></main><nav id="nav" hidden></nav>
+<script>
+const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search), KEY = (location.hash.match(/k=([^&]+)/) || [])[1] || "", ID = Q.get("id") || "";
+const API = "https://ddtmqpcrfrvdwxtpcsfb.supabase.co/functions/v1/halmi";
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let RID = "", ASK = "";
+const CH = [["체질", "CH1"], ["진맥", "CH2"], ["그림", "CH3"], ["고민", "CH4"], ["일", "CH5"], ["돈", "CH6"], ["사람", "CH7"], ["달력", "CH8"], ["매일", "CH9"]]; // 12/2 첩 내용을 보여 주는 그림으로 새로
+/* 첩 이름표 → 화면 말 */
+const LAB = { "바닥까지 가면": "그대로 두면", "할미의 역제안": "할미라면 이렇게 막는다" }, PICK = { 사람: "VC", 마음: "VC", 연애: "VC", 일: "VW2", 몸: "VB2", 건강: "VB2", 돈: "VM", 재물: "VM" };
+const PIL = { 년주: "태어난 해", 월주: "태어난 달", 일주: "태어난 날", 시주: "태어난 시간" };
+/* 한자와 가운뎃점을 걷고 쉬운 말로. 글 내용은 안 바꿈 */
+const HJ = { 甲: "큰 나무", 乙: "덩굴", 丙: "해", 丁: "등불", 戊: "큰 산", 己: "밭흙", 庚: "무쇠", 辛: "구슬", 壬: "큰물", 癸: "이슬", 子: "한겨울 물", 丑: "겨울 흙", 寅: "이른 봄 나무", 卯: "봄풀", 辰: "봄 흙", 巳: "초여름 불", 午: "한낮 불", 未: "여름 흙", 申: "초가을 쇠", 酉: "가을 쇠", 戌: "늦가을 흙", 亥: "초겨울 물", 木: "나무", 火: "불", 土: "흙", 金: "쇠", 水: "물" };
+const JOSA = { 은: ["은", "는"], 는: ["은", "는"], 이: ["이", "가"], 가: ["이", "가"], 을: ["을", "를"], 를: ["을", "를"], 과: ["과", "와"], 와: ["과", "와"] };
+function tidy(t) {
+  return t.replace(/(년주|월주|일주|시주)\s*[一-鿿]*([은는이가을를과와](?=[\s,.]))?/g, (_, k, j) => { const w = PIL[k]; if (!j) return w; const c = w.charCodeAt(w.length - 1) - 0xac00, has = c >= 0 && c % 28 > 0; return w + JOSA[j][has ? 0 : 1]; }) /* 12/3 «태어난 달는» 같은 조사 어긋남 고침 */.replace(/\s*\([一-鿿·,\s]+\)/g, "").replace(/丁未/g, "정미")
+    .replace(/([一-鿿]+)([은는이가을를과와](?=[\s,.는도]|$))?/g, (_, h, j) => { const w = [...h].map((c) => HJ[c] || "").filter(Boolean).join("와 ").replace(/(물|불|산|흙|쇠|풀)와 /g, (m, x) => x + "과 "); if (!w) return j || ""; const c = w.charCodeAt(w.length - 1) - 0xac00, has = c >= 0 && c < 11172 && c % 28 > 0; return w + (j ? JOSA[j][has ? 0 : 1] : ""); })
+    .replace(/^\s*—\s*/gm, "").replace(/(\S)\s*—\s*/g, "$1, ").replace(/\s*·\s*/g, ", ").replace(/편지를/g, "처방전을").replace(/편지가/g, "처방전이").replace(/편지는/g, "처방전은").replace(/편지와/g, "처방전과").replace(/편지로/g, "처방전으로").replace(/편지/g, "처방전").replace(/ {2,}/g, " ").replace(/\s+([,.])/g, "$1").trim();
+}
+const inl = (t) => esc(tidy(t)).replace(/\*\*(.+?)\*\*/g, "$1");
+function blocks(src, n) {
+  const out = []; let list = null, shown = {}; const flush = () => { if (list) { out.push(`<${list.k}>${list.v.map((x) => `<li>${x}</li>`).join("")}</${list.k}>`); list = null; } };
+  for (const raw of src.split("\n")) {
+    const l = raw.trim(); if (!l) { flush(); continue; } let m;
+    if ((m = l.match(/^### (.*)$/))) { flush(); const parts = m[1].split("·").map((x) => x.trim()); if (n === 2 && parts.length >= 3) { const im = PICK[parts[1]]; if (im && !shown[im]) { shown[im] = 1; out.push(`<figure class="pic"><img src="img/y/${im}${D?.m && /2$/.test(im) ? "m" : ""}.jpg" alt="" loading="lazy" width="1100" height="733"></figure>`); } out.push(`<h3>${inl(parts[0])}<br>${inl(parts.slice(2).join(", "))}</h3>`); } else out.push(`<h3>${inl(m[1])}</h3>`); continue; }
+    if ((m = l.match(/^\*\*(.+)\*\*$/))) { flush(); out.push(`<h4>${inl(m[1])}</h4>`); continue; }
+    if (n === 7 && (m = l.match(/^(\d{1,2})월 · (.*)$/))) { flush(); const p = m[2].split(" · "); const c = /조심 달/.test(p[0]) ? " bad" : /좋은 달|기회의 달/.test(p[0]) ? " good" : ""; out.push(`<div class="mo${c}"><b>${m[1]}월</b><div>${p.map((x) => `<p>${inl(x)}</p>`).join("")}</div></div>`); continue; }
+    if (n === 7 && (m = l.match(/^(조심할 날|좋은 날) · (.*)$/)) && out.length && out[out.length - 1].startsWith('<div class="mo')) { out[out.length - 1] = out[out.length - 1].replace(/<\/div><\/div>$/, `<p class="d">${m[1]}, ${inl(m[2])}</p></div></div>`); continue; }
+    if ((m = l.match(/^([가-힣 ]{1,12}) · (.+)$/)) && l.length > m[1].length + 12) { flush(); const t = LAB[m[1]] || m[1]; out.push(`<div class="kv${m[1] === "할미의 역제안" ? " rx" : ""}"><b>${esc(t)}</b><p>${inl(m[2])}</p></div>`); continue; }
+    if ((m = l.match(/^[-•] (.*)$/)) || (m = l.match(/^\d+\. (.*)$/))) { const k = /^\d/.test(l) ? "ol" : "ul"; if (!list || list.k !== k) { flush(); list = { k, v: [] }; } list.v.push(inl(m[1])); continue; }
+    flush(); out.push(`<p>${inl(l)}</p>`);
+  }
+  flush(); return out.join("");
+}
+let D = null, cur = -1; const SK = "yak_read_" + ID, store = { get: () => { try { return JSON.parse(localStorage.getItem(SK)) || []; } catch { return []; } }, set: (v) => { try { localStorage.setItem(SK, JSON.stringify(v)); } catch {} } };
+function parse(text) {
+  const P = text.split(/^## /m), ch = P.slice(1).map((x) => { const k = x.indexOf("\n"); return [x.slice(0, k).trim(), x.slice(k + 1)]; });
+  let end = ""; const nine = ch.slice(0, 9), rest = ch.slice(9); end = rest.map((x) => x[1]).join("\n\n");
+  /* 12/3 첫 줄은 «우리 ○○아»(성 빼고). 예전 글의 «사랑하는 김가온아»도 화면에서 맞춘다 */
+  P[0] = String(P[0] || "").replace(/^\s*(?:사랑하는|우리)\s+([가-힣]{2,4}?)(?:아|야)\./, (_, n) => { const c = n.length === 3 ? n.slice(1) : n, k = c.charCodeAt(c.length - 1) - 0xac00; return `우리 ${c}${k >= 0 && k % 28 ? "아" : "야"}.`; });
+  return { open: P[0], nine: nine.map(([t, b]) => [t.replace(/^(첫|둘|셋|넷|다섯|여섯|일곱|여덟|아홉)째\s*(?:장|첩)?\s*[.,·:\-—–]?\s*/, ""), b]), end };
+}
+/* 12/3 고민에 따라 5~7첩 순서가 바뀐다(서버 chart.sum.order) */
+const SLOT = { 일: ["일", "CH5"], 돈: ["돈", "CH6"], 사람: ["사람", "CH7"] };
+function setOrder(o) { if (!Array.isArray(o) || o.length !== 3 || !o.every((x) => SLOT[x])) return; o.forEach((x, k) => (CH[4 + k] = SLOT[x])); }
+/* 12/3 처방전을 몇 첩까지 열었는지만 기록(이름·내용 없음) */
+const seen = new Set(); function mark(i) { if (!RID || seen.has(i)) return; seen.add(i); try { fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "read", id: RID, i }) }).catch(() => {}); } catch {} }
+/* 12/3 맨 앞 «할미 처방 한 장»: 답 · 좋은 달 · 조심할 달 · 할 일 셋 */
+function sumCard() {
+  const S = D.sum; if (!S || !(S.verdict || (S.todo || []).length)) return "";
+  const dd = (lab, d) => { const m = String(d).match(/^(\d+)\/(\d+)$/), lm = String(lab).match(/(\d+)월/); return !m ? d : lm && +lm[1] === +m[1] ? `${m[2]}일` : `${m[1]}월 ${m[2]}일`; };
+  const cau = (S.caution || []).map((c) => `${esc(c.label)}${c.days?.length ? ` <small>${c.days.map((d) => esc(dd(c.label, d))).join(", ")}</small>` : ""}`).join("<br>");
+  return `<section class="sum"><p class="sh">이것만 먼저 보거라.<br><em>자세한 건 뒤에 다 적어 두었다.</em></p>${S.verdict ? `<div class="sb"><p class="sl">네가 물은 것</p><p class="sq">${esc(ASK || "")}</p><p class="sv">${esc(S.verdict.replace(/\n/g, " "))}</p></div>` : ""}<div class="sb"><div class="sr"><span>좋은 달</span><b>${esc((S.good || []).join(", ") || "-")}</b></div><div class="sr"><span>조심할 달</span><b>${cau || "-"}</b></div></div>${(S.todo || []).length ? `<div class="sb"><p class="sl">할미가 꼭 시키는 세 가지</p><ol class="st">${S.todo.map((t, k) => `<li><i>${k + 1}</i><span>${esc(t)}</span></li>`).join("")}</ol></div>` : ""}</section>`;
+}
+function home() {
+  cur = -1; const done = store.get(); $("#bar").hidden = true; mark(-1);
+  $("#m").innerHTML = `<div class="hero"><img src="img/y/R6b.jpg" alt="약주머니를 든 할미" width="1024" height="1024"><div class="bb">다 지었단다.<br><b>천천히 읽거라.</b></div></div>${sumCard()}<p class="cap">2027 처방전<br><em>모두 아홉 첩이란다.</em></p><section class="open">${D.open.split("\n").filter((x) => x.trim()).map((x) => `<p>${inl(x)}</p>`).join("")}</section><div class="toc">${D.nine.map(([t, b], i) => `<button data-i="${i}" class="${done.includes(i) ? "rd" : ""}"><span>${i + 1}첩</span><b>${CH[i][0]}</b><em>${done.includes(i) ? "읽음" : `${Math.max(1, Math.round(b.length / 430))}분`}</em></button>`).join("")}</div>`;
+  $("#nav").hidden = false; const nx = D.nine.findIndex((_, i) => !done.includes(i)), go = nx < 0 ? 0 : nx;
+  $("#nav").innerHTML = `<div><button class="nx one">${done.length && nx >= 0 ? `${go + 1}첩부터 이어 읽기` : "1첩부터 읽기"}</button></div>`; $(".nx").onclick = () => open(go);
+  document.querySelectorAll(".toc button").forEach((b) => (b.onclick = () => open(+b.dataset.i))); scrollTo(0, 0);
+}
+function draw(i) {
+  cur = i; const [t0, b] = D.nine[i], last = i === 8, t = String(t0).replace(/^(?:(?:첫|둘|셋|넷|다섯|여섯|일곱|여덟|아홉)째\s*)?(?:장|첩)\s*[·,:\-—–]\s*/, "").trim() || t0; /* 12/2 «여섯째 장 · 돈» 같은 제목에서 앞말 빼기 */ $("#bar").hidden = false; $("#bt").textContent = `${i + 1}첩 ${CH[i][0]}`; $("#bp").style.width = `${((i + 1) / 9) * 100}%`; mark(i);
+  const E = last ? D.end.split("\n").filter((x) => x.trim()).map((x) => inl(x.replace(/^[—,]\s*/, ""))) : [];
+  $("#m").innerHTML = `<div class="hero"><img src="img/y/${CH[i][1]}.jpg" alt=""></div><section class="ch"><p class="no">${i + 1}첩 ${CH[i][0]}</p><h2>${inl(t)}</h2>${blocks(b, i)}</section>${E.length ? `<section class="end long">${E.map((x, k) => `<p${k === E.length - 1 ? ' class="s"' : ""}>${x}</p>`).join("")}</section>` : ""}`;
+  $("#nav").hidden = false; $("#nav").innerHTML = `<div><button class="pv">${i ? "앞 첩" : "목차"}</button><button class="nx">${last ? "다 읽었어요" : `${i + 2}첩 ${CH[i + 1][0]} 읽기`}</button></div>`;
+  $(".pv").onclick = () => (i ? open(i - 1) : goHome()); $(".nx").onclick = () => { const s = store.get(); if (!s.includes(i)) store.set([...s, i]); last ? goHome() : open(i + 1); };
+  scrollTo(0, 0);
+}
+function open(i) { history.pushState({ i }, ""); draw(i); }
+function goHome() { history.pushState({ i: -1 }, ""); home(); }
+history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListener("popstate", (e) => { if (D) (e.state?.i ?? -1) >= 0 ? draw(e.state.i) : home(); });
+(async () => {
+  const fail = (t) => ($("#m").innerHTML = `<p class="msg">${t}</p><p class="help"><a href="guide.html#ask">문의하기</a></p>`);
+  const post = (b) => fetch(API, { method: "POST", headers: { "content-type": "application/json", ...(KEY ? { "x-halmi-key": KEY } : {}) }, body: JSON.stringify(b) });
+  const load = async (id) => {
+    const j = await post({ action: "get", id }).then((r) => r.json());
+    if (!j.ok) return fail("처방전을 못 찾았어요.<br>받은 링크를 다시 열어 주세요."); D = parse(j.text); D.m = j.chart?.gender === "m"; D.sum = j.chart?.sum || null; setOrder(D.sum?.order); RID = id; ASK = j.question && j.question !== "(질문 없음)" ? j.question : "";
+    if (D.nine.length < 9) return fail("처방전이 다 지어지지 않았어요."); history.replaceState({ i: -1 }, ""); home();
+  };
+  try {
+    if (ID) return /^[0-9a-f-]{36}$/.test(ID) ? await load(ID) : fail("처방전 주소가 맞지 않아요.<br>받은 링크를 다시 열어 주세요.");
+    /* 12/1 결제하고 돌아온 손님: 주문 참조값으로 결제를 확인하고, 손님이 누르면 짓는다 */
+    const ls = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ref = Q.get("o") || ls("yak_ref"), U = ls("yak_user");
+    if (!ref) return fail("결제한 브라우저에서 열어 주세요.<br>처방전을 찾을 수 없어요.");
+    const st = () => post({ action: "order_status", ref }).then((r) => r.json());
+    let o = await st(); for (let k = 0; !o.paid && k < 15; k++) { $("#m").innerHTML = `<p class="msg">결제를 확인하고 있단다.</p>`; await new Promise((r) => setTimeout(r, 2000)); o = await st(); }
+    if (!o.paid) return fail("아직 결제를 확인하지 못했어요.<br>결제했다면 1분 뒤 이 화면을 다시 열어 주세요.");
+    if (o.reading_id) { history.replaceState(null, "", "read.html?id=" + o.reading_id); return await load(o.reading_id); }
+    if (!U || !U.name || !U.y) return fail("처음 결과를 본 브라우저에서 열어 주세요.<br>거기에 네 생년월일이 남아 있어요.");
+    const inp = { action: "compose", ref, name: U.name, question: U.wish || "", y: +U.y, m: +U.m, d: +U.d, hour: U.known ? +U.hour : null, minute: U.known ? +U.minute : null, calendar: U.cal, gender: U.gender, love: U.love, loveLen: U.loveLen };
+    const okEm = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(($("#em")?.value || "").trim());
+    if (!inp.email) inp.email = ls("yak_email") || "";
+    const make = async () => {
+      $("#nav").hidden = true; $("#m").innerHTML = `<div class="hero"><img src="img/y/R9c.jpg" alt=""></div><p class="cap cap2">처방전을 짓고 있단다.<br><em>닫아도 된단다.</em></p><div class="prog"><i></i></div><p class="mnote">${inp.email ? `다 되면 ${esc(inp.email)}로 보내 드려요. 메일이 안 보이면 스팸함도 봐 주세요.<br>` : ""}1분쯤 걸려요. 화면을 열어 두면 여기서 바로 읽을 수 있어요.</p>`;
+      const r = await post(inp);
+      if (r.status === 422) return fail("많이 힘들었구나.<br>지금은 곁에 있는 사람이 먼저란다.<br>힘들 땐 109(자살예방상담전화)로 전화하거라.<br><br>이 처방전은 지을 수 없어 전액 환불해 드려요.");
+      if (r.status === 409) { for (let k = 0; k < 60; k++) { await new Promise((x) => setTimeout(x, 3000)); const q = await st(); if (q.reading_id) { history.replaceState(null, "", "read.html?id=" + q.reading_id); return load(q.reading_id); } } return fail("처방전을 짓는 데 시간이 오래 걸려요.<br>조금 뒤 다시 열어 주세요."); }
+      if (!r.ok) return fail("처방전을 짓지 못했어요.<br>다시 열면 이어서 지어요."); await r.text();
+      const q = await st(); if (q.reading_id) { history.replaceState(null, "", "read.html?id=" + q.reading_id); return load(q.reading_id); } fail("처방전을 다 짓지 못했어요.<br>이 화면을 다시 열면 이어서 지어요.");
+    };
+    if (o.started) return await make();
+    $("#m").innerHTML = `<div class="hero"><img src="img/y/R6b.jpg" alt="약주머니를 든 할미"></div><p class="cap cap2">결제를 확인했단다.<br><em>다 지으면 바로 보내 주마.</em></p><label class="mfl"><b>어디로 받을래?</b><small>처방전 링크를 메일로 보내 드려요. 다시 찾을 때도 써요.</small><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="이메일 주소" value="${esc(ls("yak_email") || "")}"></label><dl class="chk" style="display:none">${[["이름", U.name], ["생년월일", `${U.y}년 ${U.m}월 ${U.d}일 ${U.cal === "lunar" ? "음력" : "양력"}`], ["태어난 시간", U.known ? `${U.hour}시 ${U.minute || 0}분` : "모름"], ["고민", U.wish || "없음"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(String(b))}</dd></div>`).join("")}</dl><label class="agr"><input type="checkbox" id="agr"><span>짓기 시작하면 마음이 바뀌어도 환불되지 않는 것을 확인했어요. <a href="guide.html#refund">환불 기준</a></span></label>`;
+    $("#nav").hidden = false; $("#nav").innerHTML = `<div><button class="nx one" disabled>처방전 짓기</button></div>`; $("#agr").onchange = (e) => ($(".nx").disabled = !(e.target.checked && okEm())); $("#em").oninput = () => ($(".nx").disabled = !($("#agr").checked && okEm())); $(".nx").onclick = () => { inp.email = $("#em").value.trim(); try { localStorage.setItem("yak_email", JSON.stringify(inp.email)); } catch {} make(); };
+  } catch { fail("연결이 끊겼어요.<br>잠시 뒤 다시 열어 주세요."); }
+})();
+</script></body></html>
