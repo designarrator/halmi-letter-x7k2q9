@@ -1949,6 +1949,23 @@ if (SHARED) fetchChart().then(() => S8()).catch((e) => ($("#app").innerHTML = `<
 else if (Q.get("demo")) (askAnswer(), fetchChart()).then(() => S8()).catch((e) => ($("#app").innerHTML = `<p style="padding:40px;text-align:center">계산을 못 했어요 (${esc(e.message)})</p>`));
 else if (LS.get("yak_done") && U.y && U.m && U.d) (askAnswer(), fetchChart()).then(() => S8()).catch(() => { history.replaceState({ s: "S1" }, ""); S1(); });
 else { history.replaceState({ s: "S1" }, ""); S1(); }
+
+/* 12/3 아이폰 저전력 모드: 영상 자동 재생이 막히면 재생 버튼이 뜬다. 막히면 그 영상 위에 첫 장면 그림을 덮는다 */
+function stillOf(v) {
+  if (v.dataset.still) return; v.dataset.still = "1";
+  const im = new Image(), cs = getComputedStyle(v), pr = v.parentElement;
+  im.src = v.getAttribute("poster") || ""; im.alt = ""; im.className = "vstill";
+  Object.assign(im.style, { position: "absolute", left: v.offsetLeft + "px", top: v.offsetTop + "px", width: v.offsetWidth + "px", height: v.offsetHeight + "px", objectFit: cs.objectFit || "cover", objectPosition: cs.objectPosition, zIndex: cs.zIndex === "auto" ? "" : cs.zIndex, opacity: cs.opacity, pointerEvents: "none" });
+  if (pr && getComputedStyle(pr).position === "static") pr.style.position = "relative";
+  v.style.visibility = "hidden"; v.after(im);
+  new ResizeObserver(() => Object.assign(im.style, { left: v.offsetLeft + "px", top: v.offsetTop + "px", width: v.offsetWidth + "px", height: v.offsetHeight + "px" })).observe(v);
+  new MutationObserver(() => (im.style.opacity = getComputedStyle(v).opacity)).observe(v, { attributes: true, attributeFilter: ["class", "style"] });
+}
+const _play = HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play = function () { const r = _play.call(this); if (r && r.catch) r.catch((e) => { if (e && e.name === "NotAllowedError") stillOf(this); }); return r; };
+function tryPlay(v) { if (!v.hasAttribute("autoplay") && !v.classList.contains("on")) return; v.play().catch(() => {}); }
+document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("video").forEach(tryPlay));
+new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType !== 1) return; (n.tagName === "VIDEO" ? [n] : [...n.querySelectorAll?.("video") || []]).forEach(tryPlay); }))).observe(document.documentElement, { childList: true, subtree: true });
 </script>
 </body>
 </html>
