@@ -1944,6 +1944,11 @@ const won = (n) => n.toLocaleString() + "원";
 let end = Date.parse(PRICE.until);
 (function tick() { const now = Date.now(), t = $("#timer"), lab = $("#cta p"); if (!EARLY()) { if (lab) lab.innerHTML = `할미 처방전 한 벌 <b>${won(PRICE.full)}</b>`; return; } const ms = end - now, p = (n) => String(n).padStart(2, "0"); const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60; const slow = matchMedia("(prefers-reduced-motion: reduce)").matches; if (t) t.textContent = `${d}일 ${p(h)}:${p(m)}:${p(sec)}${slow ? "" : "." + p(Math.floor(ms / 10) % 100)}`; setTimeout(tick, slow ? 1000 : 43); })();
 
+/* 12/3 다혜: 결제하고 창을 닫았다가 첫 페이지로 돌아오면, 결제한 처방전으로 바로 이어 준다 */
+(async () => {
+  const ref = !SHARED && !Q.get("demo") ? LS.get("yak_ref") : null; if (!ref) return;
+  try { const o = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "order_status", ref }) }).then((r) => r.json()); if (o?.paid && !o.reading_id) location.replace("read.html"); /* 다 지은 뒤엔 메일 링크로. 새로 보려는 사람을 막지 않게 */ } catch {}
+})();
 /* 시작 */
 if (SHARED) fetchChart().then(() => S8()).catch((e) => ($("#app").innerHTML = `<p style="padding:40px;text-align:center">계산을 못 했어요 (${esc(e.message)})</p>`));
 else if (Q.get("demo")) (askAnswer(), fetchChart()).then(() => S8()).catch((e) => ($("#app").innerHTML = `<p style="padding:40px;text-align:center">계산을 못 했어요 (${esc(e.message)})</p>`));
