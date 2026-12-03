@@ -883,6 +883,8 @@ body:has(.po) .bot{background:linear-gradient(rgba(255,255,255,0),#fff 30%)}@med
 .letter{display:flex;flex-direction:column;justify-content:center;aspect-ratio:2/3;padding:80px 44px!important;border-radius:0!important;background:url(img/ui/LT1.jpg) center/100% 100%!important}.share{background:none!important;padding:0 20px!important}.share button{width:auto!important;height:44px!important;padding:0 20px;border:1px solid #CBB99F!important;border-radius:999px!important;color:var(--ink2)!important;font-size:15px!important;font-weight:500!important}
 .price{border:2px solid #1d1d1d!important;border-radius:0!important}.gnar.one{justify-items:center}
 @media (max-width:350px){.letter{padding:56px 32px!important;line-height:28px!important}}
+/* 12/3 아이폰 저전력 모드에서 영상 자동 재생이 막히면 재생 버튼이 뜬다 → 버튼을 숨기고 첫 장면(그림)만 보여 준다 */
+video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}video::-webkit-media-controls{display:none!important}video::-webkit-media-controls-overlay-play-button{display:none!important}video{pointer-events:none}
 </style>
 </head>
 <body>
