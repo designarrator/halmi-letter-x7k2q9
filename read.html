@@ -26,6 +26,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 16px calc(12px
 /* 12/3 결제 뒤 1·2번 화면 규격(키트): 글자 20/15/13 + 버튼 17·56, 좌우 20, 덩어리 사이 32·24·16 */
 .cap2{padding:32px 20px 0;line-height:30px}.mfl{margin:32px 20px 0!important}.mfl input{font-size:15px!important}.agr{margin:16px 20px 0!important;gap:8px!important;font-size:13px!important;line-height:19px!important;align-items:start}.prog{margin:24px 20px 0!important}.mnote{margin:16px 20px 0!important}nav{padding-left:20px!important;padding-right:20px!important}nav button{height:56px!important;font-size:17px!important}
 .bf .mfl{margin-top:24px!important}.bf .mfl:first-child{margin-top:32px!important}.bf input,.bf select,.bf textarea{width:100%;min-height:56px;padding:0 16px;border:2px solid #1d1d1d;border-radius:0;background:#fff;font-size:15px;line-height:24px;color:var(--ink);box-sizing:border-box;font-family:var(--sans)}.bf textarea{padding:16px;resize:none}.bf input:disabled{background:#F4EFE7}.bf2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.bseg{display:flex;gap:8px}.bseg button{min-width:72px;height:56px;padding:0 16px;border:2px solid #1d1d1d;background:#fff;font-size:15px;color:var(--ink)}.bseg button.on{background:#1d1d1d;color:#fff}#xg button{flex:1}.berr{margin:16px 20px 0;min-height:19px;font-size:13px;line-height:19px;color:var(--red)}.bf{padding-bottom:120px}.bf .mfl b{margin-bottom:8px}.bf .mfl small{margin:-4px 0 8px}
+.wv{position:relative;aspect-ratio:3/2;overflow:hidden;-webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}.wv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:0;transition:opacity .6s}.wv img.on{opacity:1}.wk{margin:24px 20px 0}.wk>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.wk span{font-size:15px;line-height:24px;color:var(--ink2)}.wk>div b{font:700 20px/30px var(--serif);color:var(--red);font-variant-numeric:tabular-nums}.wk i{display:block;height:8px;margin-top:8px;border-radius:999px;background:#EFE5D4;overflow:hidden}.wk i b{display:block;width:0;height:100%;border-radius:999px;background:var(--red);transition:width .2s linear}.wem{display:flex;gap:8px;margin:16px 20px 0}.wem input{flex:1;min-width:0;height:48px;padding:0 16px;border:2px solid #1d1d1d;border-radius:0;background:#fff;font-size:15px;color:var(--ink);box-sizing:border-box}.wem button{height:48px;padding:0 16px;border:2px solid var(--wood);border-radius:16px;background:#fff;font-size:15px;font-weight:600;color:var(--wood)}@media (prefers-reduced-motion:reduce){.wv img,.wk i b{transition:none}}
 </style></head><body>
 <div class="bar" id="bar" hidden><div><button id="home">목차</button><span id="bt"></span><span></span></div><i><b id="bp"></b></i></div><main id="m"><p class="msg">할미가 처방전을 펴는 중이란다.</p></main><nav id="nav" hidden></nav>
 <script>
@@ -146,25 +147,65 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
     let U = ls("yak_user");
     if (!ref) return fail("결제한 브라우저에서 열어 주세요.<br>처방전을 찾을 수 없어요.");
     const st = () => post({ action: "order_status", ref }).then((r) => r.json());
-    let o = await st(); for (let k = 0; !o.paid && k < 15; k++) { $("#m").innerHTML = `<p class="msg">결제를 확인하고 있단다.</p>`; await new Promise((r) => setTimeout(r, 2000)); o = await st(); }
-    if (!o.paid) return fail("아직 결제를 확인하지 못했어요.<br>결제했다면 1분 뒤 이 화면을 다시 열어 주세요.");
-    if (o.reading_id) { history.replaceState(null, "", "read.html?id=" + o.reading_id); return await load(o.reading_id); }
-    /* 12/3 다른 기기·브라우저: 생일이 남아 있지 않으면 여기서 다시 받는다 */
-    if (!U || !U.name || !U.y) { U = await askBirth(); try { localStorage.setItem("yak_user", JSON.stringify(U)); } catch {} }
-    const inp = { action: "compose", ref, name: U.name, question: U.wish || "", y: +U.y, m: +U.m, d: +U.d, hour: U.known ? +U.hour : null, minute: U.known ? +U.minute : null, calendar: U.cal, gender: U.gender, love: U.love, loveLen: U.loveLen };
-    const okEm = () => { const v = ($("#em")?.value || "").trim(); return (!v && !!o.mail) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }; /* 12/3 그로블이 넘겨준 메일이 있으면 비워 둬도 된다 */
-    if (!inp.email) inp.email = ls("yak_email") || "";
-    const make = async () => {
-      $("#nav").hidden = true; $("#m").innerHTML = `<div class="hero"><img src="img/y/R9c.jpg" alt=""></div><p class="cap cap2">처방전을 짓고 있단다.<br><em>닫아도 된단다.</em></p><div class="prog"><i></i></div><p class="mnote">${inp.email || o.mail ? `다 되면 ${esc(inp.email || o.mail)}로 보내 드려요. 메일이 안 보이면 스팸함도 봐 주세요.<br>` : ""}1분쯤 걸려요. 화면을 열어 두면 여기서 바로 읽을 수 있어요.</p>`;
-      const r = await post(inp);
-      if (r.status === 422) return fail("많이 힘들었구나.<br>지금은 곁에 있는 사람이 먼저란다.<br>힘들 땐 109(자살예방상담전화)로 전화하거라.<br><br>이 처방전은 지을 수 없어 전액 환불해 드려요.");
-      if (r.status === 409) { for (let k = 0; k < 60; k++) { await new Promise((x) => setTimeout(x, 3000)); const q = await st(); if (q.reading_id) { history.replaceState(null, "", "read.html?id=" + q.reading_id); return load(q.reading_id); } } return fail("처방전을 짓는 데 시간이 오래 걸려요.<br>조금 뒤 다시 열어 주세요."); }
-      if (!r.ok) return fail("처방전을 짓지 못했어요.<br>다시 열면 이어서 지어요."); await r.text();
-      const q = await st(); if (q.reading_id) { history.replaceState(null, "", "read.html?id=" + q.reading_id); return load(q.reading_id); } fail("처방전을 다 짓지 못했어요.<br>이 화면을 다시 열면 이어서 지어요.");
+    /* 12/10 다혜: 결제 뒤엔 누를 것 없이 바로 짓는다. 몇 %인지, 지금 무엇을 쓰는지 그림과 함께 보여 준다(결제 확인도 같은 화면) */
+    const WS = [["R9c", "결제를 확인하는 중"], ["R9c", "네 맥을 다시 짚는 중"], ["CH1", "첫째 첩, 타고난 체질을 적는 중"], ["CH2", "둘째 첩, 내년 맥을 짚는 중"], ["CH3", "셋째 첩, 그림 다섯 장을 그리는 중"], ["CH4", "넷째 첩, 네 고민을 풀어 쓰는 중"], ["CH5", "다섯째 첩, 일 쪽 처방을 쓰는 중"], ["CH6", "여섯째 첩, 돈 쪽 처방을 쓰는 중"], ["CH7", "일곱째 첩, 사람 쪽 처방을 쓰는 중"], ["CH8", "여덟째 첩, 열두 달을 채우는 중"], ["CH9", "아홉째 첩, 매일 할 일을 적는 중"], ["R9c", "한 번 더 읽으며 다듬는 중"], ["R9c", "다 지었단다"]];
+    WS.forEach(([f]) => { const im = new Image(); im.src = `img/y/${f}.jpg`; });
+    const call = (n) => { const c = /^[가-힣]{3}$/.test(n) ? n.slice(1) : n, k = c.charCodeAt(c.length - 1) - 0xac00; return c + (k >= 0 && k <= 11171 && k % 28 ? "아" : "야"); };
+    const W = { shown: 0, tgt: 0, cap: 3, speed: 0.4, ph: -1, fix: false, done: false };
+    const wsay = (who) => { const c = $(".wcap"); if (c) c.innerHTML = `${who ? `고맙다, 우리 ${esc(call(who))}.` : "고맙다."}<br><em>지금 네 처방전을 짓고 있단다.</em>`; };
+    const wshow = (who) => {
+      $("#bar").hidden = true; $("#nav").hidden = true;
+      $("#m").innerHTML = `<div class="wv"><img class="on" src="img/y/R9c.jpg" alt="차를 따르는 할미"><img alt=""></div><p class="cap cap2 wcap"></p><div class="wk" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div><span id="ws">${WS[0][1]}</span><b id="wp">0%</b></div><i><b id="wi"></b></i></div><p class="mnote" id="wn">1~2분 걸려요.</p><div id="we"></div>`;
+      wsay(who);
     };
-    if (o.started) return await make();
-    $("#m").innerHTML = `<div class="hero"><img src="img/y/R6b.jpg" alt="약주머니를 든 할미"></div><p class="cap cap2">결제를 확인했단다.<br><em>다 지으면 바로 보내 주마.</em></p><label class="mfl"><b>어디로 받을래?</b><small>${o.mail ? `결제할 때 쓴 메일(${esc(o.mail)})로 보내 드려요. 다른 메일로 받으려면 적어 주세요.` : "처방전 링크를 메일로 보내 드려요. 다시 찾을 때도 써요."}</small><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="${o.mail ? "다른 메일로 받기(선택)" : "이메일 주소"}" value="${esc(ls("yak_email") || "")}"></label><dl class="chk" style="display:none">${[["이름", U.name], ["생년월일", `${U.y}년 ${U.m}월 ${U.d}일 ${U.cal === "lunar" ? "음력" : "양력"}`], ["태어난 시간", U.known ? `${U.hour}시 ${U.minute || 0}분` : "모름"], ["고민", U.wish || "없음"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(String(b))}</dd></div>`).join("")}</dl><label class="agr"><input type="checkbox" id="agr"><span>짓기 시작하면 마음이 바뀌어도 환불되지 않는 것을 확인했어요. <a href="guide.html#refund">환불 기준</a></span></label>`;
-    $("#nav").hidden = false; $("#nav").innerHTML = `<div><button class="nx one" disabled>처방전 짓기</button></div>`; $("#agr").onchange = (e) => ($(".nx").disabled = !(e.target.checked && okEm())); $("#em").oninput = () => ($(".nx").disabled = !($("#agr").checked && okEm())); $(".nx").onclick = () => { inp.email = $("#em").value.trim(); try { localStorage.setItem("yak_email", JSON.stringify(inp.email)); } catch {} make(); };
+    const wdraw = () => {
+      const p = W.shown, k = W.done ? 12 : W.fix ? 11 : p < 3 ? 0 : p < 12 ? 1 : 2 + Math.min(8, Math.floor((p - 12) / 9));
+      const n = Math.round(p); if ($("#wp")) { $("#wp").textContent = n + "%"; $("#wi").style.width = p + "%"; $(".wk").setAttribute("aria-valuenow", n); }
+      if (k !== W.ph && $("#ws")) { W.ph = k; $("#ws").textContent = WS[k][1]; const [a, b] = document.querySelectorAll(".wv img"), src = `img/y/${WS[k][0]}.jpg`; if (!a.src.endsWith(src)) { b.src = src; b.classList.add("on"); a.classList.remove("on"); a.parentNode.appendChild(a); } }
+    };
+    const wtick = setInterval(() => { if (W.done) return; if (W.tgt < W.cap) W.tgt = Math.min(W.cap, W.tgt + W.speed / 5); W.shown += (W.tgt - W.shown) * 0.2; wdraw(); }, 200);
+    const wdata = (c) => { const t = 12 + 81 * Math.min(c / 18500, 1); W.tgt = Math.max(W.tgt, t); W.cap = Math.min(93, t + 6); };
+    wshow(U?.name);
+    let o = await st(); for (let k = 0; !o.paid && k < 15; k++) { await new Promise((r) => setTimeout(r, 2000)); o = await st(); }
+    if (!o.paid) { clearInterval(wtick); return fail("아직 결제를 확인하지 못했어요.<br>결제했다면 1분 뒤 이 화면을 다시 열어 주세요."); }
+    if (o.reading_id) { clearInterval(wtick); history.replaceState(null, "", "read.html?id=" + o.reading_id); return await load(o.reading_id); }
+    /* 12/3 다른 기기·브라우저: 생일이 남아 있지 않으면 여기서 다시 받는다 */
+    if (!U || !U.name || !U.y) { clearInterval(wtick); U = await askBirth(); try { localStorage.setItem("yak_user", JSON.stringify(U)); } catch {} return location.reload(); }
+    const inp = { action: "compose", ref, name: U.name, question: U.wish || "", y: +U.y, m: +U.m, d: +U.d, hour: U.known ? +U.hour : null, minute: U.known ? +U.minute : null, calendar: U.cal, gender: U.gender, love: U.love, loveLen: U.loveLen };
+    inp.email = ls("yak_email") || "";
+    /* 메일: 그로블이 넘겨준 메일이 있으면 그걸로. 없을 때만 적는 칸(안 적어도 짓기는 계속) */
+    const wmail = () => {
+      const to = inp.email || o.mail;
+      $("#wn").innerHTML = to ? `1~2분 걸려요. 닫아도 다 되면 ${esc(to)}로 보내 드려요.<br>메일이 안 보이면 스팸함도 봐 주세요.` : "1~2분 걸려요. 화면을 열어 두면 여기서 바로 읽을 수 있어요.";
+      $("#we").innerHTML = to ? "" : `<form class="wem"><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="닫아도 받으려면 메일 주소"><button>받기</button></form>`;
+      const f = $(".wem"); if (f) f.onsubmit = async (e) => { e.preventDefault(); const v = $("#em").value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return $("#em").focus(); inp.email = v; try { localStorage.setItem("yak_email", JSON.stringify(v)); } catch {} wmail(); post(inp).catch(() => {}); /* 같은 입력이면 서버는 메일만 적고 409(짓는 중) */ };
+    };
+    wmail();
+    W.tgt = Math.max(W.tgt, 3); W.cap = 12; W.speed = 0.6;
+    const finish = (id) => {
+      W.done = true; W.shown = 100; clearInterval(wtick); wdraw();
+      $(".wcap").innerHTML = `아홉 첩, 다 쌌단다.<br><em>이제 펴 보거라.</em>`; $("#wn").textContent = ""; $("#we").innerHTML = "";
+      $("#nav").hidden = false; $("#nav").innerHTML = `<div><button class="nx one">처방전 펴 보기</button></div>`;
+      $(".nx").onclick = () => { history.replaceState(null, "", "read.html?id=" + id); load(id); };
+    };
+    const until = async () => { W.cap = 93; W.speed = 1.1; for (let k = 0; k < 60; k++) { await new Promise((x) => setTimeout(x, 3000)); const q = await st(); if (q.reading_id) return finish(q.reading_id); } clearInterval(wtick); fail("처방전을 짓는 데 시간이 오래 걸려요.<br>조금 뒤 다시 열어 주세요."); };
+    const r = await post(inp);
+    if (r.status === 422) { clearInterval(wtick); return fail("많이 힘들었구나.<br>지금은 곁에 있는 사람이 먼저란다.<br>힘들 땐 109(자살예방상담전화)로 전화하거라.<br><br>이 처방전은 지을 수 없어 전액 환불해 드려요."); }
+    if (r.status === 409) return until();
+    if (!r.ok) { clearInterval(wtick); return fail("처방전을 짓지 못했어요.<br>다시 열면 이어서 지어요."); }
+    try {
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+      for (;;) {
+        const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true });
+        for (let k; (k = buf.indexOf("\n\n")) >= 0; ) {
+          const ln = buf.slice(0, k); buf = buf.slice(k + 2); if (!ln.startsWith("data: ")) continue;
+          let e; try { e = JSON.parse(ln.slice(6)); } catch { continue; }
+          if (e.type === "prog") wdata(e.c); else if (e.type === "stage" && e.n === 4) { W.fix = true; W.cap = 97; W.tgt = Math.max(W.tgt, 93); } else if (e.type === "final" && e.id) return finish(e.id);
+        }
+      }
+    } catch { /* 끊기면 아래에서 확인 */ }
+    const q = await st(); if (q.reading_id) return finish(q.reading_id);
+    return until();
   } catch { fail("연결이 끊겼어요.<br>잠시 뒤 다시 열어 주세요."); }
 })();
 </script></body></html>
