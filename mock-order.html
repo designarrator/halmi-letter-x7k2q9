@@ -1132,8 +1132,12 @@ async function S3() {
   /* v3 다혜 12/14: 접수표 다음 다리. 슬쩍 보고 뭔가 보인다는 것만, 말은 아끼고 고민을 묻는다. 바뀌는 건 이름·철뿐 */
   const sea0 = U.cal === "lunar" ? (U.m <= 3 ? "봄" : U.m <= 6 ? "여름" : U.m <= 9 ? "가을" : "겨울") : (U.m >= 3 && U.m <= 5 ? "봄" : U.m >= 6 && U.m <= 8 ? "여름" : U.m >= 9 && U.m <= 11 ? "가을" : "겨울");
   const nm0 = callName(U.name);
-  await says([`${JO(nm0, "이라", "라")}… 이름 곱다.`, `${sea0} 아이로구나.`, "흠… 쯧쯧, 아니다.", "맥까지 짚고 말해 주마.", "여기 온 까닭이 있을 게다.", "마음에 걸리는 거, 적어 보거라."], $("#say"));
-  if (document.body.contains(wb) && !wb.value.trim()) floatSlips(wb); /* v4: 말이 끝나면 남들 쪽지가 탁탁 올라옴 */
+  const sid3 = SID;
+  await says([`${JO(nm0, "이라", "라")}… 이름 곱다.`, `${sea0} 아이로구나.`, "흠… 쯧쯧, 아니다.", "맥까지 짚고 말해 주마."], $("#say"));
+  if (sid3 !== SID) return; await hold(1100); if (sid3 !== SID) return;
+  /* v5: 마지막 줄 «마음에 걸리는 거, 적어 보거라»가 쳐질 때 남들 쪽지가 하나씩 툭툭 */
+  setTimeout(() => { if (sid3 === SID && !wb.value.trim()) floatSlips(wb); }, 1400);
+  await says(["여기 온 까닭이 있을 게다.", "마음에 걸리는 거, 적어 보거라."], $("#say"));
 }
 /* 11/30 옆으로 넘기기: 손가락은 그대로, 마우스는 끌기와 휠 */
 function dragScroll(el) {
@@ -1153,7 +1157,7 @@ function floatSlips(wb) {
   low.insertAdjacentHTML("afterbegin", `<div class="slips" id="slips"></div>`);
   const box = $("#slips"); let k = 0, alive = true;
   const stop = () => { alive = false; box.classList.add("off"); };
-  wb.addEventListener("input", () => wb.value.trim() && stop()); wb.addEventListener("focus", stop);
+  wb.addEventListener("input", () => wb.value.trim() && stop()); /* v5: 칸을 누르기만 해선 안 멈춤, 적기 시작하면 멈춤 */
   (async function run() {
     await sleep(400);
     while (alive && document.body.contains(box)) {
