@@ -904,10 +904,12 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .yk{margin:24px 20px;display:flex;flex-direction:column;gap:12px}
 .ykf{background:var(--card);border:2px solid var(--wood);border-radius:16px;padding:16px}.ykf small,.ykl small{display:block;font-size:13px;line-height:19px;color:var(--ink3)}.ykf b{display:block;font-family:var(--serif);font-size:20px;line-height:30px;color:var(--ink);margin-top:4px}.ykf p{font-family:var(--serif);font-size:15px;line-height:24px;color:var(--ink);margin:8px 0 0}.ykf i{display:inline-block;margin-top:8px;font-style:normal;font-size:13px;line-height:19px;color:#fff;background:var(--wood);border-radius:999px;padding:0 8px}
 .ykl{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 56px 16px 16px}.ykl b{display:block;font-family:var(--serif);font-size:15px;line-height:24px;color:var(--ink);margin-top:4px}.ykl em{display:block;font-style:normal;font-size:13px;line-height:19px;color:var(--ink2);margin-top:4px}.ykl span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:20px}.ykl.hit{border:2px solid var(--red);background:var(--redS)}.ykl.hit b{color:var(--red)}
+.ph0{margin:24px 20px;aspect-ratio:3/2;border:2px dashed var(--ink3);border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center;background:rgba(255,255,255,.4)}.ph0 b{font-size:13px;line-height:19px;color:var(--red)}.ph0 p{margin:8px 0 0;font-size:15px;line-height:24px;color:var(--ink2)}
+.dd{margin:16px 20px 24px;padding:16px;border:2px solid var(--red);border-radius:16px;background:var(--redS);text-align:center}.dd small{display:block;font-size:13px;line-height:19px;color:var(--red)}.dd b{display:block;font-family:var(--serif);font-size:20px;line-height:30px;color:var(--red);margin-top:4px}.dd p{margin:8px 0 0;font-size:15px;line-height:24px;color:var(--ink)}
 </style>
 </head>
 <body>
-<div id="app"></div><div class="mkbadge">목업 v4: 진단 → 약</div>
+<div id="app"></div><div class="mkbadge">목업 v5: 대본 결과</div>
 <div class="cta" id="cta"><div><p>얼리버드 종료까지 <b id="timer">--</b></p><button id="buy">할미 처방전 받기</button></div></div>
 <script>
 const KEY = (location.hash.match(/k=([^&]+)/) || [])[1] || "";
@@ -1694,6 +1696,140 @@ function renderResult(v) {
     H.push(`<section class="yk"><div class="ykf"><small>병 1: ${esc(DX[0].t)}</small><b>할미 약 한 첩</b><p>${esc(YAK1[v.dm] || YAK1.甲)}</p><i>맛보기로 그냥 주는 약</i></div>${DX.slice(1).map((c, n) => `<div class="ykl${c.hit ? " hit" : ""}"><small>${c.hit ? "내년 경과" : `병 ${n + 2}`}: ${esc(c.t)}</small><b>${esc(lockName(c))}</b><em>처방전 ${pkOf(c).join(", ")}첩</em><span aria-hidden="true">🔒</span></div>`).join("")}</section>`);
     if (U.wish) { H.push(capt(`네가 물은 것도<br><em>따로 한 봉지 싸 두었다.</em>`)); H.push(`<section class="qenv io2"><i class="st">할미</i><small>${esc(NAME)}${hasJ(NAME) ? "이" : ""}가 물은 것</small><b>${esc(wishQ.length > 34 ? wishQ.slice(0, 33) + "…" : wishQ)}</b><small>할미의 답</small><ul>${["해도 되는지", "언제가 좋은지", "무엇부터 할지"].map((t) => `<li><span>${t}</span><u class="blur">●●● ●●●●</u></li>`).join("")}</ul></section>`); }
     H.push(capt(`그리고 내년엔 너를 도와줄 사람이<br><em>${v.guiren?.in2027 ? "제 발로 찾아온단다." : "가까이 와 있단다."}</em>`, "누군지, 어떻게 알아보는지는 처방전에 적어 두마."));
+    H.push(`</div>`);
+  }
+
+  /* ── v5 목업 결과(다혜 대본 12/14): 맥 기록지 → 병 하나(삼킴) → 병 둘(넘침) → 지나온 길 → 내년 → 고민 → 약 → 처방전 ── */
+  H.length = 0;
+  const PH = (t) => `<div class="ph0"><b>그림 자리</b><p>${t}</p></div>`;
+  const nE = (e) => WXN[e], nTop = Object.entries(v.pct).sort((a, b) => b[1] - a[1])[0], nTopE = nTop[0];
+  const nRel = nTopE === dmE ? "bi" : GEN[dmE] === nTopE ? "sik" : CTL[dmE] === nTopE ? "jae" : CTL[nTopE] === dmE ? "gwan" : "in";
+  const nMean = { bi: "같은 편이고, 고집", sik: "말이고, 재주", jae: "일이고, 돈이고, 책임", gwan: "눈치고, 책임", in: "생각이고, 걱정" }[nRel];
+  const nMiss = (v.balance || []).filter((b) => b.now === 0).map((b) => b.e);
+  const nTpn = (TOPICS.find(([re]) => re.test(U.wish || "")) || [])[1], nOrd = nTpn === "일·명예" || nTpn === "돈" ? ["월지", "일지", "년지", "시지"] : ["일지", "월지", "년지", "시지"];
+  const nHits = (v.meet || []).filter((x) => nOrd.includes(x.seat) && x.rels?.some((r) => r === "충" || r === "형")).sort((a, b) => nOrd.indexOf(a.seat) - nOrd.indexOf(b.seat));
+  const nY = (v.years || []), nY27 = nY.find((x) => x.y === 2027), nGood = nY.filter((x) => x.y < 2026 && /힘이 붙/.test(x.label)).map((x) => x.y), nBad = nY.filter((x) => x.y >= 2024 && x.y <= 2026 && /조심/.test(x.label)).map((x) => x.y);
+  const nDae = (v.daeun || []).find((d) => d.gz === v.curDaeun);
+  const nC = v.caution.map((c) => ({ m: v.flow[c.idx]?.label || "", gz: v.months[c.idx]?.gz || "", days: c.days }));
+  const ORD = ["하나", "둘", "셋"];
+  /* R1 쪽지 */
+  H.push(`<div class="wt">`);
+  if (U.wish) {
+    H.push(pn({ img: "R1a", h: 460, kind: "full", pos: "center 25%", b: [{ t: "네가 적은 것부터<br>읽어 봤다.", x: 50, y: 60, w: 46 }] }));
+    H.push(`<div class="pn box wish" style="--h:360px"><img class="im" src="${IMG("R1b")}" alt=""><p class="wt2" id="wt2">${esc(U.wish)}</p><svg class="ring" viewBox="0 0 200 120" preserveAspectRatio="none"><path pathLength="1" d="M150 14 C 118 2, 52 4, 22 26 C -2 44, 4 84, 42 104 C 84 124, 160 116, 188 86 C 206 64, 196 26, 160 14 C 132 6, 96 8, 70 16"/></svg><div class="bb" style="left:46%;top:72%;width:50%"><span>…그래그래,<br>이게 마음에<br>걸렸구나.</span></div></div>`);
+    H.push(capt(`걱정 마라. 이건 할미가<br><em>꼭 짚어 주마.</em>`, "아까 못 한 말부터 하자."));
+  }
+  /* 1장 맥 기록지 + 2장 병 하나(저울·삼킴·이런 적) — 원래 R2~R4 */
+  /* R2 맥 기록지 */
+  H.push(pn({ img: "R2a", h: 280, kind: "tilt", pos: "center", sfx: [{ t: "톡, 톡", x: 60, y: 60, r: -10 }], b: [{ t: "네 여덟 글자를<br>맥 기록지에<br>적어 보자.", x: 4, y: -22, w: 50 }] }));
+  const EL = { 木: ["목", "#5E9C8F"], 火: ["화", "#D9705A"], 土: ["토", "#C9A25B"], 金: ["금", "#9A948C"], 水: ["수", "#4E5A7A"] };
+  const tag = (c) => { const [k, col] = EL[ELOF(c)]; return `<i style="background:${col}">${k}</i>`; };
+  H.push(`<div class="pn box ms" style="--h:360px"><img class="im" src="${IMG("R2b")}" alt=""><div class="grid">${["시", "일", "월", "년"].map((l) => { const c = T[l]; return `<div class="${l === "일" ? "me" : ""}"><small>${l}</small><b>${c ? c.gan : "?"}</b>${c ? tag(c.gan) : ""}<b>${c ? c.zhi : "?"}</b>${c ? tag(c.zhi) : ""}</div>`; }).join("")}</div></div>`);
+  H.push(capt(`${U.y}년 ${U.m}월 ${U.d}일${U.known ? ` ${U.hour}시${+U.minute ? ` ${U.minute}분` : ""}` : ""}에<br>태어났구나.`, "할미가 맥 기록지에 옮겨 적었단다.<br>오른쪽부터 태어난 해, 달, 날, 시간이야.<br>붉은 칸이 바로 너란다."));
+  H.push(capt(`여기 이 <em>${esc(meCh)}</em> 자가 바로 너란다.<br>${esc(me)} 하나지.`));
+  /* R3 체질 + 저울 */
+  H.push(`<div class="soul"><img src="img/s/${encodeURIComponent(meCh + baseCh)}.jpg" onerror="this.src='img/l/L1-7.jpg'" alt=""><p>${esc(baseCh)} ${esc(base)} 위에 선<br>${esc(meCh)} ${esc(me)}</p></div>`);
+  H.push(capt(`네 나무가 선 땅이 <em>${esc(baseCh)}</em>, ${esc(base)}이야.`, cold ? "뿌리는 깊은데, 그 뿌리가 늘 시렸을 게다." : "뿌리는 깊은데, 그 땅이 늘 너를 바쁘게 했을 게다."));
+  H.push(capt(`곧게 서 있으니<br>남들은 네가 튼튼한 줄 안단다.`, "속이 어떤지는 아무도 모르고."));
+  H.push(pn({ img: "R3a", h: 260, kind: "box", pos: "center", b: [{ t: "네 몸에 든 기운을<br>저울에 한번<br>달아 보자꾸나.", x: 48, y: -26, w: 50 }] }));
+  H.push(`<section class="blk scale" id="scale"><p class="ey">체질 저울</p><p class="tt">하나씩 올려 보거라</p><p class="ask">왼쪽이 내려가면 넘치고, 올라가면 모자란 거다.</p><div class="stage"><img class="bg" id="scimg" src="img/ui/scale-0.jpg?v=2" alt=""><img class="pre" src="img/ui/scale-L.jpg?v=2" alt=""><img class="pre" src="img/ui/scale-R.jpg?v=2" alt=""><img class="drop" id="drop" src="" alt=""><div class="bub" id="wbub"></div></div><p class="ptip2" id="sctip">약재를 하나 눌러 저울에 올려 보거라</p><div class="tokens">${["木", "火", "土", "金", "水"].map((e, k) => `<button data-e="${e}" style="--k:${k}"><img src="img/ui/i-${ICON[e]}.jpg" alt="">${WXN[e]}</button>`).join("")}</div><p class="tkcnt" id="tkcnt"></p><div class="wres" id="wres"></div></section>`);
+  H.push(pn({ img: "R3b", h: 420, kind: "full", pos: "center 30%", b: [{ t: `${isBal(v) ? `자, 봤지?<br>다섯 기운이<br><b>고르게 섰구나.</b>` : `자, 봤지?<br>${JO(WXN[heavy], "은", "는")} 한쪽으로 쿵,<br><b>${JO(WXN[weak], "은", "는")} ${v.pct[weak] < 5 ? "하나도 없구나" : "모자라구나"}.</b>`}`, x: 46, y: 58, w: 52 }] }));
+  H.push(CR.act1);
+  /* R4 지난날 맞힘: 사건 맞히기 대신 «이런 적 있었지» */
+  H.push(pn({ img: "R4", h: 420, kind: "boxR", pos: "center 30%", b: [{ t: "그래서 말이다,<br>이런 적<br><b>있었을 게다.</b>", x: -24, y: 54, w: 50 }] }));
+  H.push(`<section class="mem">${CR.past.map((t) => `<p>${lines(t)}</p>`).join("")}</section>`);
+  H.push(capt(`어떠냐.<br><em>할미 말이 틀렸니.</em>`));
+  const CUTS = `<section class="cuts">${[["식구들 사이에서", "MF", 0], ["일에서", "MW", 1]].map(([k, m, n]) => `<figure class="cut"><b>${k}</b><img src="${GIMG(m + MEMPIC[CR.key][n])}" alt="" loading="lazy"><figcaption>${lines(CR.fw[n])}</figcaption></figure>`).join("")}</section>`;
+
+  H.push(`</div>`);
+  /* 3장 병 둘: 넘치는 것 */
+  H.push(`<div class="wt">`);
+  if (nTop[1] >= 30) {
+    H.push(PH("책상 위에 서류가 산처럼 쌓여 있고 손주 혼자 앉아 있다. 바로 옆자리에 손주를 닮은 실루엣."));
+    H.push(capt(`이번엔 넘치는 쪽이다.<br><em>네 사주 ${Math.round(nTop[1])}%가 ${nE(nTopE)}이야.</em>`));
+    H.push(capt(`${WXN[dmE]}한테 ${JO(nE(nTopE), "은", "는")}<br><em>${nMean}이란다.</em>`));
+    H.push(capt({ bi: `고집이 세서<br>남 말은 들어도 결국 네 뜻대로 하지.<br><em>그리고 돈은 꼭 사람한테 새고.</em>`, sik: `재주는 많은데<br><em>벌여 놓은 걸 마무리하기 전에 지치지.</em>`, jae: `그러니 네 앞엔<br>늘 할 일이 쌓여 있었지.<br><em>누가 시키지 않아도 네가 먼저 집어 들고.</em>`, gwan: `회사든 집이든<br><em>네가 다 짊어지고 있지.</em>`, in: `머리로는 백 번 해 봤는데<br><em>몸이 안 움직이지.</em>` }[nRel]));
+  }
+  if ((v.ss || []).find((x) => x.label === "월")?.gan === "겁재" || (v.ss || []).find((x) => x.label === "월")?.gan === "비견") {
+    H.push(capt(`그런데 네 바로 옆에<br><em>너랑 닮은 ${T["월"]?.gan && ELOF(T["월"].gan) === "木" ? "풀 한 포기" : "기운 하나"}가 붙어 있단다.</em>`, `태어난 날 바로 옆, 태어난 달 자리의 ${esc(T["월"]?.gan || "")}.`));
+    H.push(capt(`같이 크는 사이 같아도<br><em>볕은 그쪽이 먼저 쬔단다.</em>`, "일은 네가 다 해 놓고, 말을 못 해서 공은 옆에서 가져간 적이 있었지."));
+  }
+  H.push(CUTS);
+  /* 4장 지나온 길 */
+  H.push(PH("할미가 손가락으로 지난 달력을 거꾸로 넘긴다. 해마다 한 장씩."));
+  if (nGood.length) H.push(capt(`${nGood.slice(-2).join(", ")}년 무렵엔<br><em>뭘 해도 힘이 붙었을 게다.</em>`, "그땐 좀 살 만했지."));
+  if (nBad.length >= 2) H.push(capt(`그런데 ${nBad[0]}년부터<br><em>${nBad.length === 2 && nBad[1] - nBad[0] === 2 ? "어째 한 해 걸러 한 번씩 발이 묶였구나." : "해마다 한 겹씩 무거워졌구나."}</em>`));
+  if (nBad.includes(2026)) H.push(capt(`올해도 버티느라 애썼다.<br><em>겉으로 티를 안 내서 그렇지.</em>`));
+  if (nDae && nDae.year >= 2018 && nDae.year <= 2026) H.push(capt(`${nDae.age}살부터<br><em>새 십 년이 시작됐단다.</em>`, "몸이 무거워진 건 네 탓이 아니야. 판이 바뀐 거란다."));
+  H.push(pn({ img: "M4", h: 300, kind: "full m4", pos: "center" }));
+  H.push(capt(`그래도 지금까지는<br><em>어떻게든 버텨 왔지.</em>`, "참 많이 애썼구나."));
+  H.push(capt(`다른 데 가면<br>다들 좋은 얘기를 해 줄 게다.<br>그것도 좋지.`));
+  H.push(pn({ img: "M5", h: 500, kind: "full m5", pos: "center 30%", b: [{ t: "그런데 할미는<br><b>네가 결국<br>덜 힘들었으면 해서.</b>", x: 20, y: 95, w: 60 }] }));
+  H.push(capt(`제일 어려운 걸 알아야<br>미리 막을 수 있거든.<br><em>조금 불편해도 콕 짚어 주마.</em>`));
+
+  H.push(`</div>`);
+  /* 5장 내년 */
+  H.push(`<div class="wt">`);
+  H.push(pn({ img: "R5a", h: 440, kind: "full", pos: "center 30%", b: [{ t: "이제 네 2027년이다.<br>내년 기운을 약재에<br>담아 뒀으니<br><b>문질러 보거라.</b>", x: 46, y: 56, w: 52 }] }));
+  H.push(`<section class="blk"><p class="tt">약재를 문지르면<br>네 2027년이 보인단다</p><div class="grind snap" id="grind"><div class="gradeCard"><p class="gy">2027 정미년, 붉은 양의 해</p><p class="gk">${esc(NAME)}${hasJ(NAME) ? "이" : ""}${TP ? "가 물은 것, 내년엔" : "의 내년은"}</p><p class="g gv">${TP ? TP.big.replace(/\n/g, "<br>") : verdictBr(v, CR)}</p><p class="gl">${TP ? TP.line : GLINE(v, CR)}</p></div><canvas id="gc"></canvas>${SNOW(8)}</div><div id="after" style="display:none"></div></section>`);
+  H.push(`<div style="height:40px"></div>`);
+  H.push(pn({ img: "R5c", h: 300, kind: "box", pos: "center 30%", sfx: [{ t: "흠…", x: 70, y: 8, r: 8 }], b: [{ t: "할미는 듣기 좋은<br>소리는 못 한다.", x: 46, y: -24, w: 50 }] }));
+  if (nY27 && nY27.score <= -8) H.push(capt(`내년은 할미가 이 일을 오래 했어도<br><em>드물게 보는 센 해다.</em>`));
+  H.push(`<i id="ctaAt"></i>`);
+  H.push(PH("마른 여름 들판에 붉은 양 한 마리. 땅이 갈라져 있다."));
+  H.push(capt(`내년 글자는 丁未.<br><em>불과, 마른 여름 흙이란다.</em>`));
+  if (nMiss.includes("火")) {
+    H.push(pn({ img: "../c/C3", h: 460, kind: "full", pos: "center 30%", b: [{ t: "네가 평생 없던 불이<br><b>내년에 처음 들어와.</b>", x: 48, y: 64, w: 50 }] }));
+    H.push(pn({ img: "../c/C4", h: 280, kind: "tilt", pos: "center", sfx: [{ t: "펑!", x: 6, y: 8, r: -8 }], b: [{ t: "반가운 불이 아니다.<br><b>삼키던 말이<br>한꺼번에 터진단다.</b>", x: 2, y: 62, w: 52 }] }));
+  } else H.push(capt(`그 불이 네 맥에 닿으면<br><em>눌러 둔 게 한꺼번에 올라온단다.</em>`));
+  if (nHits.length) H.push(capt(`그리고 마른 흙이 들어와서<br><em>네 자리 ${["", "한", "두", "세"][Math.min(3, nHits.length)]} 군데를 건드린다.</em>`));
+  const NSEAT = { 월지: ["집과 일터 자리", "VW2", "집안일과 회사 일이 한꺼번에 몰린다.<br><em>한쪽을 막으면 다른 쪽이 터지고.</em>"], 일지: ["네 곁 사람 자리", "../c/C5a", "크게 싸우는 게 아니야. 말이 줄어드는 거다.<br><em>그러다 터지면, 하필 제일 가까운 사람한테 간단다.</em>"], 년지: ["윗사람 자리", "", "부모나 상사와<br><em>크게 어긋나기 쉽단다.</em>"], 시지: ["앞날 자리", "", "공들여 세운 계획이<br><em>한 번 크게 틀어진단다.</em>"] };
+  const STN = { 년: "태어난 해", 월: "태어난 달", 일: "태어난 날", 시: "태어난 시간" };
+  nHits.slice(0, 2).forEach((h, k) => {
+    const [nm, im, eff] = NSEAT[h.seat];
+    H.push(im ? (im.startsWith("..") ? pn({ img: im, h: 360, kind: "box", pos: "center" }) : `<div class="pn full" style="--h:420px;--p:center 30%"><img class="im" src="${GIMG(im)}" alt=""></div>`) : PH(`${nm}에 금이 가는 그림`));
+    H.push(capt(`${["하나는", "또 하나는"][k]} <em>${nm}</em>.`, `${STN[h.seat[0]]} ${h.mine}, ${ZM[h.mine]}에 내년 未, 마른 여름 흙이 ${RELV[h.rels.find((r) => RELV[r])] || "부딪힌단다"}`));
+    H.push(capt(eff));
+  });
+  if (nC[0]) {
+    H.push(`<div class="pn full" style="--h:380px;--p:center"><img class="im" src="${IMG("R13a")}" alt=""></div>`);
+    H.push(capt(`제일 센 때는 <em>${whenOf(nC[0].m).replace(" 무렵", "")}</em>이다.`));
+    H.push(`<section class="dd"><small>조심할 날</small><b>${nC[0].days.join(" · ")}</b>${nC[0].gz === "丁未" ? `<p>내년 ${MK(nC[0].m)}은 달 글자까지 丁未라, 같은 기운이 두 번 겹친다.</p>` : ""}</section>`);
+  }
+  if (nC[1]) H.push(capt(`그리고 ${whenOf(nC[1].m)}에 한 번 더.`, `${nC[1].days.join(" · ")}. 그때는 돈이 나간다. 가까운 사람 부탁을 들어주다가 네 몫부터 빈다.`));
+  H.push(`</div>`);
+  /* 6장 고민 */
+  if (U.wish) {
+    const h0 = nHits[0];
+    H.push(`<div class="wt">`);
+    H.push(pn({ img: "R11", h: 460, kind: "full", pos: "center 25%", b: [{ t: `자, 이제<br>네가 물은 거다.<br>할미가 잊지 않았다.`, x: 46, y: 58, w: 52 }] }));
+    H.push(`<section class="qslip io2${U.wish.length > 50 ? " long" : ""}"><p>${esc(U.wish)}</p><svg viewBox="0 0 200 120" preserveAspectRatio="none"><path pathLength="1" d="M150 10C118 0 52 2 22 24C-2 42 4 86 42 106C84 124 160 116 188 86C206 64 196 24 160 10C132 4 96 6 70 14"/></svg></section>`);
+    const tie = h0 && ((nTpn === "일·명예" || nTpn === "돈") && h0.seat === "월지" || nTpn === "마음" && h0.seat === "일지");
+    H.push(capt(tie ? `…하필 그거구나.<br><em>아까 말한 ${NSEAT[h0.seat][0]}, 그게 바로 이 일이다.</em>` : `…그래, 그거구나.<br><em>이것도 내년 그 고비와 닿아 있다.</em>`));
+    if (TP) H.push(capt(`내년은<br><em>${TP.big.replace(/\n/g, " ")}</em>란다.`.replace("해</em>란다", "해</em>란다"), TP.line.replace(/\n/g, " ")));
+    if (nC[0]) H.push(capt(`${MK(nC[0].m)}에 큰 도장 찍으면 꼬인다.<br><em>그것만은 지금 말해 두마.</em>`));
+    H.push(capt(`되는지, 언제가 좋은지는<br><em>따로 한 봉지 싸 두었다.</em>`));
+    H.push(`<section class="qenv io2"><i class="st">할미</i><small>${esc(NAME)}${hasJ(NAME) ? "이" : ""}가 물은 것</small><b>${esc(wishQ.length > 34 ? wishQ.slice(0, 33) + "…" : wishQ)}</b><small>할미의 답</small><ul>${["해도 되는지", "언제가 좋은지", "무엇부터 할지"].map((t) => `<li><span>${t}</span><u class="blur">●●● ●●●●</u></li>`).join("")}</ul></section>`);
+    H.push(`</div>`);
+  }
+  /* 7장 약 */
+  {
+    const DX = readCards(v), mon0 = MK(nC[0]?.m || "");
+    const YAK1 = { 甲: "한 주에 한 번, «이건 못 하겠다»를 소리 내어 말해 보거라. 처음엔 거울 앞에서라도 좋다. 다 떠안는 나무는 가지부터 부러진단다.", 乙: "누가 뭘 물으면 바로 답하지 말고 «생각해 보고 말할게»부터. 그 틈에 네 마음을 먼저 물어보거라.", 丙: "사람 만난 날 밤엔 꼭 혼자 있는 한 시간을 떼어 두거라. 해도 져야 다음 날 다시 뜬단다.", 丁: "서운한 건 사흘을 넘기지 말고 한 줄로라도 꺼내거라. 촛불은 바람보다 제 그을음에 꺼진단다.", 戊: "기댈 사람 하나를 정해 두고, 힘들 땐 «나 좀 힘들다» 한 줄만 보내거라. 산도 비를 맞아야 숲이 된단다.", 己: "부탁을 들으면 하루 묵혔다 답하거라. 하루만 지나도 거절할 힘이 생긴단다.", 庚: "말하기 전에 숨 한 번. 다툰 날엔 그날 안에 «아까 말이 셌다» 한마디만 하거라.", 辛: "남의 말이 자꾸 곱씹히면 종이에 적고 접어 두거라. 적어 둔 말은 덜 벤단다.", 壬: "잠들기 한 시간 전엔 화면을 끄고, 떠오르는 생각은 적어서 머리 밖에 내려놓거라.", 癸: "하루 한 번은 «나는 이게 싫다»를 누군가한테 말해 보거라. 삭이는 것도 버릇이라, 끊어야 끊긴단다." };
+    const LK = [];
+    if (nTop[1] >= 30) LK.push([DX.find((c) => c.lab === "넘치는 것")?.t || `${nE(nTopE)}이 넘치는 병`, `${nE(nTopE)} 기운 덜어 내는 법`, nRel === "jae" || nRel === "bi" ? "6첩" : "5첩"]);
+    if (nC[0]) LK.push([`${mon0} 고비`, "넘기는 법과 날마다 할 일", "2첩, 8첩", 1]);
+    if (nC[1]) LK.push([`${whenOf(nC[1].m)} 돈`, "새는 곳 막는 법", "6첩"]);
+    if (nHits.some((h) => h.seat === "일지")) LK.push(["곁 사람", "터지기 전에 꺼낼 첫마디", "7첩"]);
+    nMiss.forEach((e) => LK.push([`없는 ${nE(e)}`, `${nE(e)} 기운 들이는 법 (색, 방향, 음식)`, "9첩"]));
+    H.push(`<div class="wt">`);
+    H.push(pn({ img: "R12", h: 280, kind: "tilt", pos: "center", b: [{ t: "다칠 데를 보고도<br>그냥 보내면,", x: 4, y: -22, w: 48 }, { t: "그게 어디<br><b>할미겠니.</b>", x: 52, y: 62, w: 44 }] }));
+    H.push(capt(`병마다 약을 지어 두었다.<br><em>첫 약은 지금 그냥 주마.</em>`));
+    H.push(`<section class="yk"><div class="ykf"><small>맛보기 약: ${esc(DX[0]?.t || "")}</small><b>할미 약 한 첩</b><p>${esc(YAK1[v.dm] || YAK1.甲)}</p><i>그냥 주는 약</i></div></section>`);
+    H.push(capt(`이 약 하나로도<br><em>내년 ${mon0}이 조금은 덜 아플 게다.</em>`, "그런데 나머지는…"));
+    H.push(`<section class="yk">${LK.map(([a, b, c, hit]) => `<div class="ykl${hit ? " hit" : ""}"><small>${esc(a)}</small><b>${esc(b)}</b><em>처방전 ${c}</em><span aria-hidden="true">🔒</span></div>`).join("")}</section>`);
+    H.push(capt(`하나 더.<br><em>내년 ${whenOf(om[0] || "").replace(" 무렵", "")}, 너를 끌어 줄 사람이 ${v.guiren?.in2027 ? "제 발로 찾아온다." : "가까이 와 있다."}</em>`, `처음엔 «${GU[4].split(",")[0]}» 하고 먼저 물을 게다.`));
+    H.push(capt(`누군지, 어떻게 알아보는지는<br><em>처방전에 적어 두마.</em>`));
     H.push(`</div>`);
   }
   /* 쥐여 줌: 처방전 */
