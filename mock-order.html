@@ -1082,7 +1082,7 @@ async function SJ() {
   const C = readCards(v), T = DMT[v.dm] || DMT.甲, sea = v.climate?.season || "";
   show(scr("S2b", `<div id="say"></div><div class="jj" id="jj"></div>`, "talk-in scrolly jj-sc"), `<button class="btn" id="go" disabled>어떻게 알았어요?</button>`, false, true);
   const sid = SID, go = $("#go"), box = $("#jj");
-  await says([`흠… ${esc(JO(callName(U.name), "이라", "라"))}.`, `${JO(T[0], "이로구나", "로구나")}, ${sea ? sea + "에 난 " : ""}${T[1]}.`], $("#say"));
+  await says([`흠… ${esc(JO(callName(U.name), "이라", "라"))}.`, "어디 보자…", `${JO(T[0], "이로구나", "로구나")}.`, `${sea ? sea + "에 난 " : ""}${T[1]}.`], $("#say"));
   if (sid !== SID) return;
   const CTA = ["어떻게 알았어요?", "또 보여요?", "내년엔요?", "할미, 사실은요…"];
   for (let i = 0; i < C.length; i++) {
