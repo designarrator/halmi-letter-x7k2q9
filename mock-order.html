@@ -1153,12 +1153,12 @@ function floatSlips(wb) {
   const stop = () => { alive = false; box.classList.add("off"); };
   wb.addEventListener("input", () => wb.value.trim() && stop()); wb.addEventListener("focus", stop);
   (async function run() {
-    await sleep(150);
+    await sleep(400);
     while (alive && document.body.contains(box)) {
       const s = document.createElement("span"); s.textContent = SLIPS[k % SLIPS.length];
       s.style.left = [6, 38, 18, 46][k % 4] + "%"; s.style.setProperty("--r", [-4, 3, -2, 5][k % 4] + "deg");
       box.appendChild(s); k++; setTimeout(() => s.remove(), 5200);
-      await sleep(k <= 3 ? 450 : 1700);
+      await sleep(1700);
     }
   })();
 }
@@ -1258,7 +1258,7 @@ async function S5() {
   /* 태어난 철 한 번, 물음 한 번. 두 번만 바뀌고 고르는 칸은 물음 뒤에 살며시 */
   const sea = U.cal === "lunar" ? (U.m <= 3 ? "봄" : U.m <= 6 ? "여름" : U.m <= 9 ? "가을" : "겨울") : (U.m >= 3 && U.m <= 5 ? "봄" : U.m >= 6 && U.m <= 8 ? "여름" : U.m >= 9 && U.m <= 11 ? "가을" : "겨울");
   const SEAS = { 봄: "일찍 깨어나 바삐 살았겠구나.", 여름: "볕이 세니 속에 불이 많겠다.", 가을: "거둘 때라 셈이 빠르겠다.", 겨울: "추운 데서 불씨를 품고 자랐겠다." };
-  await says(["그래, 그거였구나.", "하나만 더 묻자꾸나.", "요새 마음 주는 사람은 있니?"], $("#say"));
+  await says(["그래, 그거였구나.", "마지막으로 하나만 묻자꾸나.", "요새 마음 주는 사람은 있니?"], $("#say"));
   if (sid !== SID) return;
   open = true; $("#pick").inert = false; $("#pick").classList.add("on"); sync();
 }
