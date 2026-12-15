@@ -907,11 +907,11 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .ph0{margin:24px 20px;aspect-ratio:3/2;border:2px dashed var(--ink3);border-radius:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center;background:rgba(255,255,255,.4)}.ph0 b{font-size:13px;line-height:19px;color:var(--red)}.ph0 p{margin:8px 0 0;font-size:15px;line-height:24px;color:var(--ink2)}
 .dd{margin:16px 20px 24px;padding:16px;border:2px solid var(--red);border-radius:16px;background:var(--redS);text-align:center}.dd small{display:block;font-size:13px;line-height:19px;color:var(--red)}.dd b{display:block;font-family:var(--serif);font-size:20px;line-height:30px;color:var(--red);margin-top:4px}.dd p{margin:8px 0 0;font-size:15px;line-height:24px;color:var(--ink)}
 .yrs .im{height:auto!important;aspect-ratio:3/2}.yrs>span{position:absolute;top:30%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;color:var(--wood);text-align:center;pointer-events:none}.yrs>span b{font-size:13px;line-height:19px}.yrs>span i{font-style:normal;font-family:var(--serif);font-size:28px;line-height:34px;font-weight:700}.yrs>span small{font-size:11px;line-height:14px}.yrs>span.bad{color:var(--red)}
-.why1{margin:-40px 28px 48px;font-size:13px;line-height:19px;color:var(--ink2);text-align:center}
+.qslip{margin-bottom:72px}.rv{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease;pointer-events:none}.rv.on{opacity:1;transform:none;pointer-events:auto}.lk1{margin:-24px 20px 56px}.why1{margin:-40px 28px 48px;font-size:13px;line-height:19px;color:var(--ink2);text-align:center}
 </style>
 </head>
 <body>
-<div id="app"></div><div class="mkbadge">목업 v6: 공통 컷 + 말풍선</div>
+<div id="app"></div><div class="mkbadge">목업 v7</div>
 <div class="cta" id="cta"><div><p>얼리버드 종료까지 <b id="timer">--</b></p><button id="buy">할미 처방전 받기</button></div></div>
 <script>
 const KEY = (location.hash.match(/k=([^&]+)/) || [])[1] || "";
@@ -1124,10 +1124,11 @@ async function SJ() {
 }
 /* S3 마음에 걸리는 것 */
 async function S3() {
-  show(scr("S3", `<div id="say"></div><textarea class="slip" id="wish" maxlength="500" placeholder="직접 적거나, 아래에서 골라도 된다">${esc(U.wish || "")}</textarea><div class="chips" id="chips">${CHIPS.map((c) => `<button type="button">${c}</button>`).join("")}</div>`, "talk-in scrolly"), `<button class="btn" id="go">다 적었어요</button>`, false, true);
+  show(scr("S3", `<div id="say"></div><textarea class="slip rv" id="wish" maxlength="500" placeholder="직접 적거나, 아래에서 골라도 된다">${esc(U.wish || "")}</textarea><div class="chips rv" id="chips">${CHIPS.map((c) => `<button type="button">${c}</button>`).join("")}</div>`, "talk-in scrolly"), `<button class="btn" id="go">다 적었어요</button>`, false, true);
   const wb = $("#wish"), grow = () => { wb.style.height = "auto"; wb.style.height = Math.max(innerHeight < 740 ? 150 : 240, wb.scrollHeight + 2) + "px"; }; wb.addEventListener("input", grow); grow();
   wb.addEventListener("focus", () => setTimeout(() => wb.scrollIntoView({ block: "center", behavior: "smooth" }), 300));
   $("#go").disabled = true; $("#go").onclick = () => { U.wish = $("#wish").value.trim(); U.topic = ""; save(); nav("S5"); };
+  document.querySelector(".bot")?.classList.add("rv"); if (U.wish) document.querySelectorAll("#wish, #chips, .bot").forEach((e) => e.classList.add("on"));
   const ok = () => ($("#go").disabled = !wb.value.trim()); wb.addEventListener("input", ok); ok();
   document.querySelectorAll("#chips button").forEach((b) => (b.onclick = () => { wb.value = b.textContent; document.querySelectorAll("#chips button").forEach((x) => x.classList.toggle("on", x === b)); wb.dispatchEvent(new Event("input")); grow(); navigator.vibrate?.(8); }));
   dragScroll($("#chips"));
@@ -1138,8 +1139,10 @@ async function S3() {
   await says([`${JO(nm0, "이라", "라")}… 이름 곱다.`, `${sea0} 아이로구나.`, "흠… 쯧쯧, 아니다.", "맥까지 짚고 말해 주마."], $("#say"));
   if (sid3 !== SID) return; await hold(1100); if (sid3 !== SID) return;
   /* v5: 마지막 줄 «마음에 걸리는 거, 적어 보거라»가 쳐질 때 남들 쪽지가 하나씩 툭툭 */
-  setTimeout(() => { if (sid3 === SID && !wb.value.trim()) floatSlips(wb); }, 1400);
+  const rv = () => { document.querySelectorAll("#wish, #chips, .bot").forEach((e, k) => setTimeout(() => e.classList.add("on"), k * 180)); };
   await says(["여기 온 까닭이 있을 게다.", "마음에 걸리는 거, 적어 보거라."], $("#say"));
+  if (sid3 !== SID) return; await sleep(500); if (sid3 !== SID) return; rv();
+  setTimeout(() => { if (sid3 === SID && !wb.value.trim()) floatSlips(wb); }, 900);
 }
 /* 11/30 옆으로 넘기기: 손가락은 그대로, 마우스는 끌기와 휠 */
 function dragScroll(el) {
@@ -1483,6 +1486,7 @@ function pn(o) {
   const fx = (o.sfx || []).map((f) => `<span class="sfx" style="left:${f.x}%;top:${f.y}%;transform:rotate(${f.r || -8}deg)">${f.t}</span>`).join("");
   return `<div class="pn ${o.kind || "box"}" style="--h:${o.h || 420}px;--p:${o.pos || "center"}"><img class="im" src="${IMG(o.img)}" alt="" loading="lazy">${bs}${fx}</div>`;
 }
+const LKC = (a, b, c) => `<section class="yk lk1"><div class="ykl"><small>${a}</small><b>${b}</b><em>처방전 ${c}</em><span aria-hidden="true">🔒</span></div></section>`;
 const capt = (h, s = "") => `<p class="cap">${h}${s ? `<small>${s}</small>` : ""}</p>`;
 const lockList = (t, items) => `<div class="lock"><h5>🔒 ${t}</h5><ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
 const GRADES = ["대길", "길", "중길", "소길", "말길", "흉", "대흉"];
@@ -1745,6 +1749,7 @@ function renderResult(v) {
   H.push(pn({ img: "R4", h: 420, kind: "boxR", pos: "center 30%", b: [{ t: "그래서 말이다,<br>이런 적<br><b>있었을 게다.</b>", x: -24, y: 54, w: 50 }] }));
   H.push(`<section class="mem">${CR.past.map((t) => `<p>${lines(t)}</p>`).join("")}</section>`);
   H.push(capt(`어떠냐.<br><em>할미 말이 틀렸니.</em>`));
+  H.push(LKC("이 병에 쓸 약", "삼킨 말, 터지기 전에 꺼내는 법", "7첩"), `<i id="ctaAt"></i>`);
   const CUTS = `<section class="cuts">${[["식구들 사이에서", "MF", 0], ["일에서", "MW", 1]].map(([k, m, n]) => `<figure class="cut"><b>${k}</b><img src="${GIMG(m + MEMPIC[CR.key][n])}" alt="" loading="lazy"><figcaption>${lines(CR.fw[n])}</figcaption></figure>`).join("")}</section>`;
 
   H.push(`</div>`);
@@ -1755,14 +1760,14 @@ function renderResult(v) {
   /* 3장 병 둘: 넘치는 것 */
   H.push(`<div class="wt">`);
   if (nTop[1] >= 30) {
-    H.push(W3("CH1", BL(`이번엔 넘치는 쪽이다.<br><b>네 사주 ${Math.round(nTop[1])}%가<br>${nE(nTopE)}이야.</b>`)));
+    H.push(pn({ img: "R9a", h: 380, kind: "boxL", pos: "center 30%", b: [{ t: `이번엔 넘치는 쪽이다.<br><b>네 사주 ${Math.round(nTop[1])}%가<br>${nE(nTopE)}이야.</b>`, x: 44, y: 56, w: 60 }] }));
     H.push(capt(`${WXN[dmE]}한테 ${JO(nE(nTopE), "은", "는")}<br><em>${nMean}이란다.</em>`));
     const SC3 = { jae: ["MW3", `누가 시키지 않아도<br><b>네가 먼저 집어 들지.</b>`], gwan: ["MW2", `회사든 집이든<br><b>네가 다 짊어지고 있지.</b>`], bi: ["R6a", `고집은 센데<br><b>돈은 꼭 사람한테 샌다.</b>`], sik: ["MF3", `벌여 놓은 건 많은데<br><b>마무리 전에 지치지.</b>`], in: ["M1", `머리로는 백 번 했는데<br><b>몸이 안 움직이지.</b>`] }[nRel];
-    H.push(W3(SC3[0], BR(SC3[1])));
+    H.push(W3(SC3[0], BR(SC3[1])), LKC("이 병에 쓸 약", `넘치는 ${nE(nTopE)} 기운 덜어 내는 법`, nRel === "jae" || nRel === "bi" ? "6첩" : "5첩"));
   }
   const mSS = (v.ss || []).find((x) => x.label === "월")?.gan;
   if (mSS === "겁재" || mSS === "비견") {
-    H.push(pn({ img: "../../img/y/S2b", h: 300, kind: "boxR", pos: "center 35%", b: [{ t: `그런데 네 바로 옆에<br><b>너랑 닮은 ${ELOF(T["월"]?.gan || "") === dmE && dmE === "木" ? "풀 한 포기" : "기운 하나"}</b>가<br>붙어 있단다.`, x: -24, y: 56, w: 56 }] }));
+    H.push(pn({ img: "VS2", h: 320, kind: "boxR", pos: "center 30%", b: [{ t: `그런데 네 바로 옆에<br><b>너랑 닮은 ${ELOF(T["월"]?.gan || "") === dmE && dmE === "木" ? "풀 한 포기" : "기운 하나"}</b>가<br>붙어 있단다.`, x: -24, y: 56, w: 56 }] }));
     H.push(W3("MW1", BL(`같이 크는 사이 같아도<br><b>볕은 그쪽이 먼저 쬔단다.</b>`)));
     H.push(capt(`일은 네가 다 해 놓고<br><em>공은 옆에서 가져간 적, 있었지.</em>`, `태어난 날 바로 옆, 태어난 달 자리의 ${esc(T["월"]?.gan || "")}가 그 자리란다.`));
   }
@@ -1774,7 +1779,7 @@ function renderResult(v) {
   }
   if (nGood.length && nBad.length >= 2) H.push(capt(`${nGood.slice(-2).join(", ")}년엔 뭘 해도 힘이 붙었지.<br><em>그런데 ${nBad[0]}년부터는 ${nBad.length === 2 && nBad[1] - nBad[0] === 2 ? "한 해 걸러 발이 묶였구나." : "해마다 무거워졌구나."}</em>`));
   if (nBad.includes(2026)) H.push(W3("M1", BR(`올해도 버티느라 애썼다.<br><b>겉으로 티를 안 내서 그렇지.</b>`)));
-  if (nDae && nDae.year >= 2018 && nDae.year <= 2026) H.push(pn({ img: "R4", h: 420, kind: "boxL", pos: "center 30%", b: [{ t: `${nDae.age}살부터<br><b>새 십 년이<br>시작됐단다.</b>`, x: 52, y: 56, w: 50 }] }), capt(`몸이 무거워진 건 네 탓이 아니야.<br><em>판이 바뀐 거란다.</em>`));
+  if (nDae && nDae.year >= 2018 && nDae.year <= 2026) H.push(pn({ img: "R9b", h: 300, kind: "box", pos: "center 30%", b: [{ t: `${nDae.age}살부터<br><b>새 십 년이<br>시작됐단다.</b>`, x: 46, y: 62, w: 50 }] }), capt(`몸이 무거워진 건 네 탓이 아니야.<br><em>판이 바뀐 거란다.</em>`));
   H.push(pn({ img: "M4", h: 300, kind: "full m4", pos: "center" }));
   H.push(capt(`그래도 지금까지는<br><em>어떻게든 버텨 왔지.</em>`, "참 많이 애썼구나."));
   H.push(capt(`다른 데 가면<br>다들 좋은 얘기를 해 줄 게다.<br>그것도 좋지.`));
@@ -1788,8 +1793,7 @@ function renderResult(v) {
   H.push(`<div style="height:40px"></div>`);
   H.push(pn({ img: "R5c", h: 300, kind: "box", pos: "center 30%", sfx: [{ t: "흠…", x: 70, y: 8, r: 8 }], b: [{ t: "할미는 듣기 좋은<br>소리는 못 한다.", x: 46, y: -24, w: 50 }] }));
   if (nY27 && nY27.score <= -8) H.push(pn({ img: "VS2b", h: 300, kind: "boxR", pos: "center 30%", b: [{ t: "이 일 오래 했어도<br><b>이렇게 센 해는<br>드물게 본다.</b>", x: -24, y: 58, w: 54 }] }));
-  H.push(`<i id="ctaAt"></i>`);
-  H.push(W3("CH2", BL(`내년 글자는 <b>丁未</b>.<br>불과, 마른 여름 흙이란다.`)));
+  H.push(pn({ img: "R6b", h: 380, kind: "boxR", pos: "center 30%", b: [{ t: `내년 글자는 <b>丁未</b>.<br>불과,<br>마른 여름 흙이란다.`, x: -24, y: 56, w: 54 }] }));
   if (nMiss.includes("火")) {
     H.push(pn({ img: "../c/C3", h: 420, kind: "full", pos: "center 30%", b: [{ t: "네가 평생 없던 불이<br><b>내년에 처음 들어와.</b>", x: 46, y: 64, w: 52 }] }));
     H.push(pn({ img: "../c/C4", h: 260, kind: "tilt", pos: "center", sfx: [{ t: "펑!", x: 6, y: 8, r: -8 }], b: [{ t: "반가운 불이 아니다.<br><b>삼키던 말이<br>한꺼번에 터진단다.</b>", x: 2, y: 62, w: 54 }] }));
@@ -1805,7 +1809,7 @@ function renderResult(v) {
   });
   if (nC[0]) {
     H.push(pn({ img: "R8b", h: 420, kind: "boxL", pos: "center 30%", b: [{ t: `제일 센 때는<br><b>${whenOf(nC[0].m).replace(" 무렵", "")}</b>이다.`, x: 52, y: 54, w: 48 }] }));
-    H.push(`<section class="dd"><small>조심할 날</small><b>${nC[0].days.join(" · ")}</b>${nC[0].gz === "丁未" ? `<p>내년 ${MK(nC[0].m)}은 달 글자까지 丁未라, 같은 기운이 두 번 겹친다.</p>` : ""}</section>`);
+    H.push(`<section class="dd"><small>조심할 날</small><b>${nC[0].days.join(" · ")}</b>${nC[0].gz === "丁未" ? `<p>내년 ${MK(nC[0].m)}은 달 글자까지 丁未라, 같은 기운이 두 번 겹친다.</p>` : ""}</section>`, LKC("이 고비에 쓸 약", "그날 피할 일과 넘기는 법", "2첩, 8첩"));
   }
   if (nC[1]) {
     H.push(W3("R6a", BL(`${whenOf(nC[1].m)}에 한 번 더.<br><b>그땐 돈이 나간다.</b>`)));
@@ -1820,7 +1824,7 @@ function renderResult(v) {
     H.push(`<section class="qslip io2${U.wish.length > 50 ? " long" : ""}"><p>${esc(U.wish)}</p><svg viewBox="0 0 200 120" preserveAspectRatio="none"><path pathLength="1" d="M150 10C118 0 52 2 22 24C-2 42 4 86 42 106C84 124 160 116 188 86C206 64 196 24 160 10C132 4 96 6 70 14"/></svg></section>`);
     H.push(pn({ img: "S2b", h: 300, kind: "boxR", pos: "center 35%", b: [{ t: tie ? `…하필 그거구나.<br>아까 말한 <b>${SEATC[h0.seat][1]}</b>,<br>그게 바로 이 일이다.` : `…그래, 그거구나.<br><b>이것도 내년 고비와<br>닿아 있다.</b>`, x: -24, y: 56, w: 58 }] }));
     if (TP) H.push(W3(nTpn === "일·명예" ? "MW4" : nTpn === "마음" ? (cpl ? "VC" : "VD2") : nTpn === "돈" ? "R6a" : "M1", BL(`내년은<br><b>${TP.big.replace(/\n/g, "<br>")}</b>란다.`)), `<p class="why1">${esc(TP.line.replace(/\n/g, " "))}</p>`);
-    if (nC[0]) H.push(W3("KN4n", BR(`${MK(nC[0].m)}에 큰 도장 찍으면<br><b>꼬인다.</b>`)), capt(`그것만은 지금 말해 두마.`));
+    if (nC[0]) H.push(W3("R13b", BR(`${MK(nC[0].m)}에 큰 도장 찍으면<br><b>꼬인다.</b>`)), capt(`그것만은 지금 말해 두마.`));
     H.push(capt(`되는지, 언제가 좋은지는<br><em>따로 한 봉지 싸 두었다.</em>`));
     H.push(`<section class="qenv io2"><i class="st">할미</i><small>${esc(NAME)}${hasJ(NAME) ? "이" : ""}가 물은 것</small><b>${esc(wishQ.length > 34 ? wishQ.slice(0, 33) + "…" : wishQ)}</b><small>할미의 답</small><ul>${["해도 되는지", "언제가 좋은지", "무엇부터 할지"].map((t) => `<li><span>${t}</span><u class="blur">●●● ●●●●</u></li>`).join("")}</ul></section>`);
     H.push(`</div>`);
@@ -1926,7 +1930,7 @@ function renderResult(v) {
   H.push(`<div class="wt">`);
   H.push(pn({ img: "R15b", h: 420, kind: "boxR", pos: "center 30%", sfx: [{ t: "팔락", x: -16, y: 20, r: -10 }], b: [{ t: "올해도 다<br>지나고 나서야<br><b>알았잖니.</b>", x: -24, y: 56, w: 52 }] }));
   H.push(capt(`다친 뒤에 먹는 약은<br><em>늦은 약이란다.</em>`));
-  H.push(pn({ img: "R15a", h: 260, kind: "box", pos: "center", b: [{ t: "내년엔 또<br>다른 기운이<br>들어온단다.", x: 42, y: -24, w: 56 }] }));
+  H.push(pn({ img: "R10b", h: 260, kind: "box", pos: "center", b: [{ t: "내년엔 또<br>다른 기운이<br>들어온단다.", x: 42, y: -24, w: 56 }] }));
   H.push(pn({ img: "R15c", h: 320, kind: "full", pos: "center 30%", b: [{ t: "내년까지 또 그러면…<br><b>할미는 그 꼴 못 본단다.</b>", x: 42, y: 74, w: 54 }] }));
   H.push(capt(`그래서 할미가<br><em>약을 지어 두었단다.</em>`));
   H.push(pn({ img: "R16", h: 280, kind: "box", pos: "center", b: [{ t: "다 싸 두었다.<br><b>이건 꼭<br>받아 가거라.</b>", x: 56, y: -36, w: 46 }] }));
