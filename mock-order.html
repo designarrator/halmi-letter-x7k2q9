@@ -1499,7 +1499,7 @@ function pn(o) {
   const fx = (o.sfx || []).map((f) => `<span class="sfx" style="left:${f.x}%;top:${f.y}%;transform:rotate(${f.r || -8}deg)">${f.t}</span>`).join("");
   return `<div class="pn ${o.kind || "box"}" style="--h:${o.h || 420}px;--p:${o.pos || "center"}"><img class="im" src="${IMG(o.img)}" alt="" loading="lazy">${bs}${fx}</div>`;
 }
-const ASK = (q, rep) => `<button type="button" class="hask${rep ? " hd" : ""}"><span class="aq">${q}</span><span class="am">할미 답 보기 <i aria-hidden="true">›</i></span></button>${rep ? `<div class="hreply" hidden><span class="who">할미</span>${rep[0]} <span class="fade">${rep[1]}</span><p class="free">첫 마디는 그냥 주는 약이에요.</p><button type="button" class="hmore">할미 답 마저 듣기</button></div>` : ""}`;
+const ASK = (q, rep, say = "") => `<button type="button" class="hask${rep ? " hd" : ""}" data-say="${esc(say)}"><span class="aq">${q}</span><span class="am">할미 답 보기 <i aria-hidden="true">›</i></span></button>${rep ? `<div class="hreply" hidden><span class="who">할미</span>${rep[0]} <span class="fade">${rep[1]}</span><p class="free">첫 마디는 그냥 주는 약이에요.</p><button type="button" class="hmore" data-say="${esc(say)}">할미 답 마저 듣기</button></div>` : ""}`; /* 12/17 다혜: 말풍선마다 결제 창 첫 말을 그 말풍선에 맞게 */
 /* 12/16 v9: 사주 안 관계 계산. 서버 deep.js와 같은 표(형·파·해·원진·충, 삼형, 공망, 신살, 12운성). 확정되면 서버 deepViz로 옮김 */
 const DR = (() => {
   const pair = (L, a, b) => L.some((p) => p === a + b || p === b + a);
@@ -1534,7 +1534,7 @@ const DR = (() => {
 document.addEventListener("click", (e) => {
   const d = e.target.closest?.(".hask.hd");
   if (d) { e.stopImmediatePropagation(); d.classList.remove("hd"); d.querySelector(".am")?.remove(); const r = d.nextElementSibling; if (r?.classList.contains("hreply")) { r.hidden = false; requestAnimationFrame(() => r.classList.add("on")); } return; }
-  if (e.target.closest?.(".hmore")) return P1();
+  const hm = e.target.closest?.(".hmore"); if (hm) return P1(hm.dataset.say);
   const bg = e.target.closest?.(".bagb");
   if (bg) {
     const B = window.BAGS || [], k = +bg.dataset.k; document.querySelectorAll(".bagb").forEach((x) => x.classList.toggle("on", x === bg));
@@ -1544,7 +1544,7 @@ document.addEventListener("click", (e) => {
   }
 }, true);
  /* 12/16 다혜: 잠근 약 카드 대신 손님 말투로 묻는 말풍선, 누르면 결제 창 */
-document.addEventListener("click", (e) => { if (e.target.closest?.(".hask")) P1(); });
+document.addEventListener("click", (e) => { const hk = e.target.closest?.(".hask"); if (hk) P1(hk.dataset.say); });
 const capt = (h, s = "") => `<p class="cap">${h}${s ? `<small>${s}</small>` : ""}</p>`;
 const lockList = (t, items) => `<div class="lock"><h5>🔒 ${t}</h5><ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
 const GRADES = ["대길", "길", "중길", "소길", "말길", "흉", "대흉"];
@@ -1830,7 +1830,7 @@ function renderResult(v) {
   H.push(pn({ img: "R4", h: 420, kind: "boxR", pos: "center 30%", b: [{ t: "그래서 말이다,<br>이런 적<br><b>있었을 게다.</b>", x: -24, y: 54, w: 50 }] }));
   H.push(`<section class="mem">${CR.past.map((t) => `<p>${lines(t)}</p>`).join("")}</section>`);
   H.push(capt(`어떠냐.<br><em>할미 말이 틀렸니.</em>`));
-  H.push(ASK("삼킨 말은 어떻게 꺼내야 해요?", ["그건 말이다, 한꺼번에 꺼내면 안 된다. 오늘 자기 전에, 낮에 삼킨 말 하나를 종이에 적거라.", "그리고 사흘째 되는 날, 그중 제일 작은 것 하나를 그 사람한테 이렇게 꺼내거라. «아까 말이야, 사실은"]), `<i id="ctaAt"></i>`);
+  H.push(ASK("삼킨 말은 어떻게 꺼내야 해요?", ["그건 말이다, 한꺼번에 꺼내면 안 된다. 오늘 자기 전에, 낮에 삼킨 말 하나를 종이에 적거라.", "그리고 사흘째 되는 날, 그중 제일 작은 것 하나를 그 사람한테 이렇게 꺼내거라. «아까 말이야, 사실은"], "그다음 한 마디가 제일 중요하단다.<br><em>꺼내는 순서까지 처방전에 적어 두었다.</em>"), `<i id="ctaAt"></i>`);
   H.push(`</div>`);
   /* 3장 네 자리끼리 싸운다 */
   const RELT = { 원진: "이유 없이 서로 꺼리는 사이다", 형: "서로 찌른다", 충: "정면으로 부딪힌다", 해: "서로 발을 건다", 파: "서로 깨뜨린다" };
@@ -1856,7 +1856,7 @@ function renderResult(v) {
       H.push(W3("MW1", BL(`같이 크는 사이 같아도<br><b>볕은 그쪽이 먼저 쬔단다.</b>`)));
       H.push(capt(`일은 네가 다 해 놓고<br><em>공은 옆에서 가져간 적, 있었지.</em>`));
     }
-    if (NAT.length) H.push(ASK("엉킨 자리는 어떻게 풀어요?"));
+    if (NAT.length) H.push(ASK("엉킨 자리는 어떻게 풀어요?", null, `엉킨 자리는 한 번에 안 풀린다.<br><em>${NAT.map((r) => r.za + r.zb).join(", ")}, 푸는 순서를 적어 두었다.</em>`));
     H.push(`</div>`);
   }
   /* 4장 비어 있는 자리 (공망, 화개·도화·역마) */
@@ -1926,7 +1926,7 @@ function renderResult(v) {
     /* v9 A: 제일 아픈 데 직후, 오늘 밤 한 첩 */
     H.push(pn({ img: "R9c", h: 300, kind: "box", pos: "center 30%", b: [{ t: "다른 건 몰라도<br><b>이거 하나는<br>그냥 들려 보내마.</b>", x: 44, y: -26, w: 56 }] }));
     H.push(`<div class="bag hanji"><small>오늘 밤 한 첩</small><b>할미 약 한 첩</b><p>${esc(YAK1[v.dm] || YAK1.甲)}</p><i>그냥 주는 약</i></div>`);
-    H.push(capt(`이건 오늘 밤 거고.<br><em>${MK(nC[0].m)}은 이걸로 못 막는다.</em>`), ASK(`그럼 ${MK(nC[0].m)}엔 어떻게 버텨요?`));
+    H.push(capt(`이건 오늘 밤 거고.<br><em>${MK(nC[0].m)}은 이걸로 못 막는다.</em>`), ASK(`그럼 ${MK(nC[0].m)}엔 어떻게 버텨요?`, null, `${MK(nC[0].m)}은 미리 알아야 넘긴다.<br><em>${nC[0].days.join(" · ")}, 날마다 할 일을 적어 두었다.</em>`));
   }
   if (nC[1]) {
     H.push(W3("R6a", BL(`${whenOf(nC[1].m)}에 한 번 더.<br><b>그땐 돈이 나간다.</b>`)));
@@ -1959,7 +1959,7 @@ function renderResult(v) {
     window.BAGS = BAGS;
     H.push(pn({ img: "R7b", h: 260, kind: "box", pos: "center", b: [{ t: `봉지 ${["", "하나", "둘", "셋"][BAGS.length]} 중에<br><b>하나만 골라 보거라.<br>그건 그냥 주마.</b>`, x: 42, y: -30, w: 56 }] }));
     H.push(`<div class="three">${BAGS.map((b, k) => `<button type="button" class="bagb hanji" data-k="${k}"><b>${b.n.replace(" ", "<br>")}</b><span>눌러 열기</span></button>`).join("")}</div>`);
-    H.push(`<section class="hrx hanji" id="rx" hidden><span class="vstamp">할미<br>약방</span><h4>二〇二七 처방전</h4><p class="vto">${esc(NAME)}에게</p><div class="vits"></div><div class="vlock"><b>나머지 여덟 첩</b><button type="button" class="hmore">처방전 마저 받기</button></div></section>`);
+    H.push(`<section class="hrx hanji" id="rx" hidden><span class="vstamp">할미<br>약방</span><h4>二〇二七 처방전</h4><p class="vto">${esc(NAME)}에게</p><div class="vits"></div><div class="vlock"><b>나머지 여덟 첩</b><button type="button" class="hmore" data-say="나머지 여덟 첩도<br><em>네 것으로 다 싸 두었다.</em>">처방전 마저 받기</button></div></section>`);
     H.push(pn({ img: "R10a", h: 460, kind: "full", pos: "center 30%", b: [{ t: `하나 더.<br>내년 ${whenOf(om[0] || "").replace(" 무렵", "")},<br><b>너를 끌어 줄 사람이<br>${v.guiren?.in2027 ? "제 발로 찾아온다." : "가까이 와 있다."}</b>`, x: 46, y: 58, w: 52 }] }));
     H.push(capt(`처음엔 «${GU[4].split(",")[0]}» 하고<br><em>먼저 물을 게다.</em>`, "누군지, 어떻게 알아보는지는 처방전에 적어 두마."));
     H.push(`</div>`);
@@ -2165,12 +2165,12 @@ $("#buy").onclick = () => {
 /* 12/1 운영: 하나만 팔고 버튼에서 바로 결제로. 래피드 상품 주소를 여기에 넣으면 아래 시험용 결제 화면(P1)을 건너뜀 */
 const PAY_URL = "https://www.groble.im/payment/sptF9R"; // 12/2 그로블 결제창(Pro 기본형)
 /* 12/2 운영: 결제는 아래에서 올라오는 창으로(시안 3). «39,000원 결제하기»를 누르면 그로블 결제창으로 간다 */
-function P1() {
+function P1(say) {
   if (!PAY_URL) return P1full();
   document.querySelector(".psh")?.remove();
   const E = EARLY(), o = PRICE.full, pr = E ? PRICE.early : PRICE.full, cta = $("#cta"), had = cta?.classList.contains("on");
   const d = document.createElement("div"); d.className = "psh"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "결제");
-  d.innerHTML = `<div><button class="x" aria-label="닫기">✕</button><div class="hd"></div><p class="psay">할미가 다 싸 두었단다.<br><em>이제 받아 가거라.</em></p><div class="box"><div><span>2027 처방전</span><span>${won(o)}</span></div>${pr < o ? `<div><span>얼리버드 ${Math.round((1 - pr / o) * 100)}%</span><span class="m">-${won(o - pr)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(pr)}</b></div></div><button class="btn go">${won(pr)} 결제하기</button><p class="pnote">결제하면 바로 짓기 시작해서, 그 뒤엔 환불되지 않아요. <a href="guide.html#refund">환불 기준</a></p><button class="no">조금 더 볼게요</button></div>`;
+  d.innerHTML = `<div><button class="x" aria-label="닫기">✕</button><div class="hd"></div><p class="psay">${typeof say === "string" && say ? say : "할미가 다 싸 두었단다.<br><em>이제 받아 가거라.</em>"}</p><div class="box"><div><span>2027 처방전</span><span>${won(o)}</span></div>${pr < o ? `<div><span>얼리버드 ${Math.round((1 - pr / o) * 100)}%</span><span class="m">-${won(o - pr)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(pr)}</b></div></div><button class="btn go">${won(pr)} 결제하기</button><p class="pnote">결제하면 바로 짓기 시작해서, 그 뒤엔 환불되지 않아요. <a href="guide.html#refund">환불 기준</a></p><button class="no">조금 더 볼게요</button></div>`;
   document.body.appendChild(d); cta?.classList.remove("on"); document.body.style.overflow = "hidden";
   const close = () => { d.remove(); document.body.style.overflow = ""; if (had) cta?.classList.add("on"); };
   d.onclick = (e) => { if (e.target === d) close(); };
