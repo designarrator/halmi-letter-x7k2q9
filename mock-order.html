@@ -919,7 +919,7 @@ const Q = new URLSearchParams(location.search);
 const API = Q.get("api") || "https://ddtmqpcrfrvdwxtpcsfb.supabase.co/functions/v1/halmi";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const IMG = (n) => `img/y/${n}.jpg`;
+const IMG = (n) => `img/w/y/${n}.webp`; /* 12/16 목업: 가벼운 사본(720px webp) */
 /* 12/1 손주가 나오는 그림은 성별에 따라 미리 그려 둔 두 벌(여 그대로, 남 이름 뒤 m) */
 const GENDERED = new Set("MF1 MF2 MF3 MF4 MW1 MW2 MW3 MW4 VW2 VB2 VP2 VD2 KN1 KN2 KN4 KN4n KN5n".split(" ")), GIMG = (n) => IMG(U.gender === "m" && GENDERED.has(n) ? n + "m" : n);
 const WXK = { 木: "목", 火: "화", 土: "토", 金: "금", 水: "수" }, WXN = { 木: "나무", 火: "불", 土: "흙", 金: "쇠", 水: "물" };
@@ -1437,10 +1437,10 @@ function crisis(v) {
   const act1 = [
     capt(BAL ? `고르게 선 사람은<br><em>어디서나 쓰임이 많단다.</em>` : `저울이 기운 걸 보면<br><em>네가 어떻게 사는지도 보인단다.</em>`),
     BAL ? capt(`그래서 사람들이<br>자꾸 너를 찾지.<br><em>그게 탈이란다.</em>`) : capt(`${JO(WXN[keyE], "은", "는")} 네게<br>${GMEAN[key.split(":")[1]]}이거든.<br><em>그게 ${miss ? (gp[lo] < 8 ? "거의 없으니" : "모자라니") : "넘치니"}…</em>`),
-    `<div class="pn full" id="p1" style="--h:460px;--p:center 30%"><img class="im" src="img/c/C1.jpg" alt=""><div class="bb" style="left:2%;top:-8%;width:48%"><span>${esc(NAME)}${voc(NAME)}.<br>${T.hit}</span></div>${T.pops.map((t, i) => `<span class="bbs" style="left:${[30, 70, 44][i]}%;top:${[78, 66, 54][i]}%;transition-delay:${0.9 + i * 0.7}s">«${t}»</span>`).join("")}</div>`,
+    `<div class="pn full" id="p1" style="--h:460px;--p:center 30%"><img class="im" src="img/w/c/C1.webp" alt=""><div class="bb" style="left:2%;top:-8%;width:48%"><span>${esc(NAME)}${voc(NAME)}.<br>${T.hit}</span></div>${T.pops.map((t, i) => `<span class="bbs" style="left:${[30, 70, 44][i]}%;top:${[78, 66, 54][i]}%;transition-delay:${0.9 + i * 0.7}s">«${t}»</span>`).join("")}</div>`,
     capt(T.cap),
     capt(`그렇게 삼킨 말들,<br>다 어디 갔을 것 같니.<br><em>이 주머니에 차곡차곡 쌓였단다.</em>`),
-    `<div class="pn tilt" style="--h:280px;--p:center"><img class="im" src="img/c/C2.jpg" alt=""><span class="sfx" style="left:8%;top:14%;transform:rotate(-8deg)">휘청</span><div class="bb" style="left:46%;top:-22%;width:52%"><span>${key === "over:재성" ? "거기다 남 챙기는 일까지<br><b>네가 다 떠안고</b> 있잖니." : "속에 쌓아 둔 게<br>벌써 <b>산더미</b>구나."}</span></div></div>`,
+    `<div class="pn tilt" style="--h:280px;--p:center"><img class="im" src="img/w/c/C2.webp" alt=""><span class="sfx" style="left:8%;top:14%;transform:rotate(-8deg)">휘청</span><div class="bb" style="left:46%;top:-22%;width:52%"><span>${key === "over:재성" ? "거기다 남 챙기는 일까지<br><b>네가 다 떠안고</b> 있잖니." : "속에 쌓아 둔 게<br>벌써 <b>산더미</b>구나."}</span></div></div>`,
   ].join("");
   const scenes = [`<b>${bad.m}</b>, ${T.scene}`, ...hits.slice(0, 2).map((m) => SEATW[m.seat][3])];
   if (scenes.length < 3 && cm[1]) scenes.push(`<b>${cm[1].m}</b>에 한 번 더 온다. 그때는 더 크게 온다.`);
@@ -1448,10 +1448,10 @@ function crisis(v) {
   const act2 = [
     `<div class="wt">`,
     capt(`왜 그러냐면…`),
-    `<div class="pn full" style="--h:460px;--p:center 30%"><img class="im" src="img/c/C3.jpg" alt=""><div class="bb" style="left:48%;top:64%;width:50%"><span>내년엔 네 맥에<br>불씨가 들어온단다.<br><b>${FX[gF]}.</b></span></div></div>`,
+    `<div class="pn full" style="--h:460px;--p:center 30%"><img class="im" src="img/w/c/C3.webp" alt=""><div class="bb" style="left:48%;top:64%;width:50%"><span>내년엔 네 맥에<br>불씨가 들어온단다.<br><b>${FX[gF]}.</b></span></div></div>`,
     capt(`불이 붙으면<br><em>꽉 묶어 둔 매듭이 풀린단다.</em>`),
-    `<div class="pn tilt" style="--h:280px;--p:center"><img class="im" src="img/c/C4.jpg" alt=""><span class="sfx" style="left:6%;top:8%;transform:rotate(-8deg)">펑!</span><div class="bb" style="left:2%;top:62%;width:50%"><span>그동안 참은 게<br><b>한꺼번에</b><br>쏟아진단다.</span></div></div>`,
-    `<div class="pn box xf" id="bowl" style="--h:360px;--p:center"><img class="im" src="img/c/C5a.jpg" alt=""><img class="im im2" src="img/c/C5b.jpg" alt=""><span class="sfx" id="clink" style="left:62%;top:14%;transform:rotate(8deg)">쨍</span><div class="bb" style="left:2%;top:-14%;width:50%"><span>하필이면<br><b>${tgt}</b>${/사람$/.test(tgt) ? "한테" : hasJ(tgt) ? "으로" : "로"}<br>간단다.</span></div></div>`,
+    `<div class="pn tilt" style="--h:280px;--p:center"><img class="im" src="img/w/c/C4.webp" alt=""><span class="sfx" style="left:6%;top:8%;transform:rotate(-8deg)">펑!</span><div class="bb" style="left:2%;top:62%;width:50%"><span>그동안 참은 게<br><b>한꺼번에</b><br>쏟아진단다.</span></div></div>`,
+    `<div class="pn box xf" id="bowl" style="--h:360px;--p:center"><img class="im" src="img/w/c/C5a.webp" alt=""><img class="im im2" src="img/w/c/C5b.webp" alt=""><span class="sfx" id="clink" style="left:62%;top:14%;transform:rotate(8deg)">쨍</span><div class="bb" style="left:2%;top:-14%;width:50%"><span>하필이면<br><b>${tgt}</b>${/사람$/.test(tgt) ? "한테" : hasJ(tgt) ? "으로" : "로"}<br>간단다.</span></div></div>`,
     capt(`${{ "제일 가까운 사람": "사람 사이도", 윗사람: "윗사람과의 사이도", "기대던 사람": "기대던 사이도", "집안과 일터": "집도 일터도", "앞날 계획": "공들인 계획도", 일터: "일터에서 쌓은 믿음도" }[tgt] || "네 몸도"} 그릇 같아서,<br>한번 금이 가면<br><em>붙여도 금이 남는단다.</em>`),
     capt(`그런데 그게 다가 아니란다.`),
     `</div>`,
@@ -1460,7 +1460,7 @@ function crisis(v) {
     `<div class="wt">`,
     pn({ img: "R11", h: 460, kind: "full", pos: "center 25%", b: [{ t: `네가 물은 거,<br>할미가 잊지<br>않았다.`, x: 46, y: 58, w: 52 }] }),
     `<p class="quote">«${esc(U.wish.replace(/[?？.]+$/, ""))}»</p>`,
-    `<div class="pn box cal" id="cal" style="--h:360px;--p:center;margin-top:32px"><img class="im" src="img/c/C6.jpg" alt=""><p class="slip2">${esc(U.wish.length > 28 ? U.wish.slice(0, 26) + "…" : U.wish)}</p><svg class="ring" viewBox="0 0 200 120" preserveAspectRatio="none"><path pathLength="1" d="M150 14 C 118 2, 52 4, 22 26 C -2 44, 4 84, 42 104 C 84 124, 160 116, 188 86 C 206 64, 196 26, 160 14 C 132 6, 96 8, 70 16"/></svg></div>`,
+    `<div class="pn box cal" id="cal" style="--h:360px;--p:center;margin-top:32px"><img class="im" src="img/w/c/C6.webp" alt=""><p class="slip2">${esc(U.wish.length > 28 ? U.wish.slice(0, 26) + "…" : U.wish)}</p><svg class="ring" viewBox="0 0 200 120" preserveAspectRatio="none"><path pathLength="1" d="M150 14 C 118 2, 52 4, 22 26 C -2 44, 4 84, 42 104 C 84 124, 160 116, 188 86 C 206 64, 196 26, 160 14 C 132 6, 96 8, 70 16"/></svg></div>`,
     capt(`내년 달력에 대 보니…<br><em>${bad.m} 탈이랑 맞물려 있구나.</em>`, "되는지 안 되는지, 언제 움직여야 하는지는 처방전 첫 장에 적어 뒀다."),
     `</div>`,
   ].join("") : "";
@@ -1738,7 +1738,7 @@ function renderResult(v) {
   H.push(capt(`${U.y}년 ${U.m}월 ${U.d}일${U.known ? ` ${U.hour}시${+U.minute ? ` ${U.minute}분` : ""}` : ""}에<br>태어났구나.`, "할미가 맥 기록지에 옮겨 적었단다.<br>오른쪽부터 태어난 해, 달, 날, 시간이야.<br>붉은 칸이 바로 너란다."));
   H.push(capt(`여기 이 <em>${esc(meCh)}</em> 자가 바로 너란다.<br>${esc(me)} 하나지.`));
   /* R3 체질 + 저울 */
-  H.push(`<div class="soul"><img src="img/s/${encodeURIComponent(meCh + baseCh)}.jpg" onerror="this.src='img/l/L1-7.jpg'" alt=""><p>${esc(baseCh)} ${esc(base)} 위에 선<br>${esc(meCh)} ${esc(me)}</p></div>`);
+  H.push(`<div class="soul"><img src="img/w/s/${encodeURIComponent(meCh + baseCh)}.webp" onerror="this.src='img/l/L1-7.jpg'" alt=""><p>${esc(baseCh)} ${esc(base)} 위에 선<br>${esc(meCh)} ${esc(me)}</p></div>`);
   H.push(capt(`네 나무가 선 땅이 <em>${esc(baseCh)}</em>, ${esc(base)}이야.`, cold ? "뿌리는 깊은데, 그 뿌리가 늘 시렸을 게다." : "뿌리는 깊은데, 그 땅이 늘 너를 바쁘게 했을 게다."));
   H.push(capt(`곧게 서 있으니<br>남들은 네가 튼튼한 줄 안단다.`, "속이 어떤지는 아무도 모르고."));
   H.push(pn({ img: "R3a", h: 260, kind: "box", pos: "center", b: [{ t: "네 몸에 든 기운을<br>저울에 한번<br>달아 보자꾸나.", x: 48, y: -26, w: 50 }] }));
@@ -2154,7 +2154,7 @@ async function makeWallpaper(v, NAME) {
   const load = (src) => new Promise((r, j) => { const im = new Image(); im.onload = () => r(im); im.onerror = j; im.src = src; });
   await Promise.all([document.fonts.load('200px "HSB"'), document.fonts.load('600 60px "KoPub"'), document.fonts.load('40px "Pretendard Variable"')]).catch(() => {});
   g.fillStyle = "#F7EFE2"; g.fillRect(0, 0, W, H);
-  const im = await load(`img/s/${encodeURIComponent(me + base)}.jpg`).catch(() => load("img/l/L1-7.jpg"));
+  const im = await load(`img/w/s/${encodeURIComponent(me + base)}.webp`).catch(() => load("img/l/L1-7.jpg"));
   const ih = 1300, sc = Math.max(W / im.width, ih / im.height), dw = im.width * sc, dh = im.height * sc;
   g.save(); g.beginPath(); g.rect(0, 0, W, ih); g.clip(); g.drawImage(im, (W - dw) / 2, (ih - dh) / 2, dw, dh); g.restore();
   const gr = g.createLinearGradient(0, ih - 360, 0, ih); gr.addColorStop(0, "rgba(247,239,226,0)"); gr.addColorStop(1, "#F7EFE2"); g.fillStyle = gr; g.fillRect(0, ih - 360, W, 360);
