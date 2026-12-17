@@ -229,7 +229,7 @@ body.noscroll{overflow:hidden;position:fixed;inset:0;width:100%}
 .letter{margin:0 14px 24px;background:#FAF3E4;border-radius:20px;padding:26px 22px;font-family:var(--serif);font-size:17px;line-height:31px;color:#3a2f25}
 .letter .sig{text-align:right;margin-top:14px}
 /* 하단 고정 */
-.cta{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(30,20,12,.94);padding:8px 16px calc(12px + env(safe-area-inset-bottom));display:none}
+.cta.pph{transform:translateY(110%)}.cta{transition:transform .3s;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(30,20,12,.94);padding:8px 16px calc(12px + env(safe-area-inset-bottom));display:none}
 .cta.on{display:block}
 .cta>div{max-width:448px;margin:0 auto}
 .cta p{text-align:center;color:#fff;font-size:13px;line-height:20px;margin-bottom:6px}.cta p b{color:#FDE047;font-variant-numeric:tabular-nums}
@@ -1549,6 +1549,8 @@ const DR = (() => {
 const PPD = [];
 const PP = (t, say) => { const id = PPD.push({ t, say }) - 1; return `<section class="pp" data-pp="${id}">${PPask(id, 0)}</section>`; };
 function PPask(id, k) { const s = PPD[id].t[k], lk = s.lock ? "🔒 " : ""; return `<div class="ppask"><p class="pph">${k ? "또 걸리는 게 있니?" : "할미한테 물어볼까?"}</p><div class="ppchips">${[s.q, s.alt].filter(Boolean).map((q, i) => `<button type="button" class="${i ? "" : "on"}" data-ppk="${i}">${lk}${q}</button>`).join("")}</div><div class="ppin"><span data-ppt="${esc(s.q)}"></span><button type="button" data-ppgo="${k}">${lk}묻기</button></div></div>`; }
+function PPhide() { const c = document.querySelector("#cta"); if (!c) return; const H = innerHeight; c.classList.toggle("pph", [...document.querySelectorAll(".ppask")].some((a) => { const r = a.getBoundingClientRect(); return r.top < H && r.bottom > H - 170; })); }
+addEventListener("scroll", PPhide, { passive: true }); addEventListener("resize", PPhide);
 const PPW = (ms) => new Promise((r) => setTimeout(r, ms));
 async function PPtype(sp, t) { const my = (sp.dataset.run = (+sp.dataset.run || 0) + 1); sp.textContent = ""; for (let i = 1; i <= t.length; i++) { if (+sp.dataset.run !== my) return; sp.textContent = t.slice(0, i); await PPW(45); } }
 const ppIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; ppIO.unobserve(e.target); PPtype(e.target, e.target.dataset.ppt); }), { threshold: 0.6 });
@@ -1564,6 +1566,8 @@ document.addEventListener("click", async (e) => {
   const box = sec.lastElementChild.querySelector("div"); await PPW(900);
   box.innerHTML = `<small>할미</small>${alt ? "그것도 같은 뿌리다. " : ""}${s.a}${s.fog ? ` <span class="fog">${s.fog}</span>` : ""}`;
   await PPW(600); sec.insertAdjacentHTML("beforeend", PPask(id, k + 1));
+  if (PPD[id].t[k + 1]?.lock) document.querySelector("#cta")?.classList.add("on"); /* 12/17: «맞네» 뒤 처음 막힌 순간 */
+  PPhide();
 });
 /* v9 D: 첫 손님 말풍선은 할미 답이 시작되다 끊김. 나머지 말풍선·«마저 듣기»는 결제 창. B: 봉지 고르면 그 첩만 처방전에 읽힘(C) */
 document.addEventListener("click", (e) => {
@@ -2137,7 +2141,7 @@ function renderResult(v) {
   H.push(`<footer class="ft"><a href="guide.html">이용 안내와 환불</a><a href="guide.html#ask">문의</a><a href="guide.html#privacy">개인정보</a></footer>`);
   $("#res").innerHTML = `<div class="res">${H.join("")}</div>`;
   /* 하단 결제 버튼: 탈 구간(#ctaAt)에 닿으면 나타남 */
-  const ca = $("#ctaAt"); if (ca) new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.top < 0) { $("#cta").classList.add("on"); o.disconnect(); } }), { rootMargin: "100000px 0px 0px 0px" }).observe(ca); /* 12/1 위로 지나친 것도 닿은 것으로(건너뛰면 버튼이 안 뜨던 것) */
+  const ca = $("#ctaAt"); if (ca) { const f = () => { if (ca.getBoundingClientRect().top < 0) { $("#cta").classList.add("on"); removeEventListener("scroll", f); } }; addEventListener("scroll", f, { passive: true }); } /* 12/17: 첫 핑퐁을 다 지나쳤을 때(묻기 안 누른 사람). 누른 사람은 🔒 뜰 때 */ /* 12/1 위로 지나친 것도 닿은 것으로(건너뛰면 버튼이 안 뜨던 것) */
   /* 말풍선 등장 */
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -18% 0px" });
   /* 말 칸은 화면 아래 1/4보다 올라오면 하나씩. 빨리 내려도 겹치지 않게 0.28초 간격 */
