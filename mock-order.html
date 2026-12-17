@@ -2480,7 +2480,8 @@ new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if 
     for (const e of [root, ...root.querySelectorAll("*")]) { if (!e.getClientRects().length || getComputedStyle(e).visibility === "hidden") continue; if (ink(e)) add(e.getBoundingClientRect()); }
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) { if (!w.currentNode.nodeValue.trim()) continue; const r = document.createRange(); r.selectNodeContents(w.currentNode); for (const x of r.getClientRects()) add(x); }
     return t === Infinity ? null : { t, b }; };
-  const want = (a, c) => c.classList.contains("why1") || c.classList.contains("nms") ? 16 : a.classList.contains("cap") && c.classList.contains("cap") ? 24 : 32;
+  // 12/18 다혜 «너무 타이트, 웹툰 느낌 덜함» → 웹툰 박자: 장면 사이 64, 이어지는 글·묻기 칸 40, 그림 밑 설명 16 (모두 4px 격자)
+  const want = (a, c) => c.classList.contains("why1") || c.classList.contains("nms") ? 16 : (a.classList.contains("cap") && (c.classList.contains("cap") || c.classList.contains("pp"))) ? 40 : 64;
   const run = () => {
     document.body.classList.add("kmeas");
     for (const box of document.querySelectorAll("#res .wt, #res .res")) {
