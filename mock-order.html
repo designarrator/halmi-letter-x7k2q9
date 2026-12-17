@@ -1763,7 +1763,7 @@ function renderResult(v) {
     H.push(capt(`어떠냐.<br><em>할미 말이 틀렸니.</em>`));
   }
   /* v2 목업: 맥 기록지·체질 저울·지난날 맞힘은 짚기 화면과 겹쳐서 뺌 */
-  const CR = crisis(v), TP = SHARED ? null : wishTopic(v);
+  const CR = crisis(v), TP = SHARED ? null : wishTopic(v), ASKED = !SHARED && !!(U.wish || "").trim(); // 12/18 고민이 있으면 주제를 못 알아봐도 «물은 것» 기준으로
   const lines = (t) => splitS(t).flatMap(unitize).map(esc).join("<br>");
   H.push(`</div>`);
   /* R5 약연 → 내년 */
@@ -1996,7 +1996,7 @@ function renderResult(v) {
   /* 6장 2027, 세 방향에서 온다 */
   H.push(`<div class="wt">`);
   H.push(pn({ img: "R5a", h: 440, kind: "full", pos: "center 30%", b: [{ t: "이제 네 2027년이다.<br>내년 기운을 약재에<br>담아 뒀으니<br><b>문질러 보거라.</b>", x: 46, y: 56, w: 52 }] }));
-  H.push(`<section class="blk"><p class="tt">약재를 문지르면<br>네 2027년이 보인단다</p><div class="grind snap" id="grind"><div class="gradeCard"><p class="gy">2027 정미년, 붉은 양의 해</p><p class="gk">${esc(NAME)}${hasJ(NAME) ? "이" : ""}${TP ? "가 물은 것, 내년엔" : "의 내년은"}</p><p class="g gv">${TP ? `<span class="gfog">${TP.big.replace(/\n/g, "<br>")}</span>` : verdictBr(v, CR)}</p><p class="gl">${TP ? "되는지, 언제인지는 따로 싸 두었다." : "어디가 센지는 처방전에 적어 두었다."}</p></div><canvas id="gc"></canvas>${SNOW(8)}</div><div id="after" style="display:none"></div></section>`);
+  H.push(`<section class="blk"><p class="tt">약재를 문지르면<br>네 2027년이 보인단다</p><div class="grind snap" id="grind"><div class="gradeCard"><p class="gy">2027 정미년, 붉은 양의 해</p><p class="gk">${esc(NAME)}${hasJ(NAME) ? "이" : ""}${ASKED ? "가 물은 것, 내년엔" : "의 내년은"}</p><p class="g gv">${TP ? `<span class="gfog">${TP.big.replace(/\n/g, "<br>")}</span>` : ASKED ? `<span class="gfog">${verdictBr(v, CR)}</span>` : verdictBr(v, CR)}</p><p class="gl">${ASKED ? "되는지, 언제인지는 따로 싸 두었다." : "어디가 센지는 처방전에 적어 두었다."}</p></div><canvas id="gc"></canvas>${SNOW(8)}</div><div id="after" style="display:none"></div></section>`);
   H.push(`<div style="height:40px"></div>`);
   if (nY27 && nY27.score <= -8) H.push(pn({ img: "VS2b", h: 300, kind: "boxR", pos: "center 30%", b: [{ t: "이 일 오래 했어도<br><b>이렇게 센 해는<br>드물게 본다.</b>", x: -24, y: 58, w: 60 }] }));
   const YGM = { 상관: "참던 입이 열리는 기운", 식신: "뭔가 벌이고 싶어지는 기운", 겁재: "네 몫을 나눠 가져가는 기운", 비견: "너랑 같은 걸 노리는 사람이 나타나는 기운", 정인: "기댈 데가 생기는 기운", 편인: "생각이 꼬리를 무는 기운", 정관: "윗사람이 조여 오는 기운", 편관: "정면으로 눌러 오는 기운", 정재: "돈과 책임이 늘어나는 기운", 편재: "큰돈이 눈앞에 어른거리는 기운" };
