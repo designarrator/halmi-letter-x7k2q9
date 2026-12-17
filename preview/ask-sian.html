@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>묻기 말풍선 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://cdn.jsdelivr.net/gh/moonspam/NanumBarunGothic@1.0/nanumbarungothicsubset.css" rel="stylesheet">
+<style>
+@font-face{font-family:"KyoboHand";src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2112@1.0/KyoboHandwriting2020A.woff") format("woff");font-display:swap}
+@font-face{font-family:"KoPub";src:url("../fonts/KoPubWorldBatang-Medium.woff2") format("woff2");font-weight:400 500}
+@font-face{font-family:"KoPub";src:url("../fonts/KoPubWorldBatang-Bold.woff2") format("woff2");font-weight:600 800}
+:root{--ink:#2B2219;--ink2:#6B5A49;--ink3:#A0907D;--card:#FFFBF4;--wood:#5A3A24;--red:#B8402F;--redS:#F6E1DA;--line:#E8DCC8;--serif:"KoPub",serif;--bubble:"NanumBarunGothic","Pretendard Variable",sans-serif;--sans:"Pretendard Variable",Pretendard,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#fff;font-family:var(--sans);color:var(--ink)}
+.top{position:sticky;top:0;z-index:5;background:var(--wood);color:#fff;padding:12px 16px 12px}
+.top h1{margin:0 0 8px;font-size:15px;line-height:24px;font-weight:700}
+.tabs{display:flex;gap:8px;overflow-x:auto}.tabs button{flex:0 0 auto;height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:999px;background:transparent;color:#fff;font:600 13px/20px var(--sans);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--wood)}
+.tabs + .tabs{margin-top:8px}
+.why{margin:0;padding:16px 20px;background:#F7EFE2;font-size:13px;line-height:20px;color:var(--ink2)}.why b{color:var(--ink)}
+.desc{margin:24px 20px 0;padding:12px 16px;border-radius:12px;background:var(--redS);font-size:13px;line-height:20px;color:var(--ink)}.desc b{color:var(--red)}
+.stage{max-width:390px;margin:0 auto;padding-bottom:120px}
+.pn{position:relative;margin:56px 20px 24px;border:2px solid #1d1d1d}.pn img{display:block;width:100%;height:240px;object-fit:cover;object-position:center 40%}
+.bb{position:absolute;left:4%;top:-20%;width:58%;background:#fff;border:1.5px solid #3a3a3a;border-radius:50%;padding:20px 16px;text-align:center;font-family:var(--bubble);font-size:16px;line-height:24px}.bb b{color:var(--red)}
+.cap{margin:0 28px 32px;text-align:center;font-family:var(--serif);font-size:19px;line-height:32px}.cap em{font-style:normal;color:var(--red)}
+/* 할미 답 */
+.hm{display:flex;gap:8px;align-items:flex-start;margin:16px 20px;animation:up .4s}
+.hm .av{flex:0 0 40px;height:40px;border-radius:50%;border:2px solid #1d1d1d;background:url(../img/w/y/R5c.webp) center 30%/180% no-repeat}
+.hm .bx{flex:1;padding:12px 16px;border:2px solid #1d1d1d;border-radius:4px 20px 20px 20px;background:var(--card);font-family:var(--bubble);font-size:16px;line-height:26px}
+.hm .bx small{display:block;font-size:13px;line-height:20px;color:var(--red);font-weight:700}
+.hm .bx em{font-style:normal;color:var(--red);font-weight:700}
+.hm .fog{filter:blur(4px);opacity:.7;user-select:none}
+.dots{display:inline-flex;gap:4px;padding:8px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--ink3);animation:bl 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+.me{display:flex;justify-content:flex-end;margin:16px 20px;animation:up .3s}.me span{max-width:80%;padding:12px 16px;border-radius:20px 20px 4px 20px;background:var(--red);color:#fff;font-family:var(--bubble);font-size:16px;line-height:24px}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bl{50%{opacity:.3}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(184,64,47,.45)}70%{box-shadow:0 0 0 12px rgba(184,64,47,0)}100%{box-shadow:0 0 0 0 rgba(184,64,47,0)}}
+@keyframes nud{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.ask{margin:24px 20px;animation:up .4s}
+.ask button{font:inherit;cursor:pointer;color:inherit}
+.lockt{display:inline-block;margin-right:4px}
+/* A 내 말 말풍선(채워진 빨강) */
+.vA{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.vA button{max-width:84%;padding:16px 20px;border:0;border-radius:24px 24px 4px 24px;background:var(--red);color:#fff;font-family:var(--bubble);font-size:17px;line-height:26px;text-align:left;animation:pulse 1.8s infinite}
+.vA small{font-size:13px;line-height:20px;color:var(--red);font-weight:700}
+.vA small:before{content:"👆 ";}
+/* B 고르는 칩 */
+.vB p{margin:0 0 8px;font-size:13px;line-height:20px;color:var(--ink2);font-weight:700;text-align:right}
+.vB button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;margin-top:8px;padding:12px 16px;border:2px solid var(--red);border-radius:16px;background:#fff;color:var(--ink);font-family:var(--bubble);font-size:16px;line-height:24px;text-align:left}
+.vB button:after{content:"묻기 ›";flex:0 0 auto;margin-left:12px;color:var(--red);font:700 13px/20px var(--sans);animation:nud 1.2s infinite}
+.vB button.lk{border-style:dashed}
+/* C 입력창 */
+.vC{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border:2px solid #1d1d1d;border-radius:999px;background:#fff;box-shadow:0 4px 0 #1d1d1d}
+.vC span{flex:1;min-height:24px;font-family:var(--bubble);font-size:16px;line-height:24px}
+.vC span:after{content:"";display:inline-block;width:2px;height:18px;margin-left:2px;background:var(--red);vertical-align:-3px;animation:bl .8s infinite}
+.vC button{flex:0 0 auto;height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--red);color:#fff !important;font:700 15px/24px var(--sans)}
+.vCh{margin:0 0 8px 16px;font-size:13px;line-height:20px;color:var(--ink2)}
+/* D 한지 쪽지 */
+.vD{position:relative;margin:0 20px;padding:24px 20px 20px;transform:rotate(-1.5deg);background:linear-gradient(rgba(255,250,240,.55),rgba(255,250,240,.55)),url(../img/ui/hanji.jpg) center/cover;border:1px solid #D9BE86;box-shadow:0 8px 20px rgba(90,60,30,.16);text-align:left;width:calc(100% - 40px);display:block}
+.vD small{display:block;font-size:13px;line-height:20px;color:var(--ink2)}
+.vD b{display:block;margin-top:4px;font-family:"KyoboHand",cursive;font-weight:400;font-size:24px;line-height:36px;padding-right:56px}
+.vD i{position:absolute;right:16px;bottom:16px;width:48px;height:48px;border:2px solid var(--red);border-radius:12px;color:var(--red);font:700 15px/44px var(--sans);font-style:normal;text-align:center;transform:rotate(8deg);animation:pulse 1.8s infinite}
+/* E 할미가 먼저 되물음 */
+.vE .q{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:8px}
+.vE .q button{padding:12px 16px;border:2px solid #1d1d1d;border-radius:20px 20px 4px 20px;background:#FFF3C4;box-shadow:0 4px 0 #1d1d1d;font-family:var(--bubble);font-size:16px;line-height:24px;text-align:left;max-width:84%}
+.vE .q button.lk{background:#fff;border-style:dashed}
+/* 잠김 */
+.pay{margin:24px 20px;padding:20px;border-radius:16px;background:var(--wood);color:#fff;text-align:center;animation:up .4s}
+.pay b{display:block;font-family:var(--serif);font-size:19px;line-height:30px}.pay span{display:block;margin-top:4px;font-size:13px;line-height:20px;opacity:.85}
+.pay button{margin-top:16px;width:100%;height:52px;border:0;border-radius:16px;background:#fff;color:var(--wood);font:700 16px/24px var(--sans)}
+.again{display:block;margin:32px auto 0;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink2);font:600 13px/20px var(--sans);cursor:pointer}
+.rule{margin:48px 20px 0;padding-top:24px;border-top:1px solid var(--line)}
+.rule h2{margin:0 0 12px;font-size:17px;line-height:26px}
+.rule ol{margin:0;padding-left:20px;font-size:15px;line-height:24px}.rule li{margin-bottom:8px}.rule li b{color:var(--red)}
+.rule p{font-size:13px;line-height:20px;color:var(--ink2)}
+</style></head><body>
+<div class="top"><h1>묻기 말풍선 시안 · 핑퐁 대본</h1>
+<div class="tabs" id="tv"></div>
+<div class="tabs" id="tc"></div></div>
+<p class="why"><b>핑퐁 규칙</b> ① 왜 그래요?(원인) → 할미가 <b>글자·자리로 근거를 보여 줌</b>(공짜) → ② 그게 나한테 뭔데요?(본질) → 반만 답하고 <b>문제의 첫 마디에서 흐려짐</b> → ③ 그럼 어떻게 돼요?(앞으로의 문제) → 잠김. 예시 값은 다혜 사주(甲, 흙 4칸 반, 불 0, 寅酉 원진, 丑戌未, 戌 화개).</p>
+<div class="stage" id="st"></div>
+<script>
+const V = { A: "A 내 말 말풍선", B: "B 골라 묻기", C: "C 입력창", D: "D 한지 쪽지", E: "E 할미가 먼저 되물음" };
+const VD = {
+  A: "<b>A</b> 질문을 손님 쪽 빨간 말풍선으로 채워서 «내가 한 말»처럼. 숨 쉬듯 번지는 테두리 + «눌러서 묻기». 가장 눈에 띔.",
+  B: "<b>B</b> 할미 질문 둘 중 하나를 고르게. 고르는 맛이 있고, 둘째 칩이 다음 궁금증을 미리 보여 줌.",
+  C: "<b>C</b> 입력창에 질문이 저절로 타이핑되고 «묻기». 손님이 직접 묻는 느낌이 가장 강함.",
+  D: "<b>D</b> 할미약방 한지 쪽지에 손글씨 질문 + 빨간 «묻기» 도장. 그림체와 가장 어울림, 눈에 띄는 건 A보다 약간 덜함.",
+  E: "<b>E</b> 할미가 먼저 «이게 궁금하지?» 하고 되물으면 손님 답 버튼이 뜸. 대화가 가장 자연스럽고, 노란 버튼이라 눈에 띔.",
+};
+const C = {
+  입: { img: "R9b", bb: "하나 더.<br>네 사주엔 불이<br><b>한 점도 없다.</b>", cap: "말 대신 <em>일로</em> 보여 줬지.<br>…안 알아주더라.",
+    t: [
+      { q: "저는 왜 말을 삼켜요?", a: "타고난 거다. <em>甲</em> 큰 나무한테 불은 입이야. 그런데 네 여덟 글자엔 불이 한 점도 없어. 못 하는 게 아니라, <em>꺼낼 길이 없게</em> 태어난 거다.", alt: "제가 소심한 거예요?" },
+      { q: "그럼 삼킨 말은 다 어디로 가요?", a: "일로 간다. 말로 못 푸니 몸으로 떠안지. 네 둘레 <em>흙 4칸 반</em>이 그렇게 쌓인 거다.", fog: "그런데 내년 丁未년엔 네 사주에 처음으로 불이 들어온다. 그 불이 처음 터지는 자리가", alt: "그래서 제가 늘 바빴던 거예요?" },
+      { q: "내년에 불이 들어오면, 저 어떻게 돼요?", lock: 1, alt: "그 불, 누구 앞에서 터져요?" } ] },
+  자리: { img: "NJ5", bb: "부모 자리엔 寅,<br>네 일터엔 酉.<br>이 둘이 <b>원진</b>,<br>미워하며 못 떠나는 사이다.", cap: "집 얘기만 나오면<br><em>회사 일까지 꼬였지.</em>",
+    t: [
+      { q: "왜 하필 그 둘이 부딪혀요?", a: "寅은 큰 나무, 酉는 도끼다. 쇠가 나무를 치지. 그런데 원진은 싸우고 끝나는 사이가 아니야. <em>밉다면서 서로 못 놓는</em> 사이다.", alt: "제가 예민한 거예요?" },
+      { q: "그게 누구 얘기예요?", a: "酉는 네게 <em>정관</em>, 너를 다스리는 사람이다. 직장 윗사람이고, 여자 사주면 남편 자리기도 하지.", fog: "그 酉가 부모 자리 寅과 엉켰으니, 네가 고르는 윗사람과 사람은 늘 부모를", alt: "그럼 제 짝이랑도 그래요?" },
+      { q: "그 사람이랑 내년엔 어떻게 돼요?", lock: 1, alt: "끊어야 해요, 버텨야 해요?" } ] },
+  칠월: { img: "R8b", bb: "제일 센 때는<br><b>칠월</b>이다.", cap: "일 년에 딱 한 번,<br><em>세 글자가 다 맞춰진다.</em>",
+    t: [
+      { q: "왜 하필 칠월이에요?", a: "칠월은 <em>未</em>월이다. 네 사주에 丑과 戌이 앉아 있는데, 거기 未가 들어오면 <em>셋이 서로 찌르는 삼형</em>이 다 맞춰진다. 일 년에 그 한 달뿐이야.", alt: "작년 칠월도 그랬어요?" },
+      { q: "그때 뭐가 깨지는데요?", a: "丑, 戌, 未는 다 흙이다. 네게 흙은 <em>돈이고 일</em>이야. 그러니 깨지는 건", fog: "약속한 돈, 맡은 일, 그리고 7/12와 7/24 이 이틀에 사람 하나가", alt: "돈이 나가요, 사람이 나가요?" },
+      { q: "미리 알면 막을 수 있어요?", lock: 1, alt: "그 이틀엔 뭘 피해야 해요?" } ] },
+  고민: { img: "NH3", bb: "네가 물은 거다.<br><b>멀리 가는 일.</b>", cap: "미국 발령,<br><em>할미가 잊지 않았다.</em>",
+    t: [
+      { q: "이 발령, 제 사주랑 맞아요?", a: "네 戌 자리에 <em>화개</em>가 있다. 사람 많은 데서도 속으론 혼자 걷는 별이야. 멀리 가서 혼자 서는 건 <em>네 사주에 있는 일</em>이다.", alt: "가면 외로울까요?" },
+      { q: "그럼 가면 잘 돼요?", a: "가는 건 맞다. 문제는 때야. 내년엔 네 <em>일, 자리, 사람</em> 셋 다 옮겨 앉는 해거든.", fog: "셋이 한꺼번에 움직이면 하나는 꼭 남는다. 네가 두고 가는 게", alt: "뭘 두고 가게 돼요?" },
+      { q: "그럼 언제 가야 해요?", lock: 1, alt: "안 가면 어떻게 돼요?" } ] },
+};
+let v = "A", c = "입";
+const $ = (s) => document.querySelector(s), st = $("#st"), W = (ms) => new Promise((r) => setTimeout(r, ms));
+function tabs() {
+  $("#tv").innerHTML = Object.entries(V).map(([k, n]) => `<button class="${k === v ? "on" : ""}" data-v="${k}">${n}</button>`).join("");
+  $("#tc").innerHTML = Object.keys(C).map((k) => `<button class="${k === c ? "on" : ""}" data-c="${k}">${k}</button>`).join("");
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-v],[data-c]"); if (!b) return; if (b.dataset.v) v = b.dataset.v; else c = b.dataset.c; tabs(); start(); });
+function askUI(step, k) {
+  const q = step.q, lk = step.lock ? `<span class="lockt">🔒</span>` : "";
+  if (v === "A") return `<div class="ask vA"><button data-go="${k}">${lk}${q}</button><small>눌러서 할미한테 묻기</small></div>`;
+  if (v === "B") return `<div class="ask vB"><p>할미한테 물어볼까?</p><button data-go="${k}" class="${step.lock ? "lk" : ""}">${lk}${q}</button><button data-go="${k}" data-alt="1" class="${step.lock ? "lk" : ""}">${lk}${step.alt}</button></div>`;
+  if (v === "C") return `<div class="ask"><p class="vCh">이걸 물어보고 싶지?</p><div class="vC"><span data-type="${q}"></span><button data-go="${k}">${step.lock ? "🔒 " : ""}묻기</button></div></div>`;
+  if (v === "D") return `<div class="ask"><button class="vD" data-go="${k}"><small>네 마음속 질문</small><b>${q}</b><i>묻기</i></button></div>`;
+  return `<div class="hm"><span class="av"></span><div class="bx">${k === 0 ? "궁금한 게 있지? <em>물어보거라.</em>" : step.lock ? "…더 물을 게 있지?" : "또 뭐가 걸리니?"}</div></div><div class="ask vE"><div class="q"><button data-go="${k}" class="${step.lock ? "lk" : ""}">${lk}${q}</button><button data-go="${k}" data-alt="1" class="${step.lock ? "lk" : ""}">${lk}${step.alt}</button></div></div>`;
+}
+async function typeIn() { const s = st.querySelector("[data-type]:not([data-done])"); if (!s) return; s.dataset.done = 1; const t = s.dataset.type; for (let i = 1; i <= t.length; i++) { s.textContent = t.slice(0, i); await W(60); } }
+let run = 0;
+async function start() {
+  const my = ++run, ch = C[c];
+  st.innerHTML = `<p class="desc">${VD[v]}</p><div class="pn"><img src="../img/w/y/${ch.img}.webp" alt=""><div class="bb">${ch.bb}</div></div><p class="cap">${ch.cap}</p>`;
+  step(0, my);
+}
+function step(k, my) {
+  if (my !== run) return;
+  st.insertAdjacentHTML("beforeend", askUI(C[c].t[k], k)); typeIn();
+}
+st.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-go]"); if (!b) return;
+  if (e.target.closest(".again")) return;
+  const my = run, k = +b.dataset.go, s = C[c].t[k], q = b.dataset.alt ? s.alt : s.q;
+  st.querySelectorAll(".ask").forEach((x) => x.remove());
+  st.insertAdjacentHTML("beforeend", `<div class="me"><span>${q}</span></div>`);
+  if (s.lock) { st.insertAdjacentHTML("beforeend", `<div class="pay"><b>이건 처방전에 적어 두었다.</b><span>${q} — 네 날짜, 네 글자로 풀어 둔 답이 들어 있어요.</span><button>처방전 받기</button></div><button class="again" data-again>처음부터 다시</button>`); return; }
+  st.insertAdjacentHTML("beforeend", `<div class="hm" id="ty"><span class="av"></span><div class="bx"><span class="dots"><i></i><i></i><i></i></span></div></div>`);
+  st.lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+  await W(900); if (my !== run) return;
+  const bx = st.querySelector("#ty .bx"); st.querySelector("#ty").removeAttribute("id");
+  bx.innerHTML = `<small>할미</small>${b.dataset.alt ? "그것도 같은 뿌리다. " : ""}${s.a}${s.fog ? ` <span class="fog">${s.fog}</span>` : ""}`;
+  await W(700); step(k + 1, my);
+  st.lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+st.addEventListener("click", (e) => { if (e.target.closest("[data-again]")) start(); });
+tabs(); start();
+</script>
+</body></html>
