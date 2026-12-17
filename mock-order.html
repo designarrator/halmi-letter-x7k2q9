@@ -933,7 +933,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 /* 줄바꿈: 가운데 글은 줄 길이 고르게, 왼쪽 글은 끝줄 외톨이 막기 */
 #res{text-wrap:pretty}
 #res .cap,#res .bb,#res .why1,#res .dd{text-wrap:balance}
-.brl{display:block;text-wrap:balance}.ck{display:inline-block;max-width:100%}.kmeas #res *{transition:none!important;transform:none!important;animation:none!important}
+.brl{display:block;text-wrap:balance}.ck{display:inline-block;max-width:100%}
 @media (max-width:379px){#res .bb{padding:24px 16px!important}}
 
 /* ===== 키트 맞춤 (2026-12-18): 글자 28/24/20/17/15/13, 줄간격 38/34/30/27/24/19, 굵기 400/600/700, 모서리 16/20/999, 좌우 20 ===== */
@@ -2476,24 +2476,26 @@ new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if 
 // 키트 간격: 눈에 보이는 끝선 기준으로 블록 사이를 섹션 32 · 이어지는 글 24 · 그림 밑 설명 16으로
 (() => {
   const ink = (el) => { const c = getComputedStyle(el); return /^(IMG|SVG|svg|VIDEO|CANVAS)$/.test(el.tagName) || (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || c.backgroundImage !== "none" || parseFloat(c.borderTopWidth) > 0 || parseFloat(c.borderBottomWidth) > 0; };
-  const vis = (root) => { let t = Infinity, b = -Infinity; const add = (r) => { if (r.height > 0 && r.width > 0) { t = Math.min(t, r.top); b = Math.max(b, r.bottom); } };
-    for (const e of [root, ...root.querySelectorAll("*")]) { if (!e.getClientRects().length || getComputedStyle(e).visibility === "hidden") continue; if (ink(e)) add(e.getBoundingClientRect()); }
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) { if (!w.currentNode.nodeValue.trim()) continue; const r = document.createRange(); r.selectNodeContents(w.currentNode); for (const x of r.getClientRects()) add(x); }
+  // 움직임(transform)에 흔들리지 않게 배치 좌표(offset)로 잰다. 움직임은 건드리지 않는다
+  const top = (e) => { let y = 0; for (let x = e; x; x = x.offsetParent) y += x.offsetTop; return y; };
+  const moved = (e, root) => { for (let x = e; x && x !== root.parentElement; x = x.parentElement) if (getComputedStyle(x).transform !== "none") return true; return false; };
+  const vis = (root) => { let t = Infinity, b = -Infinity; const add = (a, z) => { if (z > a) { t = Math.min(t, a); b = Math.max(b, z); } };
+    for (const e of [root, ...root.querySelectorAll("*")]) { if (!e.getClientRects().length || getComputedStyle(e).visibility === "hidden" || !ink(e)) continue; if (e.offsetParent !== undefined && "offsetTop" in e) { const y = top(e); add(y, y + e.offsetHeight); } else { const r = e.getBoundingClientRect(); add(r.top + scrollY, r.bottom + scrollY); } }
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (!n.nodeValue.trim() || moved(n.parentElement, root)) continue; const r = document.createRange(); r.selectNodeContents(n); for (const x of r.getClientRects()) add(x.top + scrollY, x.bottom + scrollY); }
     return t === Infinity ? null : { t, b }; };
+  window.KVIS = vis;
   // 12/18 다혜 «너무 타이트, 웹툰 느낌 덜함» → 웹툰 박자: 장면 사이 64, 이어지는 글·묻기 칸 40, 그림 밑 설명 16 (모두 4px 격자)
   const want = (a, c) => c.classList.contains("why1") || c.classList.contains("nms") ? 16 : (a.classList.contains("cap") && (c.classList.contains("cap") || c.classList.contains("pp"))) ? 40 : 64;
   const run = () => {
-    document.body.classList.add("kmeas");
     for (const box of document.querySelectorAll("#res .wt, #res .res")) {
       const kids = [...box.children].filter((e) => e.getClientRects().length && !/absolute|fixed/.test(getComputedStyle(e).position));
       for (const e of kids) { e.style.setProperty("margin-top", "0px", "important"); e.style.setProperty("margin-bottom", "0px", "important"); }
-      const V = kids.map((e) => { const r = e.getBoundingClientRect(), v = vis(e); return v ? { up: r.top - v.t, dn: v.b - r.bottom } : null; });
+      const V = kids.map((e) => { const y = top(e), v = vis(e); return v ? { up: y - v.t, dn: v.b - (y + e.offsetHeight) } : null; });
       let prev = -1;
       kids.forEach((e, i) => { if (!V[i]) return; if (prev >= 0) e.style.setProperty("margin-top", Math.round(want(kids[prev], e) + V[prev].dn + V[i].up) + "px", "important"); prev = i; });
       // 바깥 여백 겹침(자식 여백이 밖으로 새는 것) 때문에 어긋난 곳은 재서 한 번 더 맞춘다
       for (let pass = 0; pass < 2; pass++) { let pv = null, pe = null; for (const e of kids) { const v = vis(e); if (!v) continue; if (pv) { const d = want(pe, e) - Math.round(v.t - pv.b); if (d) e.style.setProperty("margin-top", parseFloat(e.style.marginTop || 0) + d + "px", "important"); } pv = vis(e); pe = e; } }
     }
-    document.body.classList.remove("kmeas");
   };
   window.KGAP = run;
   let q = 0; const later = () => { clearTimeout(q); q = setTimeout(run, 120); };
