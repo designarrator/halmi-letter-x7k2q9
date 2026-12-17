@@ -1814,7 +1814,7 @@ function renderResult(v) {
     const YAK1 = { 甲: "한 주에 한 번, «이건 못 하겠다»를 소리 내어 말해 보거라. 처음엔 거울 앞에서라도 좋다. 다 떠안는 나무는 가지부터 부러진단다.", 乙: "누가 뭘 물으면 바로 답하지 말고 «생각해 보고 말할게»부터. 그 틈에 네 마음을 먼저 물어보거라.", 丙: "사람 만난 날 밤엔 꼭 혼자 있는 한 시간을 떼어 두거라. 해도 져야 다음 날 다시 뜬단다.", 丁: "서운한 건 사흘을 넘기지 말고 한 줄로라도 꺼내거라. 촛불은 바람보다 제 그을음에 꺼진단다.", 戊: "기댈 사람 하나를 정해 두고, 힘들 땐 «나 좀 힘들다» 한 줄만 보내거라. 산도 비를 맞아야 숲이 된단다.", 己: "부탁을 들으면 하루 묵혔다 답하거라. 하루만 지나도 거절할 힘이 생긴단다.", 庚: "말하기 전에 숨 한 번. 다툰 날엔 그날 안에 «아까 말이 셌다» 한마디만 하거라.", 辛: "남의 말이 자꾸 곱씹히면 종이에 적고 접어 두거라. 적어 둔 말은 덜 벤단다.", 壬: "잠들기 한 시간 전엔 화면을 끄고, 떠오르는 생각은 적어서 머리 밖에 내려놓거라.", 癸: "하루 한 번은 «나는 이게 싫다»를 누군가한테 말해 보거라. 삭이는 것도 버릇이라, 끊어야 끊긴단다." };
   /* 1장 짐이 몸보다 크다 (넘치는 기운) */
   if (nTop[1] >= 30) {
-    H.push(pn({ img: "R9a", h: 380, kind: "boxL", pos: "center 30%", b: [{ t: `네 둘레를 봐라.<br><b>열 칸 중 ${((x) => (x % 1 ? `${Math.floor(x)}칸 반` : `${x}칸`))(Math.round(nTop[1] / 5) / 2)}이<br>${nE(nTopE)}이야.</b>`, x: 44, y: 56, w: 60 }] }));
+    H.push(W3("NP1", BL(`네 둘레를 봐라.<br><b>열 칸 중 ${((x) => (x % 1 ? `${Math.floor(x)}칸 반` : `${x}칸`))(Math.round(nTop[1] / 5) / 2)}이<br>${nE(nTopE)}이야.</b>`), { h: 300 }));
     H.push(capt(`${w}한테 ${JO(nE(nTopE), "은", "는")}<br><em>${nMean}이란다.</em>`, "그게 네 뿌리보다 많다."));
     const SC3 = { jae: ["MW3", `누가 시키지 않아도<br><b>네가 먼저 집어 들지.</b>`], gwan: ["MW2", `회사든 집이든<br><b>네가 다 짊어지고 있지.</b>`], bi: ["R6a", `고집은 센데<br><b>돈은 꼭 사람한테 샌다.</b>`], sik: ["MF3", `벌여 놓은 건 많은데<br><b>마무리 전에 지치지.</b>`], in: ["M1", `머리로는 백 번 했는데<br><b>몸이 안 움직이지.</b>`] }[nRel];
     H.push(capt(`일 많이 하는 사람인 줄 알았지?<br><em>아니다. ${{ jae: "원래 짐이 몸보다 큰 사주", gwan: "원래 눌리는 게 몸에 밴 사주", bi: "원래 제 고집에 제가 다치는 사주", sik: "원래 벌이기만 하고 거두질 못하는 사주", in: "원래 생각에 몸이 묶이는 사주" }[nRel]}란다.</em>`));
@@ -1823,14 +1823,14 @@ function renderResult(v) {
   /* 2장 입이 없다 (식상이 거의 없을 때) */
   const sikE = GEN[dmE], sikP = v.pct[sikE] || 0;
   if (sikP < 8) {
-    H.push(PHB("NP1", `하나 더.<br>네 사주엔 ${nE(sikE)}이<br><b>${nMiss.includes(sikE) ? "한 점도 없다." : "거의 없다."}</b><br>${w}에게 ${JO(nE(sikE), "은", "는")} 입이란다.`));
+    H.push(PHB("R9b", `하나 더.<br>네 사주엔 ${nE(sikE)}이<br><b>${nMiss.includes(sikE) ? "한 점도 없다." : "거의 없다."}</b><br>${w}에게 ${JO(nE(sikE), "은", "는")} 입이란다.`));
     H.push(PHB("NP2", `그게 없으니 너는<br>말 대신 <b>일로</b> 보여 줬지.<br>…안 알아주더라.<br>그렇지?`));
   }
   H.push(CR.act1);
   H.push(pn({ img: "R4", h: 420, kind: "boxR", pos: "center 30%", b: [{ t: "그래서 말이다,<br>이런 적<br><b>있었을 게다.</b>", x: -24, y: 54, w: 50 }] }));
   H.push(`<section class="mem">${CR.past.map((t) => `<p>${lines(t)}</p>`).join("")}</section>`);
   H.push(capt(`어떠냐.<br><em>할미 말이 틀렸니.</em>`));
-  H.push(ASK("삼킨 말은 어떻게 꺼내야 해요?", ["그건 말이다, 한꺼번에 꺼내면 안 된다. 오늘 자기 전에, 낮에 삼킨 말 하나를 종이에 적거라.", "그리고 사흘째 되는 날, 그중 제일 작은 것 하나를 그 사람한테 이렇게 꺼내거라. «아까 말이야, 사실은"], "그다음 한 마디가 제일 중요하단다.<br><em>꺼내는 순서까지 처방전에 적어 두었다.</em>"), `<i id="ctaAt"></i>`);
+  H.push(ASK("제가 참은 게 잘못이었어요?", ["아니다. 참은 건 네 잘못이 아니야. 다만 삼킨 자리마다 몸에 남는 게 있단다.", "그게 내년엔 한 번에 올라온다. 누구 앞에서, 어느 달에 터지는지가"], "누구 앞에서 터지는지가 제일 중요하단다.<br><em>그 사람과 그 달까지 처방전에 적어 두었다.</em>"), `<i id="ctaAt"></i>`);
   H.push(`</div>`);
   /* 3장 네 자리끼리 싸운다 */
   const RELT = { 원진: "이유 없이 서로 꺼리는 사이다", 형: "서로 찌른다", 충: "정면으로 부딪힌다", 해: "서로 발을 건다", 파: "서로 깨뜨린다" };
@@ -1843,7 +1843,7 @@ function renderResult(v) {
   const NAT = DD.natal.filter((r, i, a) => a.findIndex((q) => q.a + q.b === r.a + r.b) === i).slice(0, 3);
   if (NAT.length || ["겁재", "비견"].includes((v.ss || []).find((x) => x.label === "월")?.gan)) {
     H.push(`<div class="wt">`);
-    H.push(pn({ img: "S2w", h: 340, kind: "boxL", pos: "center 30%", b: [{ t: "이제부터가<br><b>진짜다.</b>", x: 50, y: 50, w: 46 }] }));
+    H.push(W3("H1", BR("이제부터가<br><b>진짜다.</b>"), { h: 300 }));
     H.push(capt(`사주는 글자만 보는 게 아니야.<br><em>글자가 어느 자리에 앉았는지,<br>그 자리끼리 사이가 어떤지를 본다.</em>`));
     NAT.forEach((r, ri) => {
       const sc = SCN[r.a + r.b] || SCN[r.b + r.a] || ["NJ1", "두 자리가<br><em>서로 등을 돌린다.</em>", ""];
@@ -1856,7 +1856,7 @@ function renderResult(v) {
       H.push(W3("MW1", BL(`같이 크는 사이 같아도<br><b>볕은 그쪽이 먼저 쬔단다.</b>`)));
       H.push(capt(`일은 네가 다 해 놓고<br><em>공은 옆에서 가져간 적, 있었지.</em>`));
     }
-    if (NAT.length) H.push(ASK("엉킨 자리는 어떻게 풀어요?", null, `엉킨 자리는 한 번에 안 풀린다.<br><em>${NAT.map((r) => r.za + r.zb).join(", ")}, 푸는 순서를 적어 두었다.</em>`));
+    if (NAT.length) H.push(ASK("그 자리, 누구 얘기예요?", null, `엉킨 자리마다 사람이 하나씩 앉아 있다.<br><em>${NAT.map((r) => r.za + r.zb).join(", ")}, 누가 누군지 적어 두었다.</em>`));
     H.push(`</div>`);
   }
   /* 4장 비어 있는 자리 (공망, 화개·도화·역마) */
@@ -1926,7 +1926,7 @@ function renderResult(v) {
     /* v9 A: 제일 아픈 데 직후, 오늘 밤 한 첩 */
     H.push(pn({ img: "R9c", h: 300, kind: "box", pos: "center 30%", b: [{ t: "다른 건 몰라도<br><b>이거 하나는<br>그냥 들려 보내마.</b>", x: 44, y: -26, w: 56 }] }));
     H.push(`<div class="bag hanji"><small>오늘 밤 한 첩</small><b>할미 약 한 첩</b><p>${esc(YAK1[v.dm] || YAK1.甲)}</p><i>그냥 주는 약</i></div>`);
-    H.push(capt(`이건 오늘 밤 거고.<br><em>${MK(nC[0].m)}은 이걸로 못 막는다.</em>`), ASK(`그럼 ${MK(nC[0].m)}엔 어떻게 버텨요?`, null, `${MK(nC[0].m)}은 미리 알아야 넘긴다.<br><em>${nC[0].days.join(" · ")}, 날마다 할 일을 적어 두었다.</em>`));
+    H.push(capt(`이건 오늘 밤 거고.<br><em>${MK(nC[0].m)}은 이걸로 못 막는다.</em>`), ASK(`${MK(nC[0].m)}에 무슨 일이 생기는데요?`, null, `${MK(nC[0].m)}엔 일이 한꺼번에 몰린다.<br><em>${nC[0].days.join(" · ")}, 그날 무슨 일이 오는지 적어 두었다.</em>`));
   }
   if (nC[1]) {
     H.push(W3("R6a", BL(`${whenOf(nC[1].m)}에 한 번 더.<br><b>그땐 돈이 나간다.</b>`)));
@@ -1947,13 +1947,14 @@ function renderResult(v) {
     if (TP) H.push(W3(nTpn === "일·명예" ? "MW4" : nTpn === "마음" ? "VD2" : nTpn === "돈" ? "R6a" : ["NJ3", "M1", "MF4"].find((x) => !new RegExp("/" + x + "m?\\.webp").test(H.join(""))), BL(`내년은<br><b>${TP.big.replace(/\n/g, "<br>")}</b>란다.`)));
     H.push(capt(`되는지, 언제 가야 하는지는<br><em>따로 한 봉지 싸 두었다.</em>`));
     H.push(`<section class="qenv io2"><i class="st">할미</i><small>${esc(NAME)}${hasJ(NAME) ? "이" : ""}가 물은 것</small><b>${esc(wishQ.length > 34 ? wishQ.slice(0, 33) + "…" : wishQ)}</b><small>할미의 답</small><ul>${["해도 되는지", "언제가 좋은지", "무엇부터 할지"].map((t) => `<li><span>${t}</span><u class="blur">●●● ●●●●</u></li>`).join("")}</ul></section>`);
+    H.push(ASK("그래서 해도 돼요, 말아요?", null, `답은 벌써 나왔다.<br><em>해도 되는지, 언제 해야 하는지 봉투에 넣어 두었다.</em>`));
     H.push(`</div>`);
   }
   /* 8장 약: 못 돌려보냄 → B 봉지 고르기 → C 처방전 첫 장 */
   {
     H.push(`<div class="wt">`);
     const sick = [nTop[1] >= 30 ? (nRel === "jae" ? "짐" : `넘치는 ${nE(nTopE)}`) : "", "삼킨 말", NAT.length ? "엉킨 자리" : "", nC[0] ? `${MK(nC[0].m)} 고비` : ""].filter(Boolean);
-    H.push(W3("R13b", BR(`…그래.<br><b>이대로 그냥은<br>못 돌려보내겠다.</b>`)), capt(`네 ${sick.join(", ")}.<br><em>이것부터 다스리마.</em>`));
+    H.push(W3("H2", BR(`…그래.<br><b>이대로 그냥은<br>못 돌려보내겠다.</b>`)), capt(`네 ${sick.join(", ")}.<br><em>이것부터 다스리마.</em>`));
     const BAGT = { 짐: ["떠안은 일을 종이에 다 적고, 네 것이 아닌 것에 줄을 그어라. 한 주에 하나씩만 돌려주거라.", "줄 그은 일을 돌려줄 때는 이렇게 말하거라. «이건 제가 맡기"], "삼킨 말": ["오늘 자기 전, 낮에 삼킨 말 하나를 종이에 적거라. 적는 것만으로 목에 걸린 게 한 칸 내려간다.", "사흘째 되는 날, 그중 제일 작은 것 하나를 그 사람한테 꺼내거라. 첫마디는"], "엉킨 자리": ["한 자리에서 생긴 일을 다른 자리로 들고 가지 마라. 문턱에서 숨 세 번 쉬고 내려놓는 것부터다.", "두 자리가 찌르는 날엔 둘 중 한 자리를 비워 두거라. 그날은"], 고비: [`${nC[0]?.days[0] || "그날"}은 달력에 동그라미를 쳐 두거라. 그날은 서명도, 큰 말도 하루만 미루거라.`, `그 주엔 사람 부탁을 하루씩 묵혀라. 그 대신 아침마다`] };
     const BAGS = [...sick.filter((n) => n !== "삼킨 말"), "삼킨 말"].slice(0, 3).map((n) => ({ n, free: (BAGT[n] || BAGT[/고비/.test(n) ? "고비" : "짐"])[0], more: (BAGT[n] || BAGT[/고비/.test(n) ? "고비" : "짐"])[1] }));
     window.BAGS = BAGS;
@@ -1961,7 +1962,7 @@ function renderResult(v) {
     H.push(`<div class="three">${BAGS.map((b, k) => `<button type="button" class="bagb hanji" data-k="${k}"><b>${b.n.replace(" ", "<br>")}</b><span>눌러 열기</span></button>`).join("")}</div>`);
     H.push(`<section class="hrx hanji" id="rx" hidden><span class="vstamp">할미<br>약방</span><h4>二〇二七 처방전</h4><p class="vto">${esc(NAME)}에게</p><div class="vits"></div><div class="vlock"><b>나머지 여덟 첩</b><button type="button" class="hmore" data-say="나머지 여덟 첩도<br><em>네 것으로 다 싸 두었다.</em>">처방전 마저 받기</button></div></section>`);
     H.push(pn({ img: "R10a", h: 460, kind: "full", pos: "center 30%", b: [{ t: `하나 더.<br>내년 ${whenOf(om[0] || "").replace(" 무렵", "")},<br><b>너를 끌어 줄 사람이<br>${v.guiren?.in2027 ? "제 발로 찾아온다." : "가까이 와 있다."}</b>`, x: 46, y: 58, w: 52 }] }));
-    H.push(capt(`처음엔 «${GU[4].split(",")[0]}» 하고<br><em>먼저 물을 게다.</em>`, "누군지, 어떻게 알아보는지는 처방전에 적어 두마."));
+    H.push(capt(`처음엔 «${GU[4].split(",")[0]}» 하고<br><em>먼저 물을 게다.</em>`), ASK("그 사람, 누군지 알 수 있어요?", null, `알아보게 적어 두었다.<br><em>몇 살쯤인지, 어디서 만나는지까지.</em>`));
     H.push(`</div>`);
   }
   /* 쥐여 줌: 처방전 */
