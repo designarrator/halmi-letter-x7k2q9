@@ -930,6 +930,11 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .hrx{position:relative;margin:0 20px 56px;padding:24px 20px 0;overflow:hidden;opacity:0;transition:opacity .5s}.hrx.on{opacity:1}.hrx h4{margin:0;text-align:center;font-family:var(--serif);font-size:20px;line-height:30px}.hrx .vto{text-align:center;font-size:13px;line-height:20px;color:var(--ink2);margin:0 0 16px}.hrx .vit{border-top:1px solid #C9AC74;padding:12px 0}.hrx .vit small{font-size:13px;line-height:20px;color:var(--red);font-weight:700}.hrx .vit p{margin:4px 0 0;font-family:"KyoboHand",cursive;font-size:18px;line-height:28px}.hrx .vfog{filter:blur(4px);opacity:.75;user-select:none}.hrx .vlock{margin:0 -20px;padding:56px 20px 20px;margin-top:-72px;position:relative;text-align:center;background:linear-gradient(rgba(255,250,240,0),rgba(255,250,240,.96) 50%)}.hrx .vlock b{display:block;font-family:var(--serif);font-size:17px;line-height:26px;margin-bottom:8px}.hrx .vlock .hmore{background:var(--red)}
 .vstamp{position:absolute;top:20px;right:16px;width:56px;height:56px;border:2px solid var(--red);border-radius:8px;color:var(--red);font-family:var(--serif);font-size:13px;line-height:18px;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(8deg);opacity:.85}
 .tri3{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 20px 48px}.tri3 div{width:80px;padding:12px 0;text-align:center;border:1px solid #D9BE86;background:#FFF8EA}.tri3 div b{display:block;font-family:"Hahmlet",var(--serif);font-weight:900;font-size:40px;line-height:52px;color:var(--ink)}.tri3 div small{font-size:13px;line-height:20px;color:var(--ink2)}.tri3 div.in{border:2px solid var(--red);background:#FFF1EA}.tri3 div.in b{color:var(--red)}.tri3 p{width:100%;margin:8px 0 0;text-align:center;font-size:13px;line-height:20px;font-weight:700;color:var(--red)}
+/* 줄바꿈: 가운데 글은 줄 길이 고르게, 왼쪽 글은 끝줄 외톨이 막기 */
+#res{text-wrap:pretty}
+#res .cap,#res .bb,#res .why1,#res .dd{text-wrap:balance}
+.brl{display:block;text-wrap:balance}.ck{display:inline-block;max-width:100%}
+@media (max-width:379px){#res .bb{padding:24px 16px!important}}
 </style>
 </head>
 <body>
@@ -1834,7 +1839,7 @@ function renderResult(v) {
   H.push(`<div class="pn box ms" style="--h:360px"><img class="im" src="${IMG("R2b")}" alt=""><div class="grid">${["시", "일", "월", "년"].map((l) => { const c = T[l]; return `<div class="${l === "일" ? "me" : ""}"><small>${l}</small><b>${c ? c.gan : "?"}</b>${c ? tag(c.gan) : ""}<b>${c ? c.zhi : "?"}</b>${c ? tag(c.zhi) : ""}</div>`; }).join("")}</div></div>`);
   H.push(capt(`${U.y}년 ${U.m}월 ${U.d}일${U.known ? ` ${U.hour}시${+U.minute ? ` ${U.minute}분` : ""}` : ""}에<br>태어났구나.`, "할미가 맥 기록지에 옮겨 적었단다.<br>오른쪽부터 태어난 해, 달, 날, 시간이야.<br>붉은 칸이 바로 너란다."));
   H.push(capt(`여기 이 <em>${esc(meCh)}</em> 자가 바로 너란다.<br>${esc(me)} 하나지.`));
-  H.push(pn({ img: "R5c", h: 300, kind: "box", pos: "center 30%", sfx: [{ t: "흠…", x: 70, y: 8, r: 8 }], b: [{ t: "좋은 말부터 할까<br>하다가 관뒀다.", x: 46, y: -24, w: 50 }] }), capt(`네 사주는<br><em>좋은 말로 시작하면 안 되는 사주야.</em>`));
+  H.push(pn({ img: "R5c", h: 300, kind: "box", pos: "center 30%", sfx: [{ t: "흠…", x: 70, y: 8, r: 8 }], b: [{ t: "좋은 말부터<br>할까 하다가 관뒀다.", x: 46, y: -24, w: 50 }] }), capt(`네 사주는<br><em>좋은 말로 시작하면 안 되는 사주야.</em>`));
   /* R3 체질 + 저울 */
   H.push(`<div class="soul"><img src="img/w/s/${encodeURIComponent(meCh + baseCh)}.webp" onerror="this.src='img/l/L1-7.jpg'" alt=""><p>${esc(baseCh)} ${esc(base)} 위에 선<br>${esc(meCh)} ${esc(me)}</p></div>`);
   H.push(capt(`네 나무가 선 땅이 <em>${esc(baseCh)}</em>, ${esc(base)}이야.`, cold ? "뿌리는 깊은데, 그 뿌리가 늘 시렸을 게다." : "뿌리는 깊은데, 그 땅이 늘 너를 바쁘게 했을 게다."));
@@ -1872,7 +1877,7 @@ function renderResult(v) {
     H.push(PHB("NP2", `그게 없으니 너는<br>말 대신 <b>일로</b> 보여 줬지.<br>…안 알아주더라.<br>그렇지?`));
   }
   H.push(CR.act1);
-  H.push(pn({ img: "R4", h: 420, kind: "boxR", pos: "center 30%", b: [{ t: "그래서 말이다,<br>이런 적<br><b>있었을 게다.</b>", x: -24, y: 54, w: 50 }] }));
+  H.push(pn({ img: "R4", h: 420, kind: "boxR", pos: "center 30%", b: [{ t: "그래서 말이다,<br>이런 적<br><b>있었을 게다.</b>", x: -24, y: 54, w: 60 }] }));
   H.push(`<section class="mem">${CR.past.map((t) => `<p>${lines(t)}</p>`).join("")}</section>`);
   H.push(capt(`어떠냐.<br><em>할미 말이 틀렸니.</em>`));
     H.push(PP(sikP < 8 ? [
@@ -1903,7 +1908,7 @@ function renderResult(v) {
     });
     const mSS = (v.ss || []).find((x) => x.label === "월")?.gan;
     if (mSS === "겁재" || mSS === "비견") {
-      H.push(pn({ img: "VS2", h: 320, kind: "boxR", pos: "center 30%", b: [{ t: `그리고 네 바로 옆에<br><b>너랑 닮은 ${ELOF(T["월"]?.gan || "") === dmE && dmE === "木" ? "풀 한 포기" : "기운 하나"}</b>가<br>붙어 있단다.`, x: -24, y: 56, w: 56 }] }));
+      H.push(pn({ img: "VS2", h: 320, kind: "boxR", pos: "center 30%", b: [{ t: `네 바로 옆에<br><b>너랑 닮은 ${ELOF(T["월"]?.gan || "") === dmE && dmE === "木" ? "풀 한 포기" : "기운 하나"}</b>가<br>붙어 있단다.`, x: -24, y: 56, w: 60 }] }));
       H.push(W3("MW1", BL(`같이 크는 사이 같아도<br><b>볕은 그쪽이 먼저 쬔단다.</b>`)));
       H.push(capt(`일은 네가 다 해 놓고<br><em>공은 옆에서 가져간 적, 있었지.</em>`));
     }
@@ -1955,7 +1960,7 @@ function renderResult(v) {
   H.push(pn({ img: "R5a", h: 440, kind: "full", pos: "center 30%", b: [{ t: "이제 네 2027년이다.<br>내년 기운을 약재에<br>담아 뒀으니<br><b>문질러 보거라.</b>", x: 46, y: 56, w: 52 }] }));
   H.push(`<section class="blk"><p class="tt">약재를 문지르면<br>네 2027년이 보인단다</p><div class="grind snap" id="grind"><div class="gradeCard"><p class="gy">2027 정미년, 붉은 양의 해</p><p class="gk">${esc(NAME)}${hasJ(NAME) ? "이" : ""}${TP ? "가 물은 것, 내년엔" : "의 내년은"}</p><p class="g gv">${TP ? `<span class="gfog">${TP.big.replace(/\n/g, "<br>")}</span>` : verdictBr(v, CR)}</p><p class="gl">${TP ? "되는지, 언제인지는 따로 싸 두었다." : "어디가 센지는 처방전에 적어 두었다."}</p></div><canvas id="gc"></canvas>${SNOW(8)}</div><div id="after" style="display:none"></div></section>`);
   H.push(`<div style="height:40px"></div>`);
-  if (nY27 && nY27.score <= -8) H.push(pn({ img: "VS2b", h: 300, kind: "boxR", pos: "center 30%", b: [{ t: "이 일 오래 했어도<br><b>이렇게 센 해는<br>드물게 본다.</b>", x: -24, y: 58, w: 54 }] }));
+  if (nY27 && nY27.score <= -8) H.push(pn({ img: "VS2b", h: 300, kind: "boxR", pos: "center 30%", b: [{ t: "이 일 오래 했어도<br><b>이렇게 센 해는<br>드물게 본다.</b>", x: -24, y: 58, w: 60 }] }));
   const YGM = { 상관: "참던 입이 열리는 기운", 식신: "뭔가 벌이고 싶어지는 기운", 겁재: "네 몫을 나눠 가져가는 기운", 비견: "너랑 같은 걸 노리는 사람이 나타나는 기운", 정인: "기댈 데가 생기는 기운", 편인: "생각이 꼬리를 무는 기운", 정관: "윗사람이 조여 오는 기운", 편관: "정면으로 눌러 오는 기운", 정재: "돈과 책임이 늘어나는 기운", 편재: "큰돈이 눈앞에 어른거리는 기운" };
   H.push(capt(`내년 글자는 이거다.`), `<div class="gz27"><b>丁未</b><small>붉은 불 · 마른 여름 흙</small></div>`);
   H.push(capt(`하늘 글자 丁은 네게<br><em>${YGM[DD.yGan]}</em>이다.`));
@@ -2006,7 +2011,7 @@ function renderResult(v) {
     if (DD.sgg) HIT.push(["윗사람과 입이 부딪히고", "윗사람과 입이 부딪히는"]);
     if (STB) HIT.push([`네 ${w}가 ${STB[2].replace(/는$/, "고")}`.replace(/드고$/, "들고"), `네 ${w}가 ${STB[2]}`]);
     if (nHits[0]) HIT.push([`${SEATC[nHits[0].seat][1]}가 정면으로 깨지고`, `${SEATC[nHits[0].seat][1]}가 정면으로 깨지는`]);
-    H.push(pn({ img: "S2b", h: 300, kind: "boxR", pos: "center 35%", b: [{ t: `…하필<br><b>그거구나.</b>`, x: -24, y: 56, w: 50 }] }));
+    H.push(pn({ img: "S2b", h: 300, kind: "boxR", pos: "center 35%", b: [{ t: `…하필<br><b>그거구나.</b>`, x: -24, y: 56, w: 60 }] }));
     if (HIT.length) H.push(capt(`${HIT.map((x, i) => (i < HIT.length - 1 ? x[0] : x[1])).join(", ")} 해다.<br><em>${HIT.length > 1 ? `${["", "", "둘", "셋"][HIT.length]} 다 네가 물은 일에 걸려 있다.` : "그게 네가 물은 일에 걸려 있다."}</em>`));
     /* 12/17: 고민 판정 문장은 공개 안 함(봉투 안) */
     H.push(capt(`되는지, 언제 가야 하는지는<br><em>따로 한 봉지 싸 두었다.</em>`));
@@ -2113,7 +2118,7 @@ function renderResult(v) {
   H.push(`</div>`);
   /* 왜 지금 */
   H.push(`<div class="wt">`);
-  H.push(pn({ img: "R15b", h: 420, kind: "boxR", pos: "center 30%", sfx: [{ t: "팔락", x: -16, y: 20, r: -10 }], b: [{ t: "올해도 다<br>지나고 나서야<br><b>알았잖니.</b>", x: -24, y: 56, w: 52 }] }));
+  H.push(pn({ img: "R15b", h: 420, kind: "boxR", pos: "center 30%", sfx: [{ t: "팔락", x: -16, y: 20, r: -10 }], b: [{ t: "올해도 다<br>지나고 나서야<br><b>알았잖니.</b>", x: -24, y: 56, w: 60 }] }));
   H.push(capt(`다친 뒤에 먹는 약은<br><em>늦은 약이란다.</em>`));
   H.push(pn({ img: "R10b", h: 260, kind: "box", pos: "center", b: [{ t: "내년엔 또<br>다른 기운이<br>들어온단다.", x: 42, y: -24, w: 56 }] }));
   H.push(pn({ img: "R15c", h: 320, kind: "full", pos: "center 30%", b: [{ t: "내년까지 또 그러면…<br><b>할미는 그 꼴 못 본단다.</b>", x: 42, y: 74, w: 54 }] }));
@@ -2391,6 +2396,44 @@ HTMLMediaElement.prototype.play = function () { const r = _play.call(this); if (
 function tryPlay(v) { if (!v.hasAttribute("autoplay") && !v.classList.contains("on")) return; v.play().catch(() => {}); }
 document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("video").forEach(tryPlay));
 new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType !== 1) return; (n.tagName === "VIDEO" ? [n] : [...n.querySelectorAll?.("video") || []]).forEach(tryPlay); }))).observe(document.documentElement, { childList: true, subtree: true });
+
+// 줄바꿈: <br>로 나뉜 덩어리마다 따로 블록으로 감싸 «고르게»가 덩어리 안에서 먹게
+(() => {
+  const SEL = "#res .cap, #res .bb > span, #res .why1, #res .dd p";
+  const split = (el) => {
+    if (el.dataset.brl || !el.querySelector("br")) return;
+    el.dataset.brl = 1;
+    const kids = [...el.childNodes]; let g = null;
+    for (const k of kids) {
+      if (k.nodeName === "BR") { k.remove(); g = null; continue; }
+      if (k.nodeType === 1 && getComputedStyle(k).display === "block") { g = null; continue; }
+      if (k.nodeType === 1 && k.querySelector("br")) split(k);
+      if (!g) { g = document.createElement("span"); g.className = "brl"; el.insertBefore(g, k); }
+      g.appendChild(k);
+    }
+  };
+  // 짧은 꾸밈말(네·한·안…)과 날짜·시각은 뒤 낱말에 붙여 둔다: «네 / 나무가» 같은 갈림 막기
+  const GLUE = /(^|[\s(«"])(네|내|제|한|그|이|저|안|못|큰|첫|두|세|새|온|각|딴|뭘|다|또|더|꼭|잘|좀|왜|늘|몇|이런|그런|저런|어느|무슨|아무|모든|그냥|바로|맨|할까|볼까)\s(?=\S)/g;
+  const NUM = /(\d+(?:년|월|시|살|번|첩|가지|달|해))\s(?=\d)/g;
+  const glue = (el) => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const ts = []; while (w.nextNode()) ts.push(w.currentNode);
+    for (const t of ts) { let v = t.nodeValue, o; do { o = v; v = v.replace(GLUE, "$1$2\u00A0").replace(NUM, "$1\u00A0"); } while (v !== o); if (v !== t.nodeValue) t.nodeValue = v; }
+  };
+  // 문장·쉼표 덩어리는 통째로(인라인 블록) 묶어 덩어리 사이에서 먼저 끊기게
+  const chunk = (el) => {
+    if (el.dataset.ck) return; el.dataset.ck = 1;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const ts = []; while (w.nextNode()) ts.push(w.currentNode);
+    for (const t of ts) {
+      const parts = t.nodeValue.split(/(?<=[.?!,…])\s+/); if (parts.length < 2) continue;
+      const f = document.createDocumentFragment();
+      parts.forEach((x, i) => { if (i) f.append(" "); if (!x) return; if (i === 0 && t.previousSibling && t.previousSibling.nodeType === 1) { f.append(x); return; } if (i < parts.length - 1 || /[.?!,…]$/.test(x)) { const c = document.createElement("span"); c.className = "ck"; c.textContent = x; f.append(c); } else f.append(x); });
+      t.replaceWith(f);
+    }
+  };
+  const run = () => { document.querySelectorAll(SEL).forEach(split); document.querySelectorAll(SEL + ", #res .cap small").forEach(chunk); document.querySelectorAll(SEL + ", #res .pphm div, #res .ppme").forEach(glue); };
+  let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
+  run();
+})();
 </script>
 </body>
 </html>
