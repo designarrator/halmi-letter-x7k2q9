@@ -52,6 +52,7 @@
 .vC span:after{content:"";display:inline-block;width:2px;height:18px;margin-left:2px;background:var(--red);vertical-align:-3px;animation:bl .8s infinite}
 .vC button{flex:0 0 auto;height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--red);color:#fff !important;font:700 15px/24px var(--sans)}
 .vCh{margin:0 0 8px 16px;font-size:13px;line-height:20px;color:var(--ink2)}
+.vF{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-bottom:12px}.vF button{padding:8px 12px;border:1.5px solid var(--red);border-radius:999px;background:#fff;color:var(--red) !important;font:600 15px/24px var(--sans)}.vF button.on{background:var(--redS)}
 /* D 한지 쪽지 */
 .vD{position:relative;margin:0 20px;padding:24px 20px 20px;transform:rotate(-1.5deg);background:linear-gradient(rgba(255,250,240,.55),rgba(255,250,240,.55)),url(../img/ui/hanji.jpg) center/cover;border:1px solid #D9BE86;box-shadow:0 8px 20px rgba(90,60,30,.16);text-align:left;width:calc(100% - 40px);display:block}
 .vD small{display:block;font-size:13px;line-height:20px;color:var(--ink2)}
@@ -77,12 +78,13 @@
 <p class="why"><b>핑퐁 규칙</b> ① 왜 그래요?(원인) → 할미가 <b>글자·자리로 근거를 보여 줌</b>(공짜) → ② 그게 나한테 뭔데요?(본질) → 반만 답하고 <b>문제의 첫 마디에서 흐려짐</b> → ③ 그럼 어떻게 돼요?(앞으로의 문제) → 잠김. 예시 값은 다혜 사주(甲, 흙 4칸 반, 불 0, 寅酉 원진, 丑戌未, 戌 화개).</p>
 <div class="stage" id="st"></div>
 <script>
-const V = { A: "A 내 말 말풍선", B: "B 골라 묻기", C: "C 입력창", D: "D 한지 쪽지", E: "E 할미가 먼저 되물음" };
+const V = { A: "A 내 말 말풍선", B: "B 골라 묻기", C: "C 입력창", D: "D 한지 쪽지", E: "E 할미가 먼저 되물음", F: "F = B+C 합침" };
 const VD = {
   A: "<b>A</b> 질문을 손님 쪽 빨간 말풍선으로 채워서 «내가 한 말»처럼. 숨 쉬듯 번지는 테두리 + «눌러서 묻기». 가장 눈에 띔.",
   B: "<b>B</b> 할미 질문 둘 중 하나를 고르게. 고르는 맛이 있고, 둘째 칩이 다음 궁금증을 미리 보여 줌.",
   C: "<b>C</b> 입력창에 질문이 저절로 타이핑되고 «묻기». 손님이 직접 묻는 느낌이 가장 강함.",
   D: "<b>D</b> 할미약방 한지 쪽지에 손글씨 질문 + 빨간 «묻기» 도장. 그림체와 가장 어울림, 눈에 띄는 건 A보다 약간 덜함.",
+  F: "<b>F</b> B의 질문 둘을 입력창 위 칩으로. 칩을 누르면 입력창에 그 질문이 타이핑되고 «묻기». 처음엔 첫 질문이 미리 타이핑돼 있어 바로 눌러도 됨.",
   E: "<b>E</b> 할미가 먼저 «이게 궁금하지?» 하고 되물으면 손님 답 버튼이 뜸. 대화가 가장 자연스럽고, 노란 버튼이라 눈에 띔.",
 };
 const C = {
@@ -119,6 +121,7 @@ function askUI(step, k) {
   if (v === "A") return `<div class="ask vA"><button data-go="${k}">${lk}${q}</button><small>눌러서 할미한테 묻기</small></div>`;
   if (v === "B") return `<div class="ask vB"><p>할미한테 물어볼까?</p><button data-go="${k}" class="${step.lock ? "lk" : ""}">${lk}${q}</button><button data-go="${k}" data-alt="1" class="${step.lock ? "lk" : ""}">${lk}${step.alt}</button></div>`;
   if (v === "C") return `<div class="ask"><p class="vCh">이걸 물어보고 싶지?</p><div class="vC"><span data-type="${q}"></span><button data-go="${k}">${step.lock ? "🔒 " : ""}묻기</button></div></div>`;
+  if (v === "F") return `<div class="ask"><p class="vCh" style="text-align:right;margin-right:4px">할미한테 물어볼까?</p><div class="vF"><button class="on" data-pick="${q}">${lk}${q}</button><button data-pick="${step.alt}">${lk}${step.alt}</button></div><div class="vC"><span data-type="${q}"></span><button data-go="${k}">${step.lock ? "🔒 " : ""}묻기</button></div></div>`;
   if (v === "D") return `<div class="ask"><button class="vD" data-go="${k}"><small>네 마음속 질문</small><b>${q}</b><i>묻기</i></button></div>`;
   return `<div class="hm"><span class="av"></span><div class="bx">${k === 0 ? "궁금한 게 있지? <em>물어보거라.</em>" : step.lock ? "…더 물을 게 있지?" : "또 뭐가 걸리니?"}</div></div><div class="ask vE"><div class="q"><button data-go="${k}" class="${step.lock ? "lk" : ""}">${lk}${q}</button><button data-go="${k}" data-alt="1" class="${step.lock ? "lk" : ""}">${lk}${step.alt}</button></div></div>`;
 }
@@ -148,7 +151,12 @@ st.addEventListener("click", async (e) => {
   await W(700); step(k + 1, my);
   st.lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
 });
-st.addEventListener("click", (e) => { if (e.target.closest("[data-again]")) start(); });
+st.addEventListener("click", async (e) => { if (e.target.closest("[data-again]")) start();
+  const pk = e.target.closest("[data-pick]"); if (!pk) return;
+  const box = pk.closest(".ask"); box.querySelectorAll("[data-pick]").forEach((x) => x.classList.toggle("on", x === pk));
+  const sp = box.querySelector(".vC span"), go = box.querySelector("[data-go]"); const t = pk.dataset.pick;
+  if (pk !== box.querySelector("[data-pick]")) go.dataset.alt = "1"; else delete go.dataset.alt;
+  sp.textContent = ""; for (let i = 1; i <= t.length; i++) { sp.textContent = t.slice(0, i); await W(40); } });
 tabs(); start();
 </script>
 </body></html>
