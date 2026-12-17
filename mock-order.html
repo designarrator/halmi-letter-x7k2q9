@@ -104,7 +104,7 @@ body.noscroll{overflow:hidden;position:fixed;inset:0;width:100%}
 .pn.boxL{margin-left:16px;margin-right:84px}.pn.boxL .im{border:2px solid #1d1d1d}
 .pn.boxR{margin-left:84px;margin-right:16px}.pn.boxR .im{border:2px solid #1d1d1d}
 .pn.tilt .im{clip-path:polygon(0 6%,100% 0,100% 94%,0 100%)}
-.pn.p8 .im{height:auto;aspect-ratio:3/2}.p8 .g8 span{position:absolute;width:15%;margin-left:-7.5%;margin-top:-5%;height:10%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:24px;line-height:32px;color:var(--ink);z-index:2}.p8 .g8 span.on{color:var(--red)}.p8 .g8 span.on:before{content:"";position:absolute;inset:-4px 8%;border:2.5px solid var(--red);border-radius:50%;transform:rotate(-6deg)}
+.pn.p8 .im{height:auto;aspect-ratio:3/2}.p8 .g8 span{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:24px;line-height:32px;color:var(--ink);z-index:2}.p8 .g8 span.on{color:var(--red)}.p8 .g8 span.on:before{content:"";position:absolute;inset:6% 4%;border:2.5px solid var(--red);border-radius:50%;transform:rotate(-6deg)}
 .pn.full .im{-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent)}
 .bb{position:absolute;aspect-ratio:auto!important;min-height:0;padding:28px 26px!important;z-index:3;background:#fff;border:1.5px solid #3a3a3a;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--bubble);font-size:16px;line-height:24px;color:#1d1d1d;padding:22px 18px;aspect-ratio:1.15/1;opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
 .bb.in{opacity:1;transform:scale(1)}
@@ -1853,7 +1853,7 @@ function renderResult(v) {
   const n8 = ["시", "일", "월", "년"].reduce((a, l) => a + (GE[T8[l]?.gan] === nTopE) + (ZE[T8[l]?.zhi] === nTopE), 0), NUM8 = ["", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟"][n8];
   const FRAC = nTop[1] >= 60 ? "절반이 훌쩍 넘게" : nTop[1] >= 45 ? "절반 가까이가" : nTop[1] >= 35 ? "셋 중 하나가 넘게" : "셋 중 하나쯤이";
   if (nTop[1] >= 30) {
-    const X8 = [[22.5, 61.6], [40.9, 61.6], [59.2, 61.6], [77.8, 61.6], [18.7, 81.9], [39.8, 81.9], [60.2, 81.9], [81.4, 81.9]];
+    const X8 = [[21.4, 61.6], [40.6, 61.6], [59.4, 61.6], [78.3, 61.6], [19.1, 82.1], [39.9, 82.1], [60.1, 82.1], [80.8, 82.1]]; /* 그림 칸 선을 재서 잡은 칸 한가운데 */
     const cells = [...["시", "일", "월", "년"].map((l) => [T8[l]?.gan, GE]), ...["시", "일", "월", "년"].map((l) => [T8[l]?.zhi, ZE])];
     H.push(`<div class="pn full p8"><img class="im" src="${IMG("NP8")}" alt="여덟 글자를 짚는 할미" loading="lazy"><div class="g8">${cells.map(([c, m], k) => `<span class="${c && m[c] === nTopE ? "on" : ""}" style="left:${X8[k][0]}%;top:${X8[k][1]}%">${c || "?"}</span>`).join("")}</div><div class="bb" style="left:2%;top:-30%;width:54%"><span>${n8 ? `네 여덟 글자 중<br><b>${JO(NUM8, "이", "가")} ${JO(nE(nTopE), "이", "")}다.</b>${ZE[T8["월"]?.zhi] === nTopE ? "<br>제일 센 달 자리까지." : ""}` : `글자엔 안 보여도<br><b>속에 ${JO(nE(nTopE), "이", "가")}<br>숨어 있다.</b>`}</span></div></div>`);
     H.push(capt(`${w}한테 ${JO(nE(nTopE), "은", "는")}<br><em>${nMean}이란다.</em>`, `몸으로 치면 ${FRAC} ${JO(nE(nTopE), "이", "")}다. 네 뿌리보다 많다.`));
