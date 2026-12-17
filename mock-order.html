@@ -933,8 +933,46 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 /* 줄바꿈: 가운데 글은 줄 길이 고르게, 왼쪽 글은 끝줄 외톨이 막기 */
 #res{text-wrap:pretty}
 #res .cap,#res .bb,#res .why1,#res .dd{text-wrap:balance}
-.brl{display:block;text-wrap:balance}.ck{display:inline-block;max-width:100%}
+.brl{display:block;text-wrap:balance}.ck{display:inline-block;max-width:100%}.kmeas #res *{transition:none!important;transform:none!important;animation:none!important}
 @media (max-width:379px){#res .bb{padding:24px 16px!important}}
+
+/* ===== 키트 맞춤 (2026-12-18): 글자 28/24/20/17/15/13, 줄간격 38/34/30/27/24/19, 굵기 400/600/700, 모서리 16/20/999, 좌우 20 ===== */
+/* 줄간격: 크기별 키트 값 */
+#res .cap,#res .cap .brl,#res .soul p,#res .qenv b,#res .pzs b,#res .qslip.long p{line-height:30px!important}
+#res .mem p,#res .nms p,#res .gradeCard .gl,#res .gradeCard .gk,#res article p,#res article h4,#res .rlh,#res .blur,#res .qenv .st,#res .rpt button,#res .qenv li,#res b[class=""],#res .share p{line-height:27px!important}
+#res .qslip p,#res .tt,#res .gradeCard .gv,#res .gfog{line-height:34px!important}
+#res .pzs,#res .pzs span,#res .pza,.share button{line-height:24px!important}
+#res small,#res .cap small,#res .tkcnt,#res .pph,#res .rpm,#res .rpt small,#res .gz27 small,#res .tri3 small,#res .tri3 p,#res .qenv small,#res .nms small,#res .share small,#res .pphm small,#res .ft a,#res .gradeCard .gy,#res .why1,#res .dd p{font-size:13px!important;line-height:19px!important}
+/* 말풍선·대화: 16 → 15/24 */
+#res .bb,#res .bb span,#res .bb b,#res .ppin span,#res .ppme span,#res .pphm div,#res .pphm div *:not(small){font-size:15px!important;line-height:24px!important}
+/* 키트 밖 크기: 11·12 → 13, 30·40·64 → 28/38, 900 → 700, 500 → 600 */
+#res .grid small,#res .grid i,#res svg text{font-size:13px!important;line-height:19px!important}
+#res .grid b,#res .tri3 div b,#res .gz27 b,#res .gradeCard .g:not(.gv){font-size:28px!important;line-height:38px!important;font-weight:700!important}
+#res .tt h1{font-size:28px!important;line-height:38px!important;font-weight:700!important}
+#res [style*="900"],#res b,#res strong{font-weight:700}
+#res .share button{font-weight:600!important}
+#res .wt2,#res .sfx{line-height:38px!important}
+#res .g8 span,#res .ph9{line-height:34px!important}
+#res button b,#res figcaption,#res .letter span,#res .letter .sig,#res .pza,#res .share button{line-height:27px!important}
+#res .bagb b{font-size:15px!important;line-height:24px!important}
+#res .bagb span,#res button em,#res button span,#res b i,#res .phb p,#res p b:only-child,#res .rpn{line-height:19px!important}
+#res .hrx .vto,#res .pk9 a span em,#res .pzt p em,#res .price .eb,#res .price .pr3{line-height:19px!important}
+#res .yrs > span{border-radius:0!important;padding:0!important}#res .yrs > span i{font-size:20px!important;line-height:30px!important}#res .yrs > span small,#res .yrs > span b{font-size:13px!important;line-height:19px!important}
+.psh .box{border-radius:20px!important}
+#res .pn.box{margin-left:20px!important;margin-right:20px!important}#res .pn.boxL{margin-left:20px!important;margin-right:80px!important}#res .pn.boxR{margin-left:80px!important;margin-right:20px!important}#res .ft{margin-left:20px!important;margin-right:20px!important}
+/* 한 화면 3단계: 결과 페이지는 20(이야기) · 15(말풍선·본문) · 13(작은 설명). 17은 주 버튼만, 24는 안 씀 */
+#res .mem p,#res .mem .in,#res .nms p,#res .gradeCard .gk,#res .gradeCard .gl,#res .qenv li,#res .qenv li *,#res .qenv .st,#res .share p,#res .pk9 a span,#res article p,#res article h4,#res .rlh,#res figcaption,#res .letter span,#res .letter .sig,#res .blur,#res .blur *{font-size:15px!important;line-height:24px!important}
+#res .tt,#res .gradeCard .gv,#res .gfog,#res .price b,#res .qslip p{font-size:20px!important;line-height:30px!important}
+#res article .rpn{font-size:13px!important;line-height:19px!important}
+/* 버튼 높이: 주 버튼 56, 글자 17/600 */
+#res .pza,#res .share button{height:56px!important;font-size:17px!important;font-weight:600!important}
+/* 모서리: 16 버튼 · 20 카드 · 999 칩 */
+#res .grid,#res .grid div.me,#res .qenv{border-radius:20px!important}
+#res .grid i,#res .ex{border-radius:999px!important}
+#res .ppme span,#res .pphm div{border-radius:20px!important}
+/* 좌우 20 */
+#res .blk,#res .price,#res .share,#res .mem,#res .pk9,#res .rps,#res .nms,#res .rvc,#res .story,#res .pzt,#res .letter,#res .qslip,#res .why1{margin-left:20px!important;margin-right:20px!important}
+#res .pza{width:calc(100% - 40px)!important;margin-left:20px!important;margin-right:20px!important}
 </style>
 </head>
 <body>
@@ -1982,7 +2020,7 @@ function renderResult(v) {
   nHits.slice(0, 1).forEach((h, k) => {
     const [im, nm, eff] = SEATC[h.seat];
     H.push(im.startsWith("..") ? pn({ img: im, h: 340, kind: "box", pos: "center", b: BL(`${["하나는", "또 하나는"][k]} <b>${nm}</b>.<br>${eff}`) }) : W3(im, BL(`${["하나는", "또 하나는"][k]} <b>${nm}</b>.<br>${eff}`)));
-    H.push(`<p class="why1">${STN[h.seat[0]]} ${h.mine}, ${ZM[h.mine]}에 내년 未, 마른 여름 흙이 ${RELV[h.rels.find((r) => RELV[r])] || "부딪힌단다"}.</p>`);
+    H.push(`<p class="why1">${STN[h.seat[0]]} ${h.mine}, ${ZM[h.mine]}에<br>내년 未, 마른 여름 흙이 ${RELV[h.rels.find((r) => RELV[r])] || "부딪힌단다"}.</p>`);
   });
   if (nHits.length > 1) H.push(capt(`또 하나는…<br><em>처방전에 적어 두마.</em>`));
   if (nC[0]) {
@@ -2246,7 +2284,7 @@ function P1(say) {
   document.querySelector(".psh")?.remove();
   const E = EARLY(), o = PRICE.full, pr = E ? PRICE.early : PRICE.full, cta = $("#cta"), had = cta?.classList.contains("on");
   const d = document.createElement("div"); d.className = "psh"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "결제");
-  d.innerHTML = `<div><button class="x" aria-label="닫기">✕</button><div class="hd"></div><p class="psay">${typeof say === "string" && say ? say : "할미가 다 싸 두었단다.<br><em>이제 받아 가거라.</em>"}</p><div class="box"><div><span>2027 처방전</span><span>${won(o)}</span></div>${pr < o ? `<div><span>얼리버드 ${Math.round((1 - pr / o) * 100)}%</span><span class="m">-${won(o - pr)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(pr)}</b></div></div><button class="btn go">${won(pr)} 결제하기</button><p class="pnote">결제하면 바로 짓기 시작해서, 그 뒤엔 환불되지 않아요. <a href="guide.html#refund">환불 기준</a></p><button class="no">조금 더 볼게요</button></div>`;
+  d.innerHTML = `<div><button class="x" aria-label="닫기">✕</button><div class="hd"></div><p class="psay">${typeof say === "string" && say ? say : "할미가 다 싸 두었단다.<br><em>이제 받아 가거라.</em>"}</p><div class="box"><div><span>2027 처방전</span><span>${won(o)}</span></div>${pr < o ? `<div><span>얼리버드 ${Math.round((1 - pr / o) * 100)}%</span><span class="m">-${won(o - pr)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(pr)}</b></div></div><button class="btn go">${won(pr)} 결제하기</button><button class="no">조금 더 볼게요</button></div>`;
   document.body.appendChild(d); cta?.classList.remove("on"); document.body.style.overflow = "hidden";
   const close = () => { d.remove(); document.body.style.overflow = ""; if (had) cta?.classList.add("on"); };
   d.onclick = (e) => { if (e.target === d) close(); };
@@ -2426,13 +2464,40 @@ new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if 
     for (const t of ts) {
       const parts = t.nodeValue.split(/(?<=[.?!,…])\s+/); if (parts.length < 2) continue;
       const f = document.createDocumentFragment();
-      parts.forEach((x, i) => { if (i) f.append(" "); if (!x) return; if (i === 0 && t.previousSibling && t.previousSibling.nodeType === 1) { f.append(x); return; } if (i < parts.length - 1 || /[.?!,…]$/.test(x)) { const c = document.createElement("span"); c.className = "ck"; c.textContent = x; f.append(c); } else f.append(x); });
+      parts.forEach((x, i) => { if (i) f.append(" "); if (!x) return; if (i === 0 && t.previousSibling && t.previousSibling.nodeType === 1) { f.append(x); return; } if (i < parts.length - 1 || /[.?!,…]$/.test(x) || !t.nextSibling) { const c = document.createElement("span"); c.className = "ck"; c.textContent = x; f.append(c); } else f.append(x); });
       t.replaceWith(f);
     }
   };
   const run = () => { document.querySelectorAll(SEL).forEach(split); document.querySelectorAll(SEL + ", #res .cap small").forEach(chunk); document.querySelectorAll(SEL + ", #res .pphm div, #res .ppme").forEach(glue); };
   let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
   run();
+})();
+
+// 키트 간격: 눈에 보이는 끝선 기준으로 블록 사이를 섹션 32 · 이어지는 글 24 · 그림 밑 설명 16으로
+(() => {
+  const ink = (el) => { const c = getComputedStyle(el); return /^(IMG|SVG|svg|VIDEO|CANVAS)$/.test(el.tagName) || (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || c.backgroundImage !== "none" || parseFloat(c.borderTopWidth) > 0 || parseFloat(c.borderBottomWidth) > 0; };
+  const vis = (root) => { let t = Infinity, b = -Infinity; const add = (r) => { if (r.height > 0 && r.width > 0) { t = Math.min(t, r.top); b = Math.max(b, r.bottom); } };
+    for (const e of [root, ...root.querySelectorAll("*")]) { if (!e.getClientRects().length || getComputedStyle(e).visibility === "hidden") continue; if (ink(e)) add(e.getBoundingClientRect()); }
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) { if (!w.currentNode.nodeValue.trim()) continue; const r = document.createRange(); r.selectNodeContents(w.currentNode); for (const x of r.getClientRects()) add(x); }
+    return t === Infinity ? null : { t, b }; };
+  const want = (a, c) => c.classList.contains("why1") || c.classList.contains("nms") ? 16 : a.classList.contains("cap") && c.classList.contains("cap") ? 24 : 32;
+  const run = () => {
+    document.body.classList.add("kmeas");
+    for (const box of document.querySelectorAll("#res .wt, #res .res")) {
+      const kids = [...box.children].filter((e) => e.getClientRects().length && !/absolute|fixed/.test(getComputedStyle(e).position));
+      for (const e of kids) { e.style.setProperty("margin-top", "0px", "important"); e.style.setProperty("margin-bottom", "0px", "important"); }
+      const V = kids.map((e) => { const r = e.getBoundingClientRect(), v = vis(e); return v ? { up: r.top - v.t, dn: v.b - r.bottom } : null; });
+      let prev = -1;
+      kids.forEach((e, i) => { if (!V[i]) return; if (prev >= 0) e.style.setProperty("margin-top", Math.round(want(kids[prev], e) + V[prev].dn + V[i].up) + "px", "important"); prev = i; });
+      // 바깥 여백 겹침(자식 여백이 밖으로 새는 것) 때문에 어긋난 곳은 재서 한 번 더 맞춘다
+      for (let pass = 0; pass < 2; pass++) { let pv = null, pe = null; for (const e of kids) { const v = vis(e); if (!v) continue; if (pv) { const d = want(pe, e) - Math.round(v.t - pv.b); if (d) e.style.setProperty("margin-top", parseFloat(e.style.marginTop || 0) + d + "px", "important"); } pv = vis(e); pe = e; } }
+    }
+    document.body.classList.remove("kmeas");
+  };
+  window.KGAP = run;
+  let q = 0; const later = () => { clearTimeout(q); q = setTimeout(run, 120); };
+  new MutationObserver((m) => { if (m.some((x) => [...x.addedNodes].some((n) => n.nodeType === 1 && !n.classList?.contains("brl") && !n.classList?.contains("ck")))) later(); }).observe(document.body, { childList: true, subtree: true });
+  addEventListener("resize", later); addEventListener("load", later); document.fonts?.ready.then(later); document.addEventListener("load", (e) => { if (e.target.tagName === "IMG") later(); }, true); setTimeout(later, 1500); later();
 })();
 </script>
 </body>
