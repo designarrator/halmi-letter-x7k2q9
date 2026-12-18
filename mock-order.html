@@ -2123,7 +2123,7 @@ function renderResult(v) {
   /* v4 목업: «할미가 본 ○○» 설명표는 진단서와 겹쳐서 뺌 */
   H.push(`<section class="pk9">${PACK.map((p, i) => `<a href="#pk${i}" data-k="${i}"><span><small>${i + 1}첩</small>${p[0]}<em>${PN[i]}가지</em></span></a>`).join("")}</section>`);
   /* v4 목업: 첩마다 긴 목록은 약값 «다 보기»와 겹쳐서 뺌 */
-  H.push(capt(`다 합쳐서<br><em>아홉 첩, ${PSUM}가지란다.</em>`, "약 1만 7천 자, 천천히 읽으면 40분쯤 걸려요."));
+  H.push(capt(`다 합쳐서<br><em>아홉 첩, ${PSUM}가지란다.</em>`, "2만 자가 넘는 글이에요. 천천히 읽으면 한 시간쯤 걸려요."));
   /* 처방전 미리보기 */
   /* 11/26 성별 예시: 여자는 결혼 준비(사람), 남자는 일. «실제» 표현은 뺌 */
   const LPX = L.topic === "work" || L.topic === "money" || (!["love", "people"].includes(L.topic) && U.gender === "m")
@@ -2174,7 +2174,7 @@ function renderResult(v) {
   H.push(capt(`자, 이게 다<br><em>네 거란다.</em>`));
   H.push(`<section class="pzp"><img src="${IMG("BX1")}" alt="약봉지 아홉 개와 달력, 휴대폰, 편지를 차려 놓은 할미" loading="lazy"><div class="bb" style="left:6%;top:3%;width:56%"><span>약이 아홉 첩,<br><b>모두 ${PSUM}가지란다.</b></span></div></section>`);
   H.push(`<div class="pzt">${PACK.map((q, i) => `<p><small>${i + 1}첩</small><em>${PN[i]}가지</em><b>${esc(q[1])}</b></p>`).join("")}<p class="d"><small>덤 하나</small><em>아침 알림</em><b>조심 달력</b></p><p class="d"><small>덤 둘</small><em>한 장</em><b>부적 배경화면</b></p><p class="d"><small>함께</small><em>링크</em><b>언제든 다시 보기</b></p></div><button class="pza" aria-expanded="false" aria-controls="pzl">${PSUM}가지 다 보기</button><section class="pzl" id="pzl" hidden>${PLI.map((l, i) => `<h4><span>${i + 1}첩 ${esc(PACK[i][1])}</span><em>${l.length}</em></h4><ol>${l.map((x) => `<li><i>${++pzn}</i>${esc(x)}</li>`).join("")}</ol>`).join("")}</section>`);
-  H.push(`<section class="price"><div class="pzs"><span>글자 수</span><b>약 1만 7천 자</b><span>읽는 데</span><b>40분쯤</b></div>${EARLY() ? `<div class="r"><span>약값</span><s>${won(PRICE.full)}</s></div><div class="r"><span>얼리버드 ${Math.round((1 - PRICE.early / PRICE.full) * 100)}%</span><span class="m">-${won(PRICE.full - PRICE.early)}</span></div>` : ""}<div class="fin"><span>${EARLY() ? "지금 값" : "약값"}</span><b>${won(NOW)}</b></div>${EARLY() ? `<p class="eb">12월 31일까지예요. 1월 1일부터 ${won(PRICE.full)}이에요.</p>` : ""}<p class="pr3">값을 치르면 1분쯤 뒤에 이 화면에서 읽어요.<br>받은 처방전은 링크로 다시 열 수 있어요.</p></section>`);
+  H.push(`<section class="price"><div class="pzs"><span>글자 수</span><b>2만 자 넘게</b><span>읽는 데</span><b>한 시간쯤</b></div>${EARLY() ? `<div class="r"><span>약값</span><s>${won(PRICE.full)}</s></div><div class="r"><span>얼리버드 ${Math.round((1 - PRICE.early / PRICE.full) * 100)}%</span><span class="m">-${won(PRICE.full - PRICE.early)}</span></div>` : ""}<div class="fin"><span>${EARLY() ? "지금 값" : "약값"}</span><b>${won(NOW)}</b></div>${EARLY() ? `<p class="eb">12월 31일까지예요. 1월 1일부터 ${won(PRICE.full)}이에요.</p>` : ""}<p class="pr3">값을 치르면 1분쯤 뒤에 이 화면에서 읽어요.<br>받은 처방전은 링크로 다시 열 수 있어요.</p></section>`);
   /* 마지막 말 */
   H.push(`<section class="letter"><span>우리 ${esc(NAME)}${voc(NAME)}.<br>할미가 싫은 소리만 해서 미안하구나.<br>그래도 모르고 다치는 것보단<br>낫지 싶었단다.<br>약 잘 챙겨 가고,<br>밥도 거르지 말거라.</span><p class="sig">끝까지 네 편인 할미가</p>${SNOW(10)}</section>`);
   if (!SHARED) H.push(`<section class="share"><p>가까운 사람한테도<br>네 맥 기록을 보여 주련?</p><button id="shareBtn">내 결과 공유하기</button><small>고민 쪽지는 빼고 보내져요.</small></section>`);
