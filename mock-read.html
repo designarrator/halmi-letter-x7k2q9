@@ -232,7 +232,7 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
       } catch { /* 다듬기 실패면 지은 글 그대로 */ }
       finish(id);
     };
-    const until = async () => { W.cap = 93; W.speed = 1.1; for (let k = 0; k < 60; k++) { await new Promise((x) => setTimeout(x, 3000)); const q = await st(); if (q.reading_id) return finish(q.reading_id); } clearInterval(wtick); fail("처방전을 짓는 데 시간이 오래 걸려요.<br>조금 뒤 다시 열어 주세요."); };
+    const until = async () => { W.cap = 93; W.speed = 1.1; for (let k = 0; k < 200; k++) { await new Promise((x) => setTimeout(x, 3000)); const q = await st(); if (q.reading_id) return finish(q.reading_id); if (q.chap != null) { W.cap = Math.min(97, 12 + q.chap * 9); W.tgt = Math.max(W.tgt, 10 + q.chap * 9); } } /* 12/18 새 판은 첩을 차례로 지어 5~8분 걸린다(첩 수로 진행 표시) */ clearInterval(wtick); fail("처방전을 짓는 데 시간이 오래 걸려요.<br>조금 뒤 다시 열어 주세요."); };
     const r = await post(inp);
     if (r.status === 422) { clearInterval(wtick); return fail("많이 힘들었구나.<br>지금은 곁에 있는 사람이 먼저란다.<br>힘들 땐 109(자살예방상담전화)로 전화하거라.<br><br>이 처방전은 지을 수 없어 전액 환불해 드려요."); }
     if (r.status === 409) return until();
