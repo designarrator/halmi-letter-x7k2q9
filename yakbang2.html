@@ -2281,6 +2281,7 @@ const PAY_URL = "https://www.groble.im/payment/sptF9R"; // 12/2 그로블 결제
 const TEST_PAY_URL = ""; // 12/18 그로블 100원 숨긴 시험 상품(열쇠 있는 링크에서만 보임)
 /* 12/2 운영: 결제는 아래에서 올라오는 창으로(시안 3). «39,000원 결제하기»를 누르면 그로블 결제창으로 간다 */
 function P1(say) {
+  try { LS.set("yak_seen", (document.querySelector("#res")?.innerText || "").replace(/\s+/g, " ").slice(0, 6000)); } catch {} /* 12/18 손님이 결제 전에 본 무료 글: 처방전이 떡밥을 풀고 되풀이를 피하게 */
   if (!PAY_URL) return P1full();
   document.querySelector(".psh")?.remove();
   const E = EARLY(), o = PRICE.full, pr = E ? PRICE.early : PRICE.full, cta = $("#cta"), had = cta?.classList.contains("on");
@@ -2296,7 +2297,7 @@ function P1(say) {
     d.querySelector(".no").insertAdjacentHTML("beforebegin", `<button class="no tp0">시험 결제 (무료, 결제창 건너뜀)</button>${TEST_PAY_URL ? `<button class="no tp1">100원 실결제 시험 (그로블·페이플 창까지)</button>` : ""}`);
     const fresh = () => { const r = crypto.randomUUID(); LS.set("yak_ref", r); return r; };
     d.querySelector(".tp0").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "시험 주문 만드는 중…"; const r = fresh();
-      try { const j = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-halmi-key": KEY }, body: JSON.stringify({ action: "test_pay", ref: r }) }).then((x) => x.json()); if (!j.ok) throw new Error(j.error || "fail"); location.href = "read.html"; }
+      try { const j = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-halmi-key": KEY }, body: JSON.stringify({ action: "test_pay", ref: r }) }).then((x) => x.json()); if (!j.ok) throw new Error(j.error || "fail"); location.href = "mock-read.html"; } /* 12/18 시험은 새 결제 뒤 화면(목업 파일, ?mock 없이 열면 진짜 서버)으로 */
       catch (err) { e.target.disabled = false; e.target.textContent = "시험 결제 실패: " + err.message; } };
     const t1 = d.querySelector(".tp1"); if (t1) t1.onclick = () => { location.href = TEST_PAY_URL + (TEST_PAY_URL.includes("?") ? "&" : "?") + "ref=" + fresh(); };
   }

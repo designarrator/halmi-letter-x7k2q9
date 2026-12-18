@@ -34,13 +34,15 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 16px calc(12px
 .wsafe{margin:24px 20px 0;padding:16px 20px;border:2px solid #1d1d1d;background:#FFF9EC}.wsafe b{display:block;font-size:15px;line-height:24px;font-weight:600}.wsafe p{margin-top:4px;font-size:13px;line-height:19px;color:var(--ink2)}
 .wl{margin:24px 20px 0;border-top:2px solid #1d1d1d}.wl li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:48px;border-bottom:1px dashed #D3B983;font-size:15px;line-height:24px;color:#B5A99A}.wl li span{font-size:13px;line-height:19px}.wl li small{font-size:13px;line-height:19px}.wl li.ok{color:var(--ink)}.wl li.ok small{color:#2F5D2A}.wl li.on{color:var(--ink);font-weight:600}.wl li.on small{color:var(--red)}
 .sgo{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;border:2px solid var(--wood);border-radius:16px;background:#fff;font-size:15px;line-height:24px;font-weight:600;color:var(--wood)}
+.qa{margin:24px 0;padding:16px 20px;border-radius:16px;background:#F5EFE4}.qa p{margin:0!important;font:15px/24px var(--sans)!important}.qa .q{font-weight:600!important;color:var(--wood)}.qa .q::before{content:"물어볼 만한 것";display:block;margin-bottom:4px;font:400 13px/19px var(--sans);color:var(--ink2)}.qa .a{margin-top:8px!important;color:var(--ink)}
+.gz{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;margin:16px 0;padding:16px 20px;border:2px solid #1d1d1d;background:#fff}.gz>b{display:grid;place-items:center;align-self:start;height:64px;border-radius:16px;background:#F7EBD3;font:700 28px/38px var(--serif)}.gz p{margin:0!important;font:15px/24px var(--sans)!important}.gz .gn{font-weight:600!important}.gz p+p{margin-top:4px!important}.gz .gm{color:var(--red)}
 </style></head><body>
 <div class="bar" id="bar" hidden><div><button id="home">목차</button><span id="bt"></span><span></span></div><i><b id="bp"></b></i></div><main id="m"><p class="msg">할미가 처방전을 펴는 중이란다.</p></main><nav id="nav" hidden></nav>
 <script>
 const $ = (s) => document.querySelector(s), Q = new URLSearchParams(location.search), KEY = (location.hash.match(/k=([^&]+)/) || [])[1] || "", ID = Q.get("id") || "";
 const API = "https://ddtmqpcrfrvdwxtpcsfb.supabase.co/functions/v1/halmi";
 /* 12/18 목업: ?mock=1 이면 결제·짓기를 흉내 내고, 처방전은 12/18 시험 처방전(가온, 늘린 판)을 불러온다 */
-const MOCK = Q.has("mock"), MOCK_ID = "ed6fbb41-aeb3-4c38-98cf-20ba62f2f653";
+const MOCK = Q.has("mock"), MOCK_ID = "230e7ee0-6653-4bc0-a3cd-3bc5087c29f9";
 if (MOCK) {
   try { localStorage.setItem("yak_ref", JSON.stringify("mock-0000-0000-0000-000000000000")); if (!Q.get("id")) localStorage.setItem("yak_user", JSON.stringify({ name: "김가온", y: 1995, m: 10, d: 20, known: true, hour: 9, minute: 30, cal: "solar", gender: "m", love: "솔로", wish: "내년에 하는 사업, 크게 벌여도 될까요?" })); localStorage.removeItem("yak_email"); } catch {}
   const real = window.fetch.bind(window); let n = 0;
@@ -73,6 +75,10 @@ function blocks(src, n) {
   for (const raw of src.split("\n")) {
     const l = raw.trim(); if (!l) { flush(); continue; } let m;
     if ((m = l.match(/^### (.*)$/))) { flush(); const parts = m[1].split("·").map((x) => x.trim()); if (n === 2 && parts.length >= 3) { const im = PICK[parts[1]]; if (im && !shown[im]) { shown[im] = 1; out.push(`<figure class="pic"><img src="img/y/${im}${D?.m && /2$/.test(im) ? "m" : ""}.jpg" alt="" loading="lazy" width="1100" height="733"></figure>`); } out.push(`<h3>${inl(parts[0])}<br>${inl(parts.slice(2).join(", "))}</h3>`); } else out.push(`<h3>${inl(m[1])}</h3>`); continue; }
+    /* 12/18 해설책: [물음] 할미, ○○가 뭐예요? 다음 줄 [답] … → 연한 상자. [글자] 甲 | 큰 나무 | 모양과 뜻 | 너에게는 → 글자 카드(한자를 보여 줌) */
+    if ((m = l.match(/^\[물음\]\s*(.+)$/))) { flush(); out.push(`<aside class="qa"><p class="q">${inl(m[1])}</p></aside>`); continue; }
+    if ((m = l.match(/^\[답\]\s*(.+)$/)) && out.length && out[out.length - 1].startsWith('<aside class="qa"')) { out[out.length - 1] = out[out.length - 1].replace(/<\/aside>$/, `<p class="a">${inl(m[1])}</p></aside>`); continue; }
+    if ((m = l.match(/^\[글자\]\s*([一-鿿]{1,2})\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*(.+)$/))) { flush(); out.push(`<div class="gz"><b lang="zh">${esc(m[1])}</b><div><p class="gn">${esc(m[2].trim())}</p><p>${inl(m[3])}</p><p class="gm">${inl(m[4])}</p></div></div>`); continue; }
     if ((m = l.match(/^\*\*(.+)\*\*$/))) { flush(); out.push(`<h4>${inl(m[1])}</h4>`); continue; }
     if (n === 7 && (m = l.match(/^(\d{1,2})월 · (.*)$/))) { flush(); const p = m[2].split(" · "); const c = /조심 달/.test(p[0]) ? " bad" : /좋은 달|기회의 달/.test(p[0]) ? " good" : ""; out.push(`<div class="mo${c}"><b>${m[1]}월</b><div>${p.map((x) => `<p>${inl(x)}</p>`).join("")}</div></div>`); continue; }
     if (n === 7 && (m = l.match(/^(조심할 날|좋은 날) · (.*)$/)) && out.length && out[out.length - 1].startsWith('<div class="mo')) { out[out.length - 1] = out[out.length - 1].replace(/<\/div><\/div>$/, `<p class="d">${m[1]}, ${inl(m[2])}</p></div></div>`); continue; }
@@ -198,7 +204,7 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
     /* 12/3 다른 기기·브라우저: 생일이 남아 있지 않으면 여기서 다시 받는다 */
     if (!U || !U.name || !U.y) { clearInterval(wtick); U = await askBirth(); try { localStorage.setItem("yak_user", JSON.stringify(U)); } catch {} return location.reload(); }
     const inp = { action: "compose", ref, name: U.name, question: U.wish || "", y: +U.y, m: +U.m, d: +U.d, hour: U.known ? +U.hour : null, minute: U.known ? +U.minute : null, calendar: U.cal, gender: U.gender, love: U.love, loveLen: U.loveLen };
-    inp.email = ls("yak_email") || "";
+    inp.email = ls("yak_email") || ""; inp.seen = ls("yak_seen") || "";
     /* 메일: 그로블이 넘겨준 메일이 있으면 그걸로. 없을 때만 적는 칸(안 적어도 짓기는 계속) */
     const wmail = () => {
       const to = inp.email || o.mail;
