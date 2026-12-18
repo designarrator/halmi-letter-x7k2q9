@@ -73,7 +73,7 @@ const inl = (t) => esc(tidy(t)).replace(/\*\*(.+?)\*\*/g, "$1");
 function blocks(src, n) {
   const out = []; let list = null, shown = {}; const flush = () => { if (list) { out.push(`<${list.k}>${list.v.map((x) => `<li>${x}</li>`).join("")}</${list.k}>`); list = null; } };
   for (const raw of src.split("\n")) {
-    const l = raw.trim(); if (!l) { flush(); continue; } let m;
+    const l = raw.trim().replace(/^>\s*(?=\[(물음|답|글자)\])/, ""); if (!l) { flush(); continue; } let m;
     if ((m = l.match(/^### (.*)$/))) { flush(); const parts = m[1].split("·").map((x) => x.trim()); if (n === 2 && parts.length >= 3) { const im = PICK[parts[1]]; if (im && !shown[im]) { shown[im] = 1; out.push(`<figure class="pic"><img src="img/y/${im}${D?.m && /2$/.test(im) ? "m" : ""}.jpg" alt="" loading="lazy" width="1100" height="733"></figure>`); } out.push(`<h3>${inl(parts[0])}<br>${inl(parts.slice(2).join(", "))}</h3>`); } else out.push(`<h3>${inl(m[1])}</h3>`); continue; }
     /* 12/18 해설책: [물음] 할미, ○○가 뭐예요? 다음 줄 [답] … → 연한 상자. [글자] 甲 | 큰 나무 | 모양과 뜻 | 너에게는 → 글자 카드(한자를 보여 줌) */
     if ((m = l.match(/^\[물음\]\s*(.+)$/))) { flush(); out.push(`<aside class="qa"><p class="q">${inl(m[1])}</p></aside>`); continue; }
