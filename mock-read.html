@@ -66,7 +66,7 @@ const HJ = { 甲: "큰 나무", 乙: "덩굴", 丙: "해", 丁: "등불", 戊: "
 const JOSA = { 은: ["은", "는"], 는: ["은", "는"], 이: ["이", "가"], 가: ["이", "가"], 을: ["을", "를"], 를: ["을", "를"], 과: ["과", "와"], 와: ["과", "와"] };
 function tidy(t) {
   return t.replace(/(년주|월주|일주|시주)\s*[一-鿿]*([은는이가을를과와](?=[\s,.]))?/g, (_, k, j) => { const w = PIL[k]; if (!j) return w; const c = w.charCodeAt(w.length - 1) - 0xac00, has = c >= 0 && c % 28 > 0; return w + JOSA[j][has ? 0 : 1]; }) /* 12/3 «태어난 달는» 같은 조사 어긋남 고침 */.replace(/\s*\([一-鿿·,\s]+\)/g, "").replace(/丁未/g, "정미")
-    .replace(/([一-鿿]+)([은는이가을를과와](?=[\s,.는도]|$))?/g, (_, h, j) => { const w = [...h].map((c) => HJ[c] || "").filter(Boolean).join("와 ").replace(/(물|불|산|흙|쇠|풀)와 /g, (m, x) => x + "과 "); if (!w) return j || ""; const c = w.charCodeAt(w.length - 1) - 0xac00, has = c >= 0 && c < 11172 && c % 28 > 0; return w + (j ? JOSA[j][has ? 0 : 1] : ""); })
+    .replace(/([一-鿿]+)([은는이가을를과와](?=[\s,.는도]|$))?/g, (_, h, j) => { const bat = (x) => { const c = x.charCodeAt(x.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; }; const w = [...h].map((c) => HJ[c] || "").filter(Boolean).reduce((a, x) => a ? a + (bat(a) ? "과 " : "와 ") + x : x, ""); /* 12/18 «이슬와» → 받침 보고 과/와 */ if (!w) return j || ""; const c = w.charCodeAt(w.length - 1) - 0xac00, has = c >= 0 && c < 11172 && c % 28 > 0; return w + (j ? JOSA[j][has ? 0 : 1] : ""); })
     .replace(/^\s*—\s*/gm, "").replace(/(\S)\s*—\s*/g, "$1, ").replace(/\s*·\s*/g, ", ").replace(/편지를/g, "처방전을").replace(/편지가/g, "처방전이").replace(/편지는/g, "처방전은").replace(/편지와/g, "처방전과").replace(/편지로/g, "처방전으로").replace(/편지/g, "처방전").replace(/ {2,}/g, " ").replace(/\s+([,.])/g, "$1").trim();
 }
 const inl = (t) => esc(tidy(t)).replace(/\*\*(.+?)\*\*/g, "$1");
