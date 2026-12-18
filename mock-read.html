@@ -130,19 +130,20 @@ function blocks(src, n) {
     /* 12/18 해설책: [물음] 할미, ○○가 뭐예요? 다음 줄 [답] … → 연한 상자. [글자] 甲 | 큰 나무 | 모양과 뜻 | 너에게는 → 글자 카드(한자를 보여 줌) */
     if ((m = l.match(/^\[물음\]\s*(.+)$/))) { flush(); out.push(`<aside class="qa"><p class="q">${inl(m[1])}</p></aside>`); continue; }
     if ((m = l.match(/^\[답\]\s*(.+)$/)) && out.length && out[out.length - 1].startsWith('<aside class="qa"')) { out[out.length - 1] = out[out.length - 1].replace(/<\/aside>$/, `<p class="a">${inl(m[1])}</p></aside>`); continue; }
-    if ((m = l.match(/^\[글자\]\s*([一-鿿]{1,2})\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*(.+)$/))) { flush(); { const role = /십 년 운/.test(m[2]) ? "dae" : /내년/.test(m[2]) ? "year" : ""; if (role && shown.role !== role) out.push(cardHead(role)); shown.role = role; shown.card = 1; } out.push(`<div class="gz"><b lang="zh">${esc(m[1])}</b><div><p class="gn">${esc(m[2].trim())}</p><p>${inl(m[3])}</p><p class="gm">${inl(m[4])}</p></div></div>`); continue; }
+    if ((m = l.match(/^\[글자\]\s*([一-鿿]{1,2})\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*(.+)$/))) { flush(); const role = /십 년 운/.test(m[2]) ? "dae" : /내년/.test(m[2]) ? "year" : "", T = n === 1 && role === "dae" ? (shown.dbuf ??= []) : out; /* 12/18 다혜: 십 년 운 묶음은 «십 년 운» 문단 바로 위로 */ if (role && shown.role !== role) T.push(cardHead(role)); shown.role = role; shown.card = 1; T.push(`<div class="gz"><b lang="zh">${esc(m[1])}</b><div><p class="gn">${esc(m[2].trim())}</p><p>${inl(m[3])}</p><p class="gm">${inl(m[4])}</p></div></div>`); continue; }
     if ((m = l.match(/^\*\*(.+)\*\*$/))) { flush(); out.push(`<h4>${inl(m[1])}</h4>`); continue; }
     if (n === 7 && (m = l.match(/^(\d{1,2})월 · (.*)$/))) { flush(); const p = m[2].split(" · "); const vv = monthVerdict()[+m[1]], c = vv === "조심할 달" || /조심 달/.test(p[0]) ? " bad" : vv === "좋은 달" || /좋은 달|기회의 달/.test(p[0]) ? " good" : vv === "살필 달" ? " mid" : ""; out.push(`<div class="mo${c}"><b>${m[1]}월</b><div>${p.map((x) => `<p>${inl(x)}</p>`).join("")}</div></div>`); continue; }
     if (n === 7 && (m = l.match(/^(조심할 날|좋은 날) · (.*)$/)) && out.length && out[out.length - 1].startsWith('<div class="mo')) { out[out.length - 1] = out[out.length - 1].replace(/<\/div><\/div>$/, `<p class="d">${m[1]}, ${inl(m[2])}</p></div></div>`); continue; }
     if ((m = l.match(/^([가-힣 ]{1,12}) · (.+)$/)) && l.length > m[1].length + 12) { flush(); const t = LAB[m[1]] || m[1]; out.push(`<div class="kv${m[1] === "할미의 역제안" ? " rx" : ""}"><b>${esc(t)}</b><p>${inl(m[2])}</p></div>`); continue; }
     if ((m = l.match(/^[-•] (.*)$/)) || (m = l.match(/^\d+\. (.*)$/))) { const k = /^\d/.test(l) ? "ol" : "ul"; if (!list || list.k !== k) { flush(); list = { k, v: [] }; } list.v.push(inl(m[1])); continue; }
     flush();
+    if (shown.dbuf && /십 년 운|대운/.test(l)) { out.push(...shown.dbuf); shown.dbuf = null; }
     if (n === 1 && shown.card && !shown.mt && /자리/.test(l)) { shown.mt = 1; out.push(meetFig()); }
     if (n === 0 && !shown.pz && /기둥(들)?끼리|기둥 사이/.test(l)) { shown.pz = 1; out.push(pillarFig()); }
     if (n === 0 && !shown.ow && /체질/.test(l)) { shown.ow = 1; out.push(bodyFig()); }
     out.push(`<p>${inl(l)}</p>`);
   }
-  flush();
+  flush(); if (shown.dbuf) { out.push(...shown.dbuf); shown.dbuf = null; }
   /* 첩마다 마지막 글 문단은 «할미 한마디» 카드로 */
   for (let k = out.length - 1; k >= 0; k--) { if (out[k].startsWith("<p>")) { out[k] = `<div class="hq">${out[k]}</div>`; break; } if (!/^<(aside|figure)/.test(out[k])) break; }
   return out.join("");
