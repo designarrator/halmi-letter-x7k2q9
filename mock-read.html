@@ -223,6 +223,15 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
       $(".wcap").innerHTML = `아홉 첩, 다 쌌단다.<br><em>이제 펴 보거라.</em>`; $("#we").innerHTML = "";
       setTimeout(() => { history.replaceState(null, "", location.pathname + "?id=" + id + (MOCK ? "&mock=1" : "")); load(id); }, 1600); /* 12/18 «펴 보기» 한 번 더 누르는 화면 없이 */
     };
+    /* 12/18 새 판: 다 지은 뒤 한 번 더 읽고 다듬는다(서버를 따로 불러서, 실패해도 지은 글은 그대로) */
+    const polishThen = async (id) => {
+      W.fix = true; W.cap = 99; W.tgt = Math.max(W.tgt, 94); W.speed = 0.3;
+      try {
+        const r = await post({ action: "polish", ref, id }); if (r.ok && r.body) { const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+          for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); if (buf.includes('"type":"final"')) break; } }
+      } catch { /* 다듬기 실패면 지은 글 그대로 */ }
+      finish(id);
+    };
     const until = async () => { W.cap = 93; W.speed = 1.1; for (let k = 0; k < 60; k++) { await new Promise((x) => setTimeout(x, 3000)); const q = await st(); if (q.reading_id) return finish(q.reading_id); } clearInterval(wtick); fail("처방전을 짓는 데 시간이 오래 걸려요.<br>조금 뒤 다시 열어 주세요."); };
     const r = await post(inp);
     if (r.status === 422) { clearInterval(wtick); return fail("많이 힘들었구나.<br>지금은 곁에 있는 사람이 먼저란다.<br>힘들 땐 109(자살예방상담전화)로 전화하거라.<br><br>이 처방전은 지을 수 없어 전액 환불해 드려요."); }
@@ -235,7 +244,7 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
         for (let k; (k = buf.indexOf("\n\n")) >= 0; ) {
           const ln = buf.slice(0, k); buf = buf.slice(k + 2); if (!ln.startsWith("data: ")) continue;
           let e; try { e = JSON.parse(ln.slice(6)); } catch { continue; }
-          if (e.type === "prog") wdata(e.c); else if (e.type === "stage" && e.n === 4) { W.fix = true; W.cap = 97; W.tgt = Math.max(W.tgt, 93); } else if (e.type === "final" && e.id) return finish(e.id);
+          if (e.type === "prog") wdata(e.c); else if (e.type === "stage" && e.n === 4) { W.fix = true; W.cap = 97; W.tgt = Math.max(W.tgt, 93); } else if (e.type === "final" && e.id) return e.polish ? polishThen(e.id) : finish(e.id);
         }
       }
     } catch { /* 끊기면 아래에서 확인 */ }
