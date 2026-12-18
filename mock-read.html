@@ -78,7 +78,7 @@ const RELK = { 충: "서로 부딪힘", 합: "서로 묶임", 원진: "서로 �
 function pillarFig() {
   const T = D?.chart?.table; if (!Array.isArray(T) || T.length < 3) return "";
   const nm = (x) => tidy(String(x || "").split("·")[0]);
-  const cols = T.map((c) => `<div class="col${c.label === "일" ? " me" : ""}"><i>${SEATN[c.label] || c.label}</i><b lang="zh">${esc(c.gan)}</b><small>${esc(c.label === "일" ? "나" : HJ[c.gan] || nm(c.ganM))}</small><b lang="zh">${esc(c.zhi)}</b><small>${esc(HJ[c.zhi] || nm(c.zhiM))}</small></div>`).join("");
+  const cols = [...T].reverse().map((c) => `<div class="col${c.label === "일" ? " me" : ""}"><i>${SEATN[c.label] || c.label}</i><b lang="zh">${esc(c.gan)}</b><small>${esc(c.label === "일" ? "나" : HJ[c.gan] || nm(c.ganM))}</small><b lang="zh">${esc(c.zhi)}</b><small>${esc(HJ[c.zhi] || nm(c.zhiM))}</small></div>`).join("");
   const rel = [];
   for (let a = 0; a < T.length; a++) for (let b = a + 1; b < T.length; b++) { const p = T[a].zhi + T[b].zhi, q = T[b].zhi + T[a].zhi; const ks = Object.keys(REL).filter((k) => REL[k].includes(p) || REL[k].includes(q)); if (ks.length) rel.push(`<p>${SEATN[T[a].label]} ${esc(T[a].zhi)} ↔ ${SEATN[T[b].label]} ${esc(T[b].zhi)} · <em>${ks.map((k) => RELK[k]).join(", ")}</em></p>`); }
   return `<figure class="pz"><p class="pt">네 기둥 한눈에</p><div class="cols">${cols}</div>${rel.length ? `<div class="rl">${rel.join("")}</div>` : ""}</figure>`;
@@ -106,7 +106,7 @@ const ELK = { 보태짐: ["힘 보태짐", "up"], "새어 나감": ["힘이 샘"
 const RELW = { 충: "부딪힘", 형: "다그침", 파: "깨짐", 해: "엉킴", 원진: "꺼림", 합: "묶임" };
 function meetFig() {
   const M = D?.chart?.meet; if (!Array.isArray(M) || M.length < 6) return "";
-  const cols = ["년", "월", "일", "시"].map((L) => { const cell = (pos) => { const m = M.find((x) => x.seat === L + pos); if (!m) return ""; const e = ELK[m.el] || [m.el, ""], bad = (m.rels || []).length; return `<div class="c ${bad ? "dn" : e[1]}"><b lang="zh">${esc(m.mine)}</b><small>${esc(HJ[m.mine] || "")}</small><small>${esc(e[0])}</small>${bad ? `<em>${m.rels.map((r) => RELW[r] || r).join("·")}</em>` : ""}</div>`; }; return `<div class="col"><i>${SEATU[L]}</i>${cell("간")}${cell("지")}</div>`; }).join("");
+  const cols = ["시", "일", "월", "년"].map((L) => { const cell = (pos) => { const m = M.find((x) => x.seat === L + pos); if (!m) return ""; const e = ELK[m.el] || [m.el, ""], bad = (m.rels || []).length; return `<div class="c ${bad ? "dn" : e[1]}"><b lang="zh">${esc(m.mine)}</b><small>${esc(HJ[m.mine] || "")}</small><small>${esc(e[0])}</small>${bad ? `<em>${m.rels.map((r) => RELW[r] || r).join("·")}</em>` : ""}</div>`; }; return `<div class="col"><i>${SEATU[L]}</i>${cell("간")}${cell("지")}</div>`; }).join("");
   return `<figure class="mt"><p class="pt">내년 글자가 네 기둥에 닿는 모습</p><p class="lg">위 칸엔 丁(등불), 아래 칸엔 未(여름 흙)이 닿아요. 초록은 힘이 붙는 곳, 빨강은 부딪히는 곳</p><div class="cols">${cols}</div></figure>`;
 }
 /* 달 판정: 처방 요지의 «달 판정표»(코드가 정함)에서 읽는다. 없으면 요약의 좋은 달·조심할 달만 */
