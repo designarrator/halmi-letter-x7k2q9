@@ -64,7 +64,21 @@ const PIL = { 년주: "태어난 해", 월주: "태어난 달", 일주: "태어�
 /* 한자와 가운뎃점을 걷고 쉬운 말로. 글 내용은 안 바꿈 */
 const HJ = { 甲: "큰 나무", 乙: "덩굴", 丙: "해", 丁: "등불", 戊: "큰 산", 己: "밭흙", 庚: "무쇠", 辛: "구슬", 壬: "큰물", 癸: "이슬", 子: "한겨울 물", 丑: "겨울 흙", 寅: "이른 봄 나무", 卯: "봄풀", 辰: "봄 흙", 巳: "초여름 불", 午: "한낮 불", 未: "여름 흙", 申: "초가을 쇠", 酉: "가을 쇠", 戌: "늦가을 흙", 亥: "초겨울 물", 木: "나무", 火: "불", 土: "흙", 金: "쇠", 水: "물" };
 const JOSA = { 은: ["은", "는"], 는: ["은", "는"], 이: ["이", "가"], 가: ["이", "가"], 을: ["을", "를"], 를: ["을", "를"], 과: ["과", "와"], 와: ["과", "와"] };
+/* 12/18 «가을 보석 酉가» → 화면이 酉를 또 «가을 쇠»로 바꿔 «가을 보석 가을 쇠가»가 되던 것: 글이 이미 이름을 붙인 한자는 걷기만 한다 */
+let NAMES = [];
+function setNames(text) {
+  const m = new Map(); const add = (n, g) => { n = n.trim(); if (n.length < 2) return; for (const v of new Set([n, n.replace(/의 /g, " "), n.split("·")[0].trim(), ...n.split("·").map((x) => x.trim())])) if (v.length >= 2) { if (!m.has(v)) m.set(v, new Set()); m.get(v).add(g); } };
+  Object.entries(HJ).forEach(([g, n]) => add(n, g));
+  for (const x of String(text).matchAll(/^\[글자\]\s*([一-鿿])\s*\|\s*([^|·]+(?:·[^|·]+)?)\s*·/gm)) add(x[2], x[1]);
+  NAMES = [...m.entries()].sort((a, b) => b[0].length - a[0].length);
+}
+function dropNamed(t) {
+  const bat = (x) => { const c = x.charCodeAt(x.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
+  for (const [n, gs] of NAMES) { if (!t.includes(n)) continue; t = t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*([一-鿿])([은는이가을를과와])?(?=[\\s,.»]|$)", "g"), (all, g, j) => gs.has(g) ? n + (j ? JOSA[j][bat(n) ? 0 : 1] : "") : all); }
+  return t;
+}
 function tidy(t) {
+  t = dropNamed(t);
   return t.replace(/(년주|월주|일주|시주)\s*[一-鿿]*([은는이가을를과와](?=[\s,.]))?/g, (_, k, j) => { const w = PIL[k]; if (!j) return w; const c = w.charCodeAt(w.length - 1) - 0xac00, has = c >= 0 && c % 28 > 0; return w + JOSA[j][has ? 0 : 1]; }) /* 12/3 «태어난 달는» 같은 조사 어긋남 고침 */.replace(/\s*\([一-鿿·,\s]+\)/g, "").replace(/丁未/g, "정미")
     .replace(/([一-鿿]+)([은는이가을를과와](?=[\s,.는도]|$))?/g, (_, h, j) => { const bat = (x) => { const c = x.charCodeAt(x.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; }; const w = [...h].map((c) => HJ[c] || "").filter(Boolean).reduce((a, x) => a ? a + (bat(a) ? "과 " : "와 ") + x : x, ""); /* 12/18 «이슬와» → 받침 보고 과/와 */ if (!w) return j || ""; const c = w.charCodeAt(w.length - 1) - 0xac00, has = c >= 0 && c < 11172 && c % 28 > 0; return w + (j ? JOSA[j][has ? 0 : 1] : ""); })
     .replace(/^\s*—\s*/gm, "").replace(/(\S)\s*—\s*/g, "$1, ").replace(/\s*·\s*/g, ", ").replace(/편지를/g, "처방전을").replace(/편지가/g, "처방전이").replace(/편지는/g, "처방전은").replace(/편지와/g, "처방전과").replace(/편지로/g, "처방전으로").replace(/편지/g, "처방전").replace(/ {2,}/g, " ").replace(/\s+([,.])/g, "$1").trim();
@@ -226,7 +240,7 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
   const post = (b) => fetch(API, { method: "POST", headers: { "content-type": "application/json", ...(KEY ? { "x-halmi-key": KEY } : {}) }, body: JSON.stringify(b) });
   const load = async (id) => {
     const j = await post({ action: "get", id }).then((r) => r.json());
-    if (!j.ok) return fail("처방전을 못 찾았어요.<br>받은 링크를 다시 열어 주세요."); D = parse(j.text); D.chart = j.chart || null; D.m = j.chart?.gender === "m"; D.sum = j.chart?.sum || null; setOrder(D.sum?.order); RID = id; ASK = j.question && j.question !== "(질문 없음)" ? j.question : "";
+    if (!j.ok) return fail("처방전을 못 찾았어요.<br>받은 링크를 다시 열어 주세요."); D = parse(j.text); setNames(j.text); D.chart = j.chart || null; D.m = j.chart?.gender === "m"; D.sum = j.chart?.sum || null; setOrder(D.sum?.order); RID = id; ASK = j.question && j.question !== "(질문 없음)" ? j.question : "";
     if (D.nine.length < 9) return fail("처방전이 다 지어지지 않았어요."); history.replaceState({ i: -1 }, ""); home();
   };
   try {
