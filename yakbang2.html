@@ -1573,7 +1573,7 @@ const DR = (() => {
   const ten = (dm, g) => { const a = E5[dm], b = E5[g], sm = YG(dm) === YG(g); if (a === b) return sm ? "비견" : "겁재"; if (G5[a] === b) return sm ? "식신" : "상관"; if (C5[a] === b) return sm ? "편재" : "정재"; if (C5[b] === a) return sm ? "편관" : "정관"; return sm ? "편인" : "정인"; };
   const S12 = { 甲: "亥", 丙: "寅", 戊: "寅", 庚: "巳", 壬: "申", 乙: "午", 丁: "酉", 己: "酉", 辛: "子", 癸: "卯" }, SN = ["장생", "목욕", "관대", "건록", "제왕", "쇠", "병", "사", "묘", "절", "태", "양"];
   const st = (dm, z) => { const a = ZZ.indexOf(S12[dm]), i = ZZ.indexOf(z); return SN[YG(dm) ? (i - a + 12) % 12 : (a - i + 12) % 12]; };
-  const PRI = ["원진", "형", "충", "해", "파"];
+  const PRI = ["원진", "충", "형", "해", "파"]; // 12/18: 寅申처럼 충이면서 삼형 한 쪽인 짝은 충으로(검수: 형이라 부르면 틀린 말로 읽힘)
   return (v) => {
     const P = (v.table || []).filter((c) => c.zhi), dm = v.dm;
     const natal = [];
