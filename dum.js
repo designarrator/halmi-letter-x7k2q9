@@ -31,20 +31,12 @@
   /* 부적 배경화면(12/19 다시): 핀터레스트 «사주 배경화면» 조사 — 사람들은 모자란 기운의 풍경 한 장을 잠금화면에 둔다(틀·종이·글자 없음).
      그래서 힘이 되는 기운의 할미 그림체 풍경(img/wp/木~水)을 화면 가득, 위쪽은 하늘(시계 자리), 아래에 이름 한 줄과 작은 할미 도장만 */
   const WPF = { 木: "wood", 火: "fire", 土: "earth", 金: "metal", 水: "water" };
-  async function wallpaper(c, NAME) {
+  /* 12/19 다혜 «글자가 있으면 배경화면 안 하고 싶다» → 글자 없이 그림만. 할미가 길 가운데서 손 흔드는 판(h)과 풍경만 있는 판 둘 */
+  const useOf = (c) => (c.useKind === "press" ? c.help : c.useful)?.[0] || "木";
+  async function wallpaper(c, hal) {
     const W = 1080, H = 2340, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
-    const load = (src) => new Promise((r, j) => { const im = new Image(); im.onload = () => r(im); im.onerror = j; im.src = src; });
-    await document.fonts.load('600 40px "KoPub"').catch(() => {});
-    const u = (c.useKind === "press" ? c.help : c.useful)?.[0] || "木", u2 = (c.useKind === "press" ? c.help : c.useful)?.[1];
-    const im = await load(`img/wp/${WPF[u] || "wood"}.jpg`);
+    const im = await new Promise((r, j) => { const x = new Image(); x.onload = () => r(x); x.onerror = j; x.src = `img/wp/${WPF[useOf(c)] || "wood"}${hal ? "-h" : ""}.jpg`; });
     const s = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width * s) / 2, (H - im.height * s) / 2, im.width * s, im.height * s);
-    /* 아래 글자가 읽히게 살짝 어둡게 */
-    const gr = g.createLinearGradient(0, H * 0.72, 0, H); gr.addColorStop(0, "rgba(20,14,10,0)"); gr.addColorStop(1, "rgba(20,14,10,.38)"); g.fillStyle = gr; g.fillRect(0, H * 0.72, W, H * 0.28);
-    const line = `${NAME ? `우리 ${NAME}${voc(NAME)}, ` : ""}${WXN[u]}${u2 ? `·${WXN[u2]}` : ""} 기운이 너를 돕는다`;
-    g.textAlign = "center"; g.font = '600 38px "KoPub", serif'; g.fillStyle = "#FFF8EC"; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 10;
-    g.fillText(line, W / 2, H * 0.855); g.font = '500 30px "KoPub", serif'; g.fillText("2027 丁未年, 무사히 지나가거라", W / 2, H * 0.855 + 52);
-    g.shadowColor = "transparent";
-    const sx = W / 2, sy = H * 0.855 - 110; g.save(); g.translate(sx, sy); g.rotate(-0.06); g.fillStyle = "rgba(184,64,47,.92)"; g.fillRect(-34, -34, 68, 68); g.fillStyle = "#FFF4E2"; g.font = '700 26px "KoPub", serif'; g.fillText("할미", 0, 9); g.restore();
     return cv.toDataURL("image/jpeg", 0.92);
   }
   /* 목차 아래에 붙일 HTML과 버튼 연결.
@@ -64,12 +56,12 @@
     else if (IOS) how = steps([`아래 <b>아이폰 캘린더에 넣기</b>를 눌러요.${KAKAO ? " (사파리로 열려요)" : ""}`, `«캘린더 이벤트 ${ev.length}개» 창이 뜨면 오른쪽 위 <b>모두 추가</b>를 눌러요.`, "넣을 캘린더를 고르면 끝이에요. 그날 아침 9시에 할미 알림이 와요."]) + `<a class="dbtn" id="ics" href="${KAKAO ? "kakaotalk://web/openExternal?url=" + encodeURIComponent(ics) : ics}">아이폰 캘린더에 넣기</a>`;
     else if (AND) how = steps(["날짜 옆 <b>넣기</b>를 눌러요.", "구글 캘린더가 열리면 오른쪽 위 <b>저장</b>을 눌러요.", "뒤로 가기로 돌아와 다음 날짜도 넣어요. 넣은 날은 <b>넣음</b>으로 바뀌어요."]) + `<p class="dsub">삼성 캘린더를 쓰면 한 번에 넣을 수 있어요. <a href="${ics}" download="halmi-2027.ics">달력 파일 받기</a>를 누르고, 위에서 내려오는 알림의 <b>halmi-2027.ics</b>를 눌러 <b>캘린더</b>를 고른 뒤 <b>저장</b>하세요.</p>`;
     else how = steps(["폰으로 이 처방전을 열면 가장 쉬워요.", `컴퓨터라면 <a href="${ics}" download="halmi-2027.ics">달력 파일 받기</a>를 눌러 받은 파일을 열고 <b>추가</b>를 눌러요.`, "구글 캘린더를 쓰면 날짜 옆 <b>넣기</b>로 하나씩 넣어요."]);
-    return `<p class="cap">할미가 같이 넣었다<br><em>덤 둘이란다.</em></p><section class="dum"><div class="dbox"><b>一 조심 달력</b><p>조심할 날, 볕 드는 날, 처방전을 다시 펴 볼 날 ${ev.length}개를 폰 달력에 넣어 두면 그날 할미가 알려 줘요.</p>${how}<p class="dsub">들어가는 날</p><ul class="dlist">${ev.map(row).join("")}</ul></div><div class="dbox"><b>二 할미 부적 배경화면</b><p>네게 힘이 되는 기운을 담은 풍경이에요. 잠금화면에 두면 볼 때마다 기운을 채워 줘요.</p><div class="wp"><img id="wpimg" alt="할미 부적 배경화면"></div>${steps(IOS ? ["그림을 <b>길게 눌러</b> <b>사진 앱에 저장</b>을 골라요.", "사진 앱에서 그림을 열고 <b>공유</b> → <b>배경화면으로 사용</b>을 눌러요."] : ["<b>배경화면 받기</b>를 눌러 저장해요.", "갤러리에서 그림을 열고 <b>⋮</b> → <b>배경화면으로 설정</b> → <b>잠금화면</b>을 골라요."])}<a class="dbtn" id="wpdl" download="halmi-bujeok.jpg">배경화면 받기</a></div></section>`;
+    return `<p class="cap">할미가 같이 넣었다<br><em>덤 둘이란다.</em></p><section class="dum"><div class="dbox"><b>一 조심 달력</b><p>조심할 날, 볕 드는 날, 처방전을 다시 펴 볼 날 ${ev.length}개를 폰 달력에 넣어 두면 그날 할미가 알려 줘요.</p>${how}<p class="dsub">들어가는 날</p><ul class="dlist">${ev.map(row).join("")}</ul></div><div class="dbox"><b>二 할미 부적 배경화면</b><p>${WXN[useOf(c)]} 기운이 힘이 되는 사주예요. 그 기운을 담은 풍경을 잠금화면에 두세요. 두 가지 중 마음에 드는 걸로요.</p><div class="wp2">${[["h", "할미와 함께"], ["", "풍경만"]].map(([k, l]) => `<figure><img id="wpimg${k}" alt="${l}"><figcaption>${l}</figcaption><a class="dbtn sm" id="wpdl${k}" download="halmi-${WPF[useOf(c)]}${k ? "-halmi" : ""}.jpg">받기</a></figure>`).join("")}</div>${steps(IOS ? ["그림을 <b>길게 눌러</b> <b>사진 앱에 저장</b>을 골라요.", "사진 앱에서 그림을 열고 <b>공유</b> → <b>배경화면으로 사용</b>을 눌러요."] : ["마음에 드는 쪽의 <b>받기</b>를 눌러 저장해요.", "갤러리에서 그림을 열고 <b>⋮</b> → <b>배경화면으로 설정</b> → <b>잠금화면</b>을 골라요."])}</div></section>`;
   };
   window.dumBind = (c, NAME) => {
     if (!c?.table || !document.querySelector(".dum")) return;
     const id = RID(), $ = (s) => document.querySelector(s);
     document.querySelectorAll(".dadd").forEach((a) => a.addEventListener("click", () => { const k = "dum_g_" + id, d = JSON.parse(localStorage.getItem(k) || "[]"); if (!d.includes(+a.dataset.i)) localStorage.setItem(k, JSON.stringify([...d, +a.dataset.i])); a.classList.add("ok"); a.textContent = "넣음"; }));
-    wallpaper(c, NAME).then((url) => { $("#wpimg").src = url; $("#wpdl").href = url; }).catch(() => { $("#wpimg").alt = "배경화면을 못 만들었어요"; });
+    for (const k of ["h", ""]) wallpaper(c, k).then((url) => { $("#wpimg" + k).src = url; $("#wpdl" + k).href = url; }).catch(() => { $("#wpimg" + k).alt = "배경화면을 못 만들었어요"; });
   };
 })();
