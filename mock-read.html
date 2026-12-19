@@ -221,7 +221,7 @@ function sumCard() {
 }
 
 /* 12/3 다른 기기에서 열었을 때 생일을 다시 넣는 화면(결과 화면 입력과 같은 값) */
-const LVS = [["솔로", "솔로"], ["썸타는중", "썸타는 중"], ["짝사랑중", "짝사랑 중"], ["연애중", "연애 중"], ["기혼", "기혼"]], LLS = ["3개월 미만", "3개월 ~ 1년", "1년 ~ 3년", "3년 ~ 5년", "5년 이상"];
+const LVS = [["솔로", "혼자 (결혼한 적 없어요)"], ["이혼", "혼자 (헤어졌어요)"], ["사별", "혼자 (먼저 떠나보냈어요)"], ["썸타는중", "썸타는 중"], ["짝사랑중", "짝사랑 중"], ["연애중", "연애 중"], ["기혼", "기혼"]], LLS = ["3개월 미만", "3개월 ~ 1년", "1년 ~ 3년", "3년 ~ 5년", "5년 이상"], LLM = ["5년 미만", "5년 ~ 10년", "10년 ~ 20년", "20년 ~ 30년", "30년 넘게"], SOLO = /^(솔로|이혼|사별)$/;
 function askBirth() {
   return new Promise((done) => {
     $("#bar").hidden = true;
@@ -239,7 +239,7 @@ function askBirth() {
     const seg = (id) => document.querySelectorAll(`#${id} button`).forEach((b) => (b.onclick = () => document.querySelectorAll(`#${id} button`).forEach((x) => x.classList.toggle("on", x === b))));
     seg("xc"); seg("xg");
     $("#xu").onclick = () => { const on = !$("#xu").classList.contains("on"); $("#xu").classList.toggle("on", on); $("#xt").disabled = on; if (on) $("#xt").value = ""; };
-    $("#xl").onchange = () => ($("#xll").hidden = $("#xl").value === "솔로");
+    $("#xl").onchange = () => { const v = $("#xl").value; $("#xll").hidden = SOLO.test(v); $("#xln").innerHTML = (v === "기혼" ? LLM : LLS).map((x) => `<option>${x}</option>`).join(""); };
     $("#xd").oninput = (e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 8); e.target.value = d.length > 6 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)}` : d.length > 4 ? `${d.slice(0, 4)}.${d.slice(4)}` : d; };
     $("#xt").oninput = (e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); e.target.value = d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d; };
     $(".nx").onclick = () => {
@@ -247,7 +247,7 @@ function askBirth() {
       const bad = !name ? "이름을 적어 주거라." : d.length !== 8 || y < 1900 || y > 2026 || m < 1 || m > 12 || dd < 1 || dd > 31 ? "생년월일을 8자리로 적어 주거라. 예) 1995.10.20" : known && (t.length !== 4 || h > 23 || mi > 59) ? "태어난 시간을 적거나 «모름»을 눌러 주거라." : "";
       if (bad) { $("#xe").textContent = bad; return; }
       const lv = $("#xl").value;
-      done({ name, y, m, d: dd, cal: document.querySelector("#xc .on").dataset.v, known, hour: known ? h : "", minute: known ? mi : "", gender: document.querySelector("#xg .on").dataset.v, love: lv, loveLen: lv === "솔로" ? "" : $("#xln").value, wish: $("#xw").value.trim() });
+      done({ name, y, m, d: dd, cal: document.querySelector("#xc .on").dataset.v, known, hour: known ? h : "", minute: known ? mi : "", gender: document.querySelector("#xg .on").dataset.v, love: lv, loveLen: SOLO.test(lv) ? "" : $("#xln").value, wish: $("#xw").value.trim() });
     };
     scrollTo(0, 0);
   });

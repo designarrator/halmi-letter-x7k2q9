@@ -1321,18 +1321,22 @@ function bindBirthFormat() {
 /* S5 마음 주는 사람 */
 async function S5() {
   /* 11/30 C안: 문장에서 고르기. 보이는 글자 위에 투명한 select를 얹어 폰 기본 목록으로 고름. [저장값, 보이는 말, 말끝, 기간 앞말] */
-  const LV = [["솔로", "솔로", "예요", ""], ["썸타는중", "썸타는 중", "이에요", "연락한 지"], ["짝사랑중", "짝사랑 중", "이에요", "좋아한 지"], ["연애중", "연애 중", "이에요", "만난 지"], ["기혼", "기혼", "이에요", "같이 산 지"]], LL = ["3개월 미만", "3개월 ~ 1년", "1년 ~ 3년", "3년 ~ 5년", "5년 이상"];
-  let lv = LV.some((x) => x[0] === U.love) ? U.love : "솔로", ll = LL.includes(U.loveLen) ? U.loveLen : "";
-  show(scr("S5", `<div id="say"></div><div class="pick" id="pick" inert><p class="ln">지금은 <span class="sl"><b id="lvT"></b><select id="lv" aria-label="연애 상태">${LV.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></span><span id="lvE"></span></p><div class="dur" id="dur"><div><p class="ln"><span id="llP"></span> <span class="sl"><b id="llT"></b><select id="ll" aria-label="기간"><option value="" disabled>얼마나 됐니?</option>${LL.map((x) => `<option>${x}</option>`).join("")}</select></span> 됐어요</p></div></div></div>`, "talk-in s5"), `<button class="btn" id="go" disabled>다음으로</button>`, true, true);
+  const LV = [["솔로", "혼자", "예요", ""], ["썸타는중", "썸타는 중", "이에요", "연락한 지"], ["짝사랑중", "짝사랑 중", "이에요", "좋아한 지"], ["연애중", "연애 중", "이에요", "만난 지"], ["기혼", "기혼", "이에요", "같이 산 지"]], LL0 = ["3개월 미만", "3개월 ~ 1년", "1년 ~ 3년", "3년 ~ 5년", "5년 이상"], LLM = ["5년 미만", "5년 ~ 10년", "10년 ~ 20년", "20년 ~ 30년", "30년 넘게"], LLOF = (v) => (v === "기혼" ? LLM : LL0), LL = [...new Set([...LL0, ...LLM])];
+  /* 12/19 다혜(엄마와 시험): 이혼·사별은 «혼자»를 고른 사람에게만 한 번 더 묻는다(첫 화면에 단어를 늘어놓지 않음). 결혼 기간은 30년 넘게까지 */
+  const PV = [["솔로", "없어요"], ["이혼", "있었는데 헤어졌어요"], ["사별", "있었는데 먼저 떠나보냈어요"], ["말안함", "말하고 싶지 않아요"]];
+  let lv = /^(이혼|사별)$/.test(U.love) ? "솔로" : LV.some((x) => x[0] === U.love) ? U.love : "솔로", pv = /^(이혼|사별)$/.test(U.love) ? U.love : "솔로", ll = LLOF(lv).includes(U.loveLen) ? U.loveLen : "";
+  show(scr("S5", `<div id="say"></div><div class="pick" id="pick" inert><p class="ln">지금은 <span class="sl"><b id="lvT"></b><select id="lv" aria-label="연애 상태">${LV.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></span><span id="lvE"></span></p><div class="dur" id="pst"><div><p class="ln">결혼한 적은 <span class="sl"><b id="pvT"></b><select id="pv" aria-label="결혼한 적">${PV.map(([v, x]) => `<option value="${v}">${x}</option>`).join("")}</select></span></p></div></div><div class="dur" id="dur"><div><p class="ln"><span id="llP"></span> <span class="sl"><b id="llT"></b><select id="ll" aria-label="기간"></select></span> 됐어요</p></div></div></div>`, "talk-in s5"), `<button class="btn" id="go" disabled>다음으로</button>`, true, true);
   const sid = SID; let open = false;
   const sync = () => {
     const [, t, e, pre] = LV.find((x) => x[0] === lv), solo = lv === "솔로";
-    $("#lv").value = lv; $("#ll").value = ll; $("#lvT").textContent = t; $("#lvE").textContent = e; if (pre) $("#llP").textContent = pre; $("#llT").textContent = ll || "얼마나";
-    $("#dur").classList.toggle("on", !solo); $("#dur").inert = solo; $("#go").disabled = !open || (!solo && !ll);
+    const opts = LLOF(lv); if (ll && !opts.includes(ll)) ll = ""; const sel = $("#ll"); if (sel.dataset.k !== lv) { sel.innerHTML = `<option value="" disabled>얼마나 됐니?</option>${opts.map((x) => `<option>${x}</option>`).join("")}`; sel.dataset.k = lv; }
+    $("#lv").value = lv; $("#ll").value = ll; $("#pv").value = pv; $("#pvT").textContent = PV.find((x) => x[0] === pv)[1]; $("#lvT").textContent = t; $("#lvE").textContent = e; if (pre) $("#llP").textContent = pre; $("#llT").textContent = ll || "얼마나";
+    $("#dur").classList.toggle("on", !solo); $("#dur").inert = solo; $("#pst").classList.toggle("on", solo); $("#pst").inert = !solo; $("#go").disabled = !open || (!solo && !ll);
   };
   $("#lv").onchange = (e) => { lv = e.target.value; sync(); };
   $("#ll").onchange = (e) => { ll = e.target.value; sync(); };
-  $("#go").onclick = () => { U.love = lv; U.loveLen = lv === "솔로" ? "" : ll; save(); nav("SC"); };
+  $("#pv").onchange = (e) => { pv = e.target.value; sync(); };
+  $("#go").onclick = () => { const solo = lv === "솔로"; U.love = solo ? (pv === "이혼" || pv === "사별" ? pv : "솔로") : lv; U.loveLen = solo ? "" : ll; save(); nav("SC"); };
   sync();
   /* 이 그림은 아래 38%가 빈 크림색이라, 자리가 크면 위를 맞춰 키워서 빈 띠가 안 보이게 함 */
   const pic = document.querySelector(".sc.s5 .pic"), art = pic.firstElementChild;
@@ -1349,7 +1353,7 @@ async function S6() {
   fetchChart().catch(() => {}); askAnswer();
   show(`<section class="sc split pulse"><div class="pic">${media("S6", 'style="object-position:center bottom"')}<div class="pulse-zone wait" id="pz"><b></b><svg class="pring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" pathLength="1" id="pg"/></svg></div><p class="ptip off" id="st">여기 손목을 꾹 눌러 주세요</p></div><div class="low"><div id="say"></div></div></section>`, `<button class="btn" id="go" disabled>결과 읽으러 가기</button>`, true, true);
   /* 11/30 누르기 전엔 세 줄만 바로바로, 나머지 말은 손목을 누르는 동안. 동그라미와 안내는 말이 끝난 뒤에 */
-  const sid = SID, LOVESAY = { 솔로: "내년에 다가올 사람이 있는지도 같이 보마", 연애중: "만나는 사람 얘기도 같이 보마", 짝사랑중: "마음에 둔 사람, 그 마음 갈 데도 같이 보마", 썸타는중: "오가는 그 사이도 같이 보마", 기혼: "곁 사람 얘기도 같이 보마" };
+  const sid = SID, LOVESAY = { 솔로: "내년에 다가올 사람이 있는지도 같이 보마", 연애중: "만나는 사람 얘기도 같이 보마", 짝사랑중: "마음에 둔 사람, 그 마음 갈 데도 같이 보마", 썸타는중: "오가는 그 사이도 같이 보마", 기혼: "곁 사람 얘기도 같이 보마", 이혼: "곁에 둘 사람 얘기도 같이 보마", 사별: "곁에 남은 사람들 얘기도 같이 보마" };
   /* 그림이 화면에 맞게 잘려도 동그라미는 늘 손목 위에(손목은 그림 높이의 76.3%, 그림은 80%에 맞춰 잘림) */
   const place = () => { const pic = document.querySelector(".sc.pulse .pic"); if (!pic) return removeEventListener("resize", place); const W = pic.clientWidth, H = pic.clientHeight, ih = Math.max(W / 9 * 16, H), y = ih * 0.763 - (ih - H) * 0.8; $("#pz").style.top = y + "px"; $("#st").style.top = y - 112 + "px"; };
   place(); addEventListener("resize", place);
@@ -1802,12 +1806,15 @@ function renderResult(v) {
     body: { img: "VB2", name: "건강", see: `밤에 잠이 안 와서\n${JO(PLACE, "을", "를")} 쓸어내리는 네가 보이는구나.`, more: "처음엔 별것 아닌 줄 알 게다.", hide: [["언제", `${S1} 무렵, 잠이`, "먼저 무너진다"], ["어디까지", "처음엔 피로인 줄 알다가", "한 철 내내 끌고 간다"]], coda: "버티는 건 낫는 게 아니란다." },
     people: { img: "VP2", name: "사람", see: "웃으면서 다가오는 사람이 하나 있는데…\n얼굴이 잘 안 보이는구나.", more: "처음엔 반가운 얼굴이란다.", hide: [["언제", `${S1} 무렵, 웃으며 온 사람이`, "부탁을 꺼낸다"], ["어디까지", "정으로 들어준 것이", "돈과 시간으로 돌아온다"]], coda: "웃는 얼굴이 다 네 편은 아니란다." },
   };
+  /* 12/19 이혼·사별: «다가오는 사람»·«문을 닫는다»를 단정하지 않는다. 사별은 빈자리와 그리움, 이혼은 혼자인 밤과 다시 마음이 열릴 때 */
+  if (U.love === "사별") VIS.love = { img: "NK1", name: "마음", see: "빈자리를 혼자\n오래 들여다보는구나.", more: "그 그리움이 몸까지 내려앉는구나.", hide: [["언제", `${S1} 무렵, 그리움이`, "한꺼번에 밀려오는 달이 있다"], ["어디까지", "혼자 삼킨 마음이", "잠과 밥까지 흔든다"]], coda: "참는 건 잊는 게 아니란다." };
+  if (U.love === "이혼") VIS.love = { img: "M1", name: "마음", see: "다 지나간 줄 알았는데,\n혼자인 밤이 길구나.", more: "지난 일을 아직 혼자 곱씹는구나.", hide: [["언제", `${S2} 무렵, 마음이`, "다시 한 번 열리는 때가 온다"], ["어디까지", "지난 일을 탓하다 보면", "곁 사람까지 멀어진다"]], coda: "지난 일이 다 네 탓은 아니란다." };
   if (L.who) { const w = L.who; VIS.body.see = `${w} 걱정에 밤잠을 설치다\n${JO(PLACE, "을", "를")} 쓸어내리는 네가 보이는구나.`; VIS.body.more = "남 걱정이 네 몸으로 먼저 온단다."; VIS.money.see = `${w} 일로 통장에서 뭔가 빠져나가는데,\n네가 막지를 못하는구나.`; VIS.work.see = `${w} 일까지 떠안고\n너 혼자 책상 앞에 남아 있구나.`; VIS.people.see = `${w} 일로 오가는 사람들 틈에서\n네 얼굴이 점점 지쳐 가는구나.`; }
   const NUM = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
   /* A6 그림마다 «처방전에서 더 풀어 주마» 잠금 목록 */
-  const MORE = { money: ["여섯째 장", ["돈이 새는 달과 그 까닭", "돈 때문에 멀어질 수 있는 사람", "큰돈 결정은 언제 할지"]], work: ["다섯째 장", ["옮길 때와 버틸 때", "붙는 달과 미끄러지는 달", "윗사람과 부딪히는 자리"]], love: ["일곱째 장", couple ? ["둘이 부딪히는 자리와 그날", "그 침묵을 푸는 첫마디", "둘이 같이 정하면 좋은 때"] : ["다가오는 사람을 알아보는 법", "문을 열어도 될 때", "피해야 할 사람"]], body: ["아홉째 장", ["먼저 무너지는 곳", "잠과 밥을 고치는 법", "몸 기운을 돌리는 색과 음식"]], people: ["일곱째 장", ["피해야 할 사람의 버릇", "부탁을 거절해도 될 때", "도와줄 사람을 찾는 곳"]] };
+  const MORE = { money: ["여섯째 장", ["돈이 새는 달과 그 까닭", "돈 때문에 멀어질 수 있는 사람", "큰돈 결정은 언제 할지"]], work: ["다섯째 장", ["옮길 때와 버틸 때", "붙는 달과 미끄러지는 달", "윗사람과 부딪히는 자리"]], love: ["일곱째 장", U.love === "사별" ? ["곁을 지켜 줄 사람", "그리움이 짙어지는 때", "마음을 덜어 내는 법"] : U.love === "이혼" ? ["다시 마음이 열리는 때", "곁에 둘 사람과 멀리할 사람", "지난 일을 내려놓는 법"] : couple ? ["둘이 부딪히는 자리와 그날", "그 침묵을 푸는 첫마디", "둘이 같이 정하면 좋은 때"] : ["다가오는 사람을 알아보는 법", "문을 열어도 될 때", "피해야 할 사람"]], body: ["아홉째 장", ["먼저 무너지는 곳", "잠과 밥을 고치는 법", "몸 기운을 돌리는 색과 음식"]], people: ["일곱째 장", ["피해야 할 사람의 버릇", "부탁을 거절해도 될 때", "도와줄 사람을 찾는 곳"]] };
   const VM = {};
-  const SCENE = { money: (w) => `${w}, ${L.who ? `${L.who} 일로\n` : "네 통장에서\n"}큰돈이 한 번에 나가는 게 보이는구나.`, work: (w) => `${w}, ${L.who ? `${L.who} 일까지 떠안고\n` : "다들 떠난 자리에\n"}너 혼자 남아 있는 게 보이는구나.`, love: (w) => couple ? `${w}, 둘이 마주 앉고도\n아무도 먼저 입을 안 여는구나.` : `${w}, 다가오는 사람 앞에서\n네가 문을 닫는 게 보이는구나.`, body: (w) => `${w}, ${L.who ? `${L.who} 걱정에\n밤잠을 설치는` : `밤잠을 못 이루고\n${JO(PLACE, "을", "를")} 쓸어내리는`} 네가 보이는구나.`, people: (w) => `${w}, 웃으며 다가온 사람이\n네게 부탁을 꺼내는 게 보이는구나.` };
+  const SCENE = { money: (w) => `${w}, ${L.who ? `${L.who} 일로\n` : "네 통장에서\n"}큰돈이 한 번에 나가는 게 보이는구나.`, work: (w) => `${w}, ${L.who ? `${L.who} 일까지 떠안고\n` : "다들 떠난 자리에\n"}너 혼자 남아 있는 게 보이는구나.`, love: (w) => couple ? `${w}, 둘이 마주 앉고도\n아무도 먼저 입을 안 여는구나.` : U.love === "사별" ? `${w}, 빈자리를 혼자\n오래 들여다보는 네가 보이는구나.` : U.love === "이혼" ? `${w}, 혼자인 밤이\n유난히 길어지는 게 보이는구나.` : `${w}, 다가오는 사람 앞에서\n네가 문을 닫는 게 보이는구나.`, body: (w) => `${w}, ${L.who ? `${L.who} 걱정에\n밤잠을 설치는` : `밤잠을 못 이루고\n${JO(PLACE, "을", "를")} 쓸어내리는`} 네가 보이는구나.`, people: (w) => `${w}, 웃으며 다가온 사람이\n네게 부탁을 꺼내는 게 보이는구나.` };
   VO.slice(0, 2).forEach((k, i) => {
     const x = VIS[k], [mch, mli] = MORE[k], mi = pickM(k), lab = (VM[k] = v.flow[mi].label), end = x.hide[1];
     if (i === 1) H.push(`<i id="ctaAt"></i>`);
@@ -2113,7 +2120,7 @@ function renderResult(v) {
     U.wish ? ["고민", "네가 물은 일", `「${wishQ.length > 26 ? wishQ.slice(0, 25) + "…" : wishQ}」 이것만 따로 한 첩 싸 주마.`, ["지금 네 상태가 어떤지", "내년이 이 일을 밀어 주는지 막는지", "고비가 오는 때", "이 길로 가면, 저 길로 가면 어떻게 되는지", "되는지 안 되는지 할미의 답", "할미라면 이렇게 한다, 첫째", "할미라면 이렇게 한다, 둘째", "할미라면 이렇게 한다, 셋째"]] : ["하나", "제일 크게 막을 것", "내년에 이것 하나만 막아도 반은 건진단다.", ["지금 네 상태가 어떤지", "내년이 무엇을 밀고 무엇을 막는지", "고비가 오는 때", "그대로 두면, 막으면 어떻게 되는지", "할미의 답", "할미라면 이렇게 한다, 첫째", "할미라면 이렇게 한다, 둘째", "할미라면 이렇게 한다, 셋째"]],
     ["일", "일과 시험", "옮길지 버틸지, 언제 움직일지 적어 주마.", ["자리를 옮길 때", "그냥 버텨야 할 때", "시험이든 일이든 붙는 달", "미끄러지는 달", "윗사람, 동료와 부딪히는 자리", "시험 운과 계약 운"]],
     ["돈", "돈", "어디로 새고 언제 모이는지 적어 주마.", ["버는 해인지 지키는 해인지 새는 해인지", "돈이 새는 달", "왜 새는지", "돈이 모이는 달", "돈 때문에 멀어질 수 있는 사람", "집이나 큰돈, 서두를 해인지 확인할 해인지"]],
-    ["사람", couple ? "연애와 사람" : "마음과 사람", "누구를 붙잡고 누구를 멀리할지 적어 주마.", [couple ? "둘이 부딪히는 자리" : "인연이 오는 자리", couple ? "말 한마디가 크게 번지는 달" : "인연이 오는 때", "귀인은 어디서 만나는지", "귀인은 어떤 사람인지", "귀인은 언제 오는지", "귀인을 알아보는 법", "가까이 두면 다칠 사람"]],
+    ["사람", couple ? "연애와 사람" : "마음과 사람", "누구를 붙잡고 누구를 멀리할지 적어 주마.", [couple ? "둘이 부딪히는 자리" : U.love === "사별" ? "곁을 지켜 줄 사람" : "인연이 오는 자리", couple ? "말 한마디가 크게 번지는 달" : U.love === "사별" ? "그리움이 짙어지는 때" : U.love === "이혼" ? "다시 마음이 열리는 때" : "인연이 오는 때", "귀인은 어디서 만나는지", "귀인은 어떤 사람인지", "귀인은 언제 오는지", "귀인을 알아보는 법", "가까이 두면 다칠 사람"]],
     ["달력", "달마다 할 일", "2027년 2월부터 2028년 1월까지 한 달도 안 빼고 적어 주마.", null],
     ["매일", "날마다 막는 법", "돈 안 드는 것만, 오늘부터 할 수 있는 걸로 적어 주마.", ["몸에 두를 색", "앉고 누울 방향", "몸 데우고 푸는 법", "먹을 것과 줄일 것", "들이면 좋은 습관", "나쁜 기운 돌리는 법", "내년에 이것 하나만은 꼭", "처방전을 다시 펴 볼 날"]],
   ];
