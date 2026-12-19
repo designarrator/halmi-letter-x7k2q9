@@ -2002,7 +2002,7 @@ function renderResult(v) {
     const di = v.daeun.indexOf(nDae), d3 = v.daeun.slice(Math.max(0, di - 1), di + 2);
     H.push(capt(`그리고 ${nDae.age}살,<br><em>네 십 년 판이 통째로 바뀌었다.</em>`));
     H.push(`<div class="dstrip">${d3.map((d) => `<div class="${d === nDae ? "cur" : ""}"><small>${d === nDae ? "지금 십 년" : d.age < nDae.age ? "지난 십 년" : "다음 십 년"}</small><b>${d.age}~${d.age + 9}살</b><small>${d.year}~${d.year + 9}</small></div>`).join("")}</div>`);
-    H.push(capt(nBad.includes(nDae.year) ? `${nDae.year}년, 막히기 시작한 그 해가<br><em>바로 판이 바뀐 해란다.</em>` : (nGood.includes(nDae.year) ? `${nDae.year}년부터<br><em>길이 조금씩 열렸을 게다.</em>` : `그때부터 사는 결이<br><em>달라졌을 게다.</em>`)));
+    H.push(capt(nBad.includes(nDae.year) ? `${nDae.year}년, 막히기 시작한 그 해가<br><em>바로 판이 바뀐 해란다.</em>` : ((() => { const sc = [...String(nDae.gz || "")].reduce((a, c) => a + ((v.useful || []).includes(ELOF(c)) ? 1 : (v.avoid || []).includes(ELOF(c)) ? -1 : 0), 0), L = sc >= 1 ? "힘이 붙" : sc <= -1 ? "조심" : ""; /* 12/19: 십 년 운 글자가 채울 기운인지 덜 기운인지 */ return /힘이 붙/.test(L) ? `${nDae.year}년부터<br><em>길이 조금씩 열렸을 게다.</em>` : /조심/.test(L) ? `${nDae.year}년부터<br><em>지는 짐이 늘었을 게다.</em>` : `그때부터 좋고 궂은 게<br><em>섞여 들어왔을 게다.</em>`; })())));
   }
   H.push(pn({ img: "M4", h: 300, kind: "full m4", pos: "center" }));
   H.push(capt(`그래도 지금까지는<br><em>어떻게든 버텨 왔지.</em>`, "참 많이 애썼구나."));
