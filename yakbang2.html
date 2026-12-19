@@ -1012,7 +1012,7 @@ if (Q.get("new")) { try { ["yak_user", "yak_more", "yak_done", "yak_ref"].forEac
 if (!KEY) { Q.delete("demo"); Q.delete("api"); } /* 12/1 손님 주소(열쇠 없음)에서는 시험 기능을 끔 */
 let U = LS.get("yak_user") || { wish: "", name: "", y: "", m: "", d: "", cal: "solar", hour: "", minute: "", known: true, gender: "f", love: "", loveLen: "" };
 if (Q.get("demo")) U = { wish: "내년에 이직해도 될까요? 지금 회사가 너무 지쳐요.", name: "가온", y: 1995, m: 10, d: 20, cal: "solar", hour: 9, minute: 30, known: true, gender: "f", love: "연애중", loveLen: "1년 ~ 3년" };
-if (Q.get("demo") && Q.get("wish") != null) { U.wish = Q.get("wish"); const b = (Q.get("b") || "").split("-"); if (b.length >= 3) Object.assign(U, { y: +b[0], m: +b[1], d: +b[2], hour: +(b[3] ?? 12), minute: 0, known: b[3] != null, love: Q.get("love") || "" }); if (Q.get("name")) U.name = Q.get("name"); if (Q.get("g")) U.gender = Q.get("g"); U.loveLen = Q.get("ll") || ""; } // 시험용
+if (Q.get("demo") && Q.get("wish") != null) { U.wish = Q.get("wish"); const b = (Q.get("b") || "").split("-"); if (b.length >= 3) Object.assign(U, { y: +b[0], m: +b[1], d: +b[2], hour: +(b[3] ?? 12), minute: 0, known: b[3] != null, love: Q.get("love") || "" }); if (Q.get("name")) U.name = Q.get("name"); if (Q.get("g")) U.gender = Q.get("g"); if (Q.get("cal")) U.cal = Q.get("cal"); U.loveLen = Q.get("ll") || ""; } // 시험용
 /* 12/17 목업: ?go=1&n=이름&b=YYYY-MM-DD-HH-mm&w=고민&love=연애중&g=f 로 열면 첫 화면을 건너뛰고 바로 결과 */
 const GO = !!Q.get("go");
 if (GO) { const b = (Q.get("b") || "").split("-"); U = { wish: Q.get("w") || "", name: (Q.get("n") || "손주").slice(0, 10), y: +b[0], m: +b[1], d: +b[2], cal: "solar", hour: b[3] != null ? +b[3] : "", minute: b[4] != null ? +b[4] : 0, known: b[3] != null, gender: Q.get("g") === "m" ? "m" : "f", love: Q.get("love") || "", loveLen: Q.get("ll") || "" }; }
@@ -1754,8 +1754,8 @@ function renderResult(v) {
   const cold = v.climate?.tempLabel === "차가운 사주";
   const wishQ = U.wish ? U.wish.replace(/[?？.]+$/, "") : "";
   /* 12/19 다혜(엄마와 시험): 고민 봉투·물음이 «해도 되는지»로 고정돼 있어서, 물은 말투로 세 갈래(do 해도 될까 / be 될까 / how 어떻게 될까) */
-  const QK = /(해도|할까|갈까|가도|옮겨도|옮길까|그만둘|그만두|열어도|벌여도|살까|팔까|해야|해볼까|시작해)/.test(wishQ) ? "do" : /(될까|있을까|붙을|풀릴|좋아질|생길|올까|만날|이뤄|잘 될|잘될)/.test(wishQ) ? "be" : "how";
-  const QROWS = { do: ["해도 되는지", "언제가 좋은지", "무엇부터 할지"], be: ["되는지 안 되는지", "언제 풀리는지", "무엇부터 할지"], how: ["내년에 어떻게 되는지", "언제가 고비인지", "무엇부터 할지"] }[QK];
+  const QK = /(어떤|무슨|뭘|무엇|뭐)/.test(wishQ) && /(좋을까|맞을까|맞는|좋은|해야|할까|하면|지내)/.test(wishQ) ? "what" : /(해도|할까|갈까|가도|옮겨도|옮길까|그만둘|그만두|열어도|벌여도|살까|팔까|해야|해볼까|시작해)/.test(wishQ) ? "do" : /(될까|있을까|붙을|풀릴|좋아질|생길|올까|만날|이뤄|잘 될|잘될)/.test(wishQ) ? "be" : "how";
+  const QROWS = { do: ["해도 되는지", "언제가 좋은지", "무엇부터 할지"], be: ["되는지 안 되는지", "언제 풀리는지", "무엇부터 할지"], how: ["내년에 어떻게 되는지", "언제가 고비인지", "무엇부터 할지"], what: ["어떤 일이 맞는지", "언제 움직이면 좋은지", "무엇부터 할지"] }[QK];
   const H = [];
   /* R1 고민 쪽지 */
   H.push(`<div class="wt">`);
@@ -1816,6 +1816,8 @@ function renderResult(v) {
   if (U.love === "이혼") VIS.love = { img: "M1", name: "마음", see: "다 지나간 줄 알았는데,\n혼자인 밤이 길구나.", more: "지난 일을 아직 혼자 곱씹는구나.", hide: [["언제", `${S2} 무렵, 마음이`, "다시 한 번 열리는 때가 온다"], ["어디까지", "지난 일을 탓하다 보면", "곁 사람까지 멀어진다"]], coda: "지난 일이 다 네 탓은 아니란다." };
   /* 12/19 60살 넘은 손님: «책상 앞», «일터에서 네 자리» 같은 직장인 장면 대신 은퇴 뒤 일거리 */
   if (2027 - U.y >= 60) VIS.work = { img: VIS.work.img, name: "일", see: "다들 쉬라는데,\n너 혼자 일거리를 붙잡고 있구나.", more: "그 일이 네 몸을 먼저 쓴단다.", hide: [["언제", `${S1} 무렵, 맡은 일이`, "네 몫보다 커지는 달이 있다"], ["누구 때문에", "자식이나 이웃의 부탁을", "거절 못 해 쉴 틈이 빈다"]], coda: "쉬는 것도 일이란다." };
+  /* 12/19 다혜 어머니(일하고 싶은데 자리가 없음): 일을 찾는 고민이면 «일에 치이는» 장면 대신 «자리가 안 열리는» 장면 */
+  if (/(취업|취직|일자리|직업|일을 하고 싶|일하고 싶|일을 하고싶|구직|붙을 수|일거리를 찾)/.test(U.wish || "")) VIS.work = { img: VIS.work.img, name: "일", see: "일할 마음은 큰데,\n받아 주는 자리가 좀처럼 안 열리는구나.", more: "네 손이 쓸모 있다는 걸 알아줄 데를 찾는구나.", hide: [["언제", `${S1} 무렵, 일거리가`, "한 번 들어왔다 나가는 달이 있다"], ["누구 때문에", "네 값을 낮춰 부르는 사람 때문에", "좋은 손을 헐값에 내준다"]], coda: "네 값은 네가 먼저 정하는 거란다." };
   if (L.who) { const w = L.who; VIS.body.see = `${w} 걱정에 밤잠을 설치다\n${JO(PLACE, "을", "를")} 쓸어내리는 네가 보이는구나.`; VIS.body.more = "남 걱정이 네 몸으로 먼저 온단다."; VIS.money.see = `${w} 일로 통장에서 뭔가 빠져나가는데,\n네가 막지를 못하는구나.`; VIS.work.see = `${w} 일까지 떠안고\n너 혼자 책상 앞에 남아 있구나.`; VIS.people.see = `${w} 일로 오가는 사람들 틈에서\n네 얼굴이 점점 지쳐 가는구나.`; }
   const NUM = ["첫째", "둘째", "셋째", "넷째", "다섯째"];
   /* A6 그림마다 «처방전에서 더 풀어 주마» 잠금 목록 */
@@ -1919,7 +1921,8 @@ function renderResult(v) {
     H.push(`<div class="pn full p8"><img class="im" src="${IMG("NP8")}" alt="여덟 글자를 짚는 할미" loading="lazy"><div class="g8">${cells.map(([c, m], k) => `<span class="${c && m[c] === nTopE ? "on" : ""}" style="left:${X8[k][0]}%;top:${X8[k][1]}%">${c || "?"}</span>`).join("")}</div><div class="bb" style="left:2%;top:-30%;width:54%"><span>${n8 ? `네 여덟 글자 중<br><b>${JO(NUM8, "이", "가")} ${JO(nE(nTopE), "이", "")}다.</b>${ZE[T8["월"]?.zhi] === nTopE ? "<br>제일 센 달 자리까지." : ""}` : `글자엔 안 보여도<br><b>속에 ${JO(nE(nTopE), "이", "가")}<br>숨어 있다.</b>`}</span></div></div>`);
     H.push(capt(`${w}한테 ${JO(nE(nTopE), "은", "는")}<br><em>${nMean}이란다.</em>`, `몸으로 치면 ${FRAC} ${JO(nE(nTopE), "이", "")}다. 네 뿌리보다 많다.`));
     const SC3 = { jae: ["MW3", `누가 시키지 않아도<br><b>네가 먼저 집어 들지.</b>`], gwan: ["MW2", `회사든 집이든<br><b>네가 다 짊어지고 있지.</b>`], bi: ["R6a", `고집은 센데<br><b>돈은 꼭 사람한테 샌다.</b>`], sik: ["MF3", `벌여 놓은 건 많은데<br><b>마무리 전에 지치지.</b>`], in: ["M1", `머리로는 백 번 했는데<br><b>몸이 안 움직이지.</b>`] }[nRel];
-    H.push(capt(`일 많이 하는 사람인 줄 알았지?<br><em>아니다. ${{ jae: "원래 짐이 몸보다 큰 사주", gwan: "원래 눌리는 게 몸에 밴 사주", bi: "원래 제 고집에 제가 다치는 사주", sik: "원래 벌이기만 하고 거두질 못하는 사주", in: "원래 생각에 몸이 묶이는 사주" }[nRel]}란다.</em>`));
+    /* 12/19 다혜(어머니 사주 丙·나무 셋): «일 많이 하는 사람인 줄 알았지?»가 다섯 갈래 모두에 고정 → 넘치는 기운마다 앞 물음을 따로 */
+    H.push(capt(`${{ jae: "일 욕심이 많은 줄 알았지?", gwan: "네가 약해서 눌리는 줄 알았지?", bi: "남들이 몰라주는 줄 알았지?", sik: "끈기가 없는 줄 알았지?", in: "용기가 없어서 못 하는 줄 알았지?" }[nRel]}<br><em>아니다. ${{ jae: "원래 짐이 몸보다 큰 사주", gwan: "원래 눌리는 게 몸에 밴 사주", bi: "원래 제 고집에 제가 다치는 사주", sik: "원래 벌이기만 하고 거두질 못하는 사주", in: "생각이 많아서 몸이 늦게 따라오는 사주" }[nRel]}란다.</em>`));
     H.push(W3(SC3[0], BR(SC3[1])));
   }
   /* 2장 입이 없다 (식상이 거의 없을 때) */
@@ -2066,12 +2069,12 @@ function renderResult(v) {
     H.push(pn({ img: "S2b", h: 300, kind: "boxR", pos: "center 35%", b: [{ t: `…하필<br><b>그거구나.</b>`, x: -24, y: 56, w: 60 }] }));
     if (HIT.length) H.push(capt(`${HIT.map((x, i) => (i < HIT.length - 1 ? x[0] : x[1])).join(", ")} 해다.<br><em>${HIT.length > 1 ? `${["", "", "둘", "셋"][HIT.length]} 다 네가 물은 일에 걸려 있다.` : "그게 네가 물은 일에 걸려 있다."}</em>`));
     /* 12/17: 고민 판정 문장은 공개 안 함(봉투 안) */
-    H.push(capt(`${{ do: "해도 되는지, 언제가 좋은지는", be: "되는지, 언제 풀리는지는", how: "어떻게 되는지, 언제가 고비인지는" }[QK]}<br><em>따로 한 봉지 싸 두었다.</em>`));
+    H.push(capt(`${{ do: "해도 되는지, 언제가 좋은지는", be: "되는지, 언제 풀리는지는", how: "어떻게 되는지, 언제가 고비인지는", what: "무엇이 맞는지, 언제가 좋은지는" }[QK]}<br><em>따로 한 봉지 싸 두었다.</em>`));
     H.push(`<section class="qenv io2"><i class="st">할미</i><small>${esc(NAME)}${hasJ(NAME) ? "이" : ""}가 물은 것</small><b>${esc(wishQ.length > 34 ? wishQ.slice(0, 33) + "…" : wishQ)}</b><small>할미의 답</small><ul>${QROWS.map((t) => `<li><span>${t}</span><u class="blur">●●● ●●●●</u></li>`).join("")}</ul></section>`);
     H.push(PP([
-      { q: QK === "be" ? "제 사주로 될 일이에요?" : "이 일, 제 사주랑 맞아요?", alt: QK === "do" ? "제가 욕심내는 거예요?" : QK === "be" ? "제가 너무 바라는 거예요?" : "제가 괜히 걱정하는 거예요?", a: S0 ? `${NS(S0.seat)}에 <em>${S0.n}</em>가 있다. ${SHT[S0.n][1].replace("<br>", " ")}이야. 네가 물은 일, <em>네 사주에 없는 일은 아니다.</em>` : `${v.dm} ${JO(w, "은", "는")} 한번 정하면 끝까지 가는 글자다. 네가 물은 일, <em>네 사주로 못 할 일은 아니다.</em>` },
-      { q: { do: "그럼 하면 잘 돼요?", be: "그럼 바라는 대로 될까요?", how: "그럼 내년엔 괜찮아져요?" }[QK], alt: { do: "안 하면 후회해요?", be: "안 되면 어떡해요?", how: "더 나빠지면 어떡해요?" }[QK], a: `${{ do: "하는 건 된다.", be: "될 일이다.", how: "나아질 길은 있다." }[QK]} 문제는 때야. ${HIT.length ? `방금 말한 ${["", "그게", "그 둘이 다", "그 셋이 다"][HIT.length]} 네가 물은 일에 걸려 있어서,` : "내년은 자리가 한 번 크게 흔들리는 해라,"}`, fog: "먼저 움직이면 하나를 두고 가게 되고, 그 달을 넘기고 움직이면" },
-      { q: { do: "그럼 언제 해야 해요?", be: "그럼 언제 풀려요?", how: "그럼 언제 나아져요?" }[QK], alt: QK === "do" ? "안 하면 어떻게 돼요?" : "그때까지 뭘 해요?", lock: 1 }], `답은 벌써 나왔다.<br><em>${{ do: "해도 되는지, 언제 해야 하는지", be: "되는지, 언제 풀리는지", how: "어떻게 되는지, 언제 나아지는지" }[QK]} 봉투에 넣어 두었다.</em>`));
+      { q: QK === "be" ? "제 사주로 될 일이에요?" : QK === "what" ? "제 사주에 맞는 일이 있어요?" : "이 일, 제 사주랑 맞아요?", alt: QK === "do" ? "제가 욕심내는 거예요?" : QK === "be" ? "제가 너무 바라는 거예요?" : QK === "what" ? "지금 시작하기엔 늦은 거예요?" : "제가 괜히 걱정하는 거예요?", a: S0 ? `${NS(S0.seat)}에 <em>${S0.n}</em>가 있다. ${SHT[S0.n][1].replace("<br>", " ")}이야. 네가 물은 일, <em>네 사주에 없는 일은 아니다.</em>` : `${v.dm} ${JO(w, "은", "는")} 한번 정하면 끝까지 가는 글자다. 네가 물은 일, <em>네 사주로 못 할 일은 아니다.</em>` },
+      { q: { do: "그럼 하면 잘 돼요?", be: "그럼 바라는 대로 될까요?", how: "그럼 내년엔 괜찮아져요?", what: "그럼 그 일 하면 잘 돼요?" }[QK], alt: { do: "안 하면 후회해요?", be: "안 되면 어떡해요?", how: "더 나빠지면 어떡해요?", what: "안 맞는 일 하면 어떡해요?" }[QK], a: `${{ do: "하는 건 된다.", be: "될 일이다.", how: "나아질 길은 있다.", what: "맞는 길은 있다." }[QK]} 문제는 때야. ${HIT.length ? `방금 말한 ${["", "그게", "그 둘이 다", "그 셋이 다"][HIT.length]} 네가 물은 일에 걸려 있어서,` : "내년은 자리가 한 번 크게 흔들리는 해라,"}`, fog: "먼저 움직이면 하나를 두고 가게 되고, 그 달을 넘기고 움직이면" },
+      { q: { do: "그럼 언제 해야 해요?", be: "그럼 언제 풀려요?", how: "그럼 언제 나아져요?", what: "그럼 언제 시작해요?" }[QK], alt: QK === "do" ? "안 하면 어떻게 돼요?" : "그때까지 뭘 해요?", lock: 1 }], `답은 벌써 나왔다.<br><em>${{ do: "해도 되는지, 언제 해야 하는지", be: "되는지, 언제 풀리는지", how: "어떻게 되는지, 언제 나아지는지", what: "무엇이 맞는지, 언제 시작하면 좋은지" }[QK]} 봉투에 넣어 두었다.</em>`));
     H.push(`</div>`);
   }
   /* 8장 약: 못 돌려보냄 → B 봉지 고르기 → C 처방전 첫 장 */
