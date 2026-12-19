@@ -1891,7 +1891,7 @@ function renderResult(v) {
   H.push(`<div class="pn box ms" style="--h:360px"><img class="im" src="${IMG("R2b")}" alt=""><div class="grid">${["시", "일", "월", "년"].map((l) => { const c = T[l]; return `<div class="${l === "일" ? "me" : ""}"><small>${l}</small><b>${c ? c.gan : "?"}</b>${c ? tag(c.gan) : ""}<b>${c ? c.zhi : "?"}</b>${c ? tag(c.zhi) : ""}</div>`; }).join("")}</div></div>`);
   H.push(capt(`${U.y}년 ${U.m}월 ${U.d}일${U.known ? ` ${U.hour}시${+U.minute ? ` ${U.minute}분` : ""}` : ""}에<br>태어났구나.`, "할미가 맥 기록지에 옮겨 적었단다.<br>오른쪽부터 태어난 해, 달, 날, 시간이야.<br>붉은 칸이 바로 너란다."));
   H.push(capt(`여기 이 <em>${esc(meCh)}</em> 자가 바로 너란다.<br>${esc(me)} 하나지.`));
-  H.push(pn({ img: "R5c", h: 300, kind: "box", pos: "center 30%", sfx: [{ t: "흠…", x: 70, y: 8, r: 8 }], b: [{ t: "좋은 말부터<br>할까 하다가 관뒀다.", x: 46, y: -24, w: 50 }] }), capt(`네 사주는<br><em>좋은 말로 시작하면 안 되는 사주야.</em>`));
+  H.push(pn({ img: "R5c", h: 300, kind: "box", pos: "center 30%", sfx: [{ t: "흠…", x: 70, y: 8, r: 8 }], b: [{ t: "좋은 말부터<br>해 줄까 하다가…", x: 46, y: -24, w: 50 }] }), capt(`네 사주는<br><em>아픈 데부터 짚어야 약이 되는 사주란다.</em>`, "듣기 싫은 말도 조금 있을 게다. 다 너 덜 다치라고 하는 말이니, 끝까지 들어 보거라.")); /* 12/19 다혜 어머니: «좋은 말로 시작하면 안 되는 사주야»가 너무 공격적 → 문제는 짚되 약이 된다는 쪽으로 */
   /* R3 체질 + 저울 */
   H.push(`<div class="soul"><img src="img/w/s/${encodeURIComponent(meCh + baseCh)}.webp" onerror="this.src='img/l/L1-7.jpg'" alt=""><p>${esc(baseCh)} ${esc(base)} 위에 선<br>${esc(meCh)} ${esc(me)}</p></div>`);
   H.push(capt(`네가 선 땅이 <em>${esc(baseCh)}</em>, ${esc(JO(base, "이야", "야"))}.`, ELOF(meCh) === "木" ? (cold ? "뿌리는 깊은데, 그 뿌리가 늘 시렸을 게다." : "뿌리는 깊은데, 그 땅이 늘 너를 바쁘게 했을 게다.") : cold ? "발은 단단히 디뎠는데, 그 땅이 늘 시렸을 게다." : "발은 단단히 디뎠는데, 그 땅이 늘 너를 바쁘게 했을 게다."));
