@@ -283,7 +283,7 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
     /* 12/1 결제하고 돌아온 손님: 주문 참조값으로 결제를 확인하고, 손님이 누르면 짓는다 */
     const ls = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ref = Q.get("o") || ls("yak_ref");
     let U = ls("yak_user");
-    if (!ref) return fail("결제한 브라우저에서 열어 주세요.<br>처방전을 찾을 수 없어요.");
+    if (!ref) return fail("여기서는 주문을 찾을 수 없어요.<br>결제할 때 적은 메일로 처방전 링크를 보내 드려요.<br>메일이 안 오면 스팸함을 보거나 아래로 물어봐 주세요."); /* 12/22 다른 기기: 서버가 결제 알림으로 혼자 짓고 메일로 보낸다 */
     const st = () => post({ action: "order_status", ref }).then((r) => r.json());
     /* 12/10 다혜: 결제 뒤엔 누를 것 없이 바로 짓는다. 몇 %인지, 지금 무엇을 쓰는지 그림과 함께 보여 준다(결제 확인도 같은 화면) */
     const WS = [["R9c", "결제를 확인하는 중"], ["R9c", "네 맥을 다시 짚는 중"], ["CH1", "첫째 첩, 타고난 체질을 적는 중"], ["CH2", "둘째 첩, 내년 맥을 짚는 중"], ["CH3", "셋째 첩, 그림 다섯 장을 그리는 중"], ["CH4", "넷째 첩, 네 고민을 풀어 쓰는 중"], ["CH5", "다섯째 첩, 일 쪽 처방을 쓰는 중"], ["CH6", "여섯째 첩, 돈 쪽 처방을 쓰는 중"], ["CH7", "일곱째 첩, 사람 쪽 처방을 쓰는 중"], ["CH8", "여덟째 첩, 열두 달을 채우는 중"], ["CH9", "아홉째 첩, 매일 할 일을 적는 중"], ["R9c", "한 번 더 읽으며 다듬는 중"], ["R9c", "다 지었단다"]];
@@ -314,9 +314,11 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
     if (!o.paid) { clearInterval(wtick); return fail("아직 결제를 확인하지 못했어요.<br>결제했다면 1분 뒤 이 화면을 다시 열어 주세요."); }
     $("#wpaid").innerHTML = o.test ? "✓ <b>시험 결제</b>를 확인했어요" : `✓ <b>${o.amount ? Number(o.amount).toLocaleString("ko-KR") + "원 " : ""}결제됐어요</b>`;
     if (o.reading_id) { clearInterval(wtick); history.replaceState(null, "", "read.html?id=" + o.reading_id); return await load(o.reading_id); }
+    /* 12/22 결제 버튼에서 서버에 맡긴 입력이 있으면 생일을 다시 묻지 않는다(서버가 그 입력으로 짓는다) */
+    const SRV = (!U || !U.name || !U.y) && (o.stash || o.started);
     /* 12/3 다른 기기·브라우저: 생일이 남아 있지 않으면 여기서 다시 받는다 */
-    if (!U || !U.name || !U.y) { clearInterval(wtick); U = await askBirth(); try { localStorage.setItem("yak_user", JSON.stringify(U)); } catch {} return location.reload(); }
-    const inp = { action: "compose", ref, name: U.name, question: U.wish || "", y: +U.y, m: +U.m, d: +U.d, hour: U.known ? +U.hour : null, minute: U.known ? +U.minute : null, calendar: U.cal, gender: U.gender, love: U.love, loveLen: U.loveLen };
+    if (!SRV && (!U || !U.name || !U.y)) { clearInterval(wtick); U = await askBirth(); try { localStorage.setItem("yak_user", JSON.stringify(U)); } catch {} return location.reload(); }
+    const inp = SRV ? { action: "compose", ref } : { action: "compose", ref, name: U.name, question: U.wish || "", y: +U.y, m: +U.m, d: +U.d, hour: U.known ? +U.hour : null, minute: U.known ? +U.minute : null, calendar: U.cal, gender: U.gender, love: U.love, loveLen: U.loveLen };
     inp.email = ls("yak_email") || ""; inp.seen = ls("yak_seen") || "";
     /* 메일: 그로블이 넘겨준 메일이 있으면 그걸로. 없을 때만 적는 칸(안 적어도 짓기는 계속) */
     const wmail = () => {
@@ -341,7 +343,8 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
       } catch { /* 다듬기 실패면 지은 글 그대로 */ }
       finish(id);
     };
-    const until = async () => { W.cap = 93; W.speed = 1.1; for (let k = 0; k < 200; k++) { await new Promise((x) => setTimeout(x, 3000)); const q = await st(); if (q.reading_id) return finish(q.reading_id); if (q.chap != null) { W.cap = Math.min(97, 12 + q.chap * 9); W.tgt = Math.max(W.tgt, 10 + q.chap * 9); } } /* 12/18 새 판은 첩을 차례로 지어 5~8분 걸린다(첩 수로 진행 표시) */ clearInterval(wtick); fail("처방전을 짓는 데 시간이 오래 걸려요.<br>조금 뒤 다시 열어 주세요."); };
+    let again = 0; const until = async () => { W.cap = 93; W.speed = 1.1; for (let k = 0; k < 200; k++) { await new Promise((x) => setTimeout(x, 3000)); const q = await st(); if (q.reading_id) return finish(q.reading_id); if (k > 3 && q.paid && !q.started && again < 1) { again++; post(inp).then((x) => x.body?.cancel()).catch(() => {}); } /* 12/22 짓다가 멈췄으면 한 번 더 부른다(서버가 이어서 짓는다) */ if (q.chap != null) { W.cap = Math.min(97, 12 + q.chap * 9); W.tgt = Math.max(W.tgt, 10 + q.chap * 9); } } /* 12/18 새 판은 첩을 차례로 지어 5~8분 걸린다(첩 수로 진행 표시) */ clearInterval(wtick); fail("처방전을 짓는 데 시간이 오래 걸려요.<br>조금 뒤 다시 열어 주세요."); };
+    if (o.started) return until(); /* 12/22 결제 알림을 받은 서버가 이미 짓는 중: 두 번 부르지 않고 진행만 본다 */
     const r = await post(inp);
     if (r.status === 422) { clearInterval(wtick); return fail("많이 힘들었구나.<br>지금은 곁에 있는 사람이 먼저란다.<br>힘들 땐 109(자살예방상담전화)로 전화하거라.<br><br>이 처방전은 지을 수 없어 전액 환불해 드려요."); }
     if (r.status === 409) return until();
