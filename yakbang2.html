@@ -2435,8 +2435,11 @@ function P1(say) {
     /* 12/22 결제창 닫힘: 결제창으로 가기 전에 생일·고민을 주문 번호(ref)로 서버에 맡긴다. 손님이 결제창에서 안 돌아와도 결제 알림이 오면 서버가 짓고 메일로 보낸다. 늦어도 2.5초 뒤엔 결제창으로 */
     const btn = e.currentTarget; if (btn.disabled) return; const label = btn.textContent; btn.disabled = true; btn.textContent = "결제창 여는 중…";
     addEventListener("pageshow", () => { btn.disabled = false; btn.textContent = label; }, { once: true }); /* 결제창에서 뒤로 돌아오면 버튼을 다시 살린다 */
-    const body = { action: "stash", ref: r, name: U.name, question: U.wish || "", y: +U.y, m: +U.m, d: +U.d, hour: U.known ? +U.hour : null, minute: U.known ? +U.minute : null, calendar: U.cal, gender: U.gender, love: U.love, loveLen: U.loveLen, seen: LS.get("yak_seen") || "", email: LS.get("yak_email") || "" };
-    let res = null; try { res = await Promise.race([fetch(API, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), new Promise((x) => setTimeout(() => x(null), 2500))]); } catch { /* 맡기기 실패면 예전처럼 결제 뒤 화면이 짓는다 */ }
+    const body = () => ({ action: "stash", ref: r, name: U.name, question: U.wish || "", y: +U.y, m: +U.m, d: +U.d, hour: U.known ? +U.hour : null, minute: U.known ? +U.minute : null, calendar: U.cal, gender: U.gender, love: U.love, loveLen: U.loveLen, seen: LS.get("yak_seen") || "", email: LS.get("yak_email") || "" });
+    const put = async () => { try { const x = await Promise.race([fetch(API, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(body()) }), new Promise((y) => setTimeout(() => y(null), 2500))]); return x ? { status: x.status, j: await x.json().catch(() => ({})) } : null; } catch { return null; } }; /* 맡기기 실패면 예전처럼 결제 뒤 화면이 짓는다 */
+    let res = await put();
+    if (res?.j?.used) { r = crypto.randomUUID(); LS.set("yak_ref", r); res = await put(); } /* 이미 받았거나 환불된 주문 번호면 새 번호로(다시 사는 손님) */
+    if (res?.j?.paid) { location.href = "read.html"; return; } /* 이미 결제된 주문(결제창에서 뒤로 돌아와 다시 누름): 결제창 대신 결제 뒤 화면으로 */
     if (res && res.status === 422) { d.querySelector(".psay").innerHTML = "많이 힘들었구나.<br>지금은 할미 말보다 곁에 있는 사람이 먼저란다.<br><em>힘들 땐 109(자살예방상담전화)로 바로 전화하거라.</em>"; d.querySelector(".box")?.remove(); btn.remove(); d.querySelector(".pnote")?.remove(); d.querySelector(".no").textContent = "닫기"; return; } /* 이 고민으로는 처방전을 짓지 않으니 결제창으로 보내지 않는다 */
     location.href = PAY_URL + (PAY_URL.includes("?") ? "&" : "?") + "ref=" + r; };
   /* 12/18 운영: 열쇠 있는 링크에서만 시험 결제 두 가지. 매번 새 ref(같은 ref는 한 번만 지을 수 있어서) */

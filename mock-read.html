@@ -298,7 +298,7 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
     const wsay = (who) => { const c = $(".wcap"); if (c) c.innerHTML = `${who ? `고맙다, 우리 ${esc(call(who))}.` : "고맙다."}<br><em>지금 네 처방전을 짓고 있단다.</em>`; };
     const wshow = (who) => {
       $("#bar").hidden = true; $("#nav").hidden = true;
-      $("#m").innerHTML = `<div class="wv"><img class="on" src="img/y/R9c.jpg" alt="차를 따르는 할미"><img alt=""></div><p class="cap cap2 wcap"></p><div class="wpaid" id="wpaid"></div><div class="wk" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div><span id="ws">${WS[0][1]}</span><b id="wp">0%</b></div><i><b id="wi"></b></i></div><div class="wsafe" id="wn"><b>1~2분 걸려요</b></div><div id="we"></div><ol class="wl" id="wl">${WL.map((t, i) => `<li><span>${i + 1}첩</span>${t}<small></small></li>`).join("")}</ol>`;
+      $("#m").innerHTML = `<div class="wv"><img class="on" src="img/y/R9c.jpg" alt="차를 따르는 할미"><img alt=""></div><p class="cap cap2 wcap"></p><div class="wpaid" id="wpaid"></div><div class="wk" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div><span id="ws">${WS[0][1]}</span><b id="wp">0%</b></div><i><b id="wi"></b></i></div><div class="wsafe" id="wn"><b>5~8분 걸려요</b></div><div id="we"></div><ol class="wl" id="wl">${WL.map((t, i) => `<li><span>${i + 1}첩</span>${t}<small></small></li>`).join("")}</ol>`;
       wsay(who);
     };
     const wdraw = () => {
@@ -323,7 +323,7 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
     /* 메일: 그로블이 넘겨준 메일이 있으면 그걸로. 없을 때만 적는 칸(안 적어도 짓기는 계속) */
     const wmail = () => {
       const to = inp.email || o.mail;
-      $("#wn").innerHTML = to ? `<b>창을 닫아도 괜찮아요</b><p>다 지으면 ${esc(to)}로 보내 드려요. 메일이 안 보이면 스팸함도 봐 주세요.</p>` : `<b>1~2분 걸려요</b><p>화면을 열어 두면 여기서 바로 읽을 수 있어요. 닫아도 받으려면 아래에 메일 주소를 적어 주세요.</p>`;
+      $("#wn").innerHTML = to ? `<b>창을 닫아도 괜찮아요</b><p>다 지으면 ${esc(to)}로 보내 드려요. 메일이 안 보이면 스팸함도 봐 주세요.</p>` : `<b>5~8분 걸려요</b><p>화면을 열어 두면 여기서 바로 읽을 수 있어요. 닫아도 받으려면 아래에 메일 주소를 적어 주세요.</p>`;
       $("#we").innerHTML = to ? "" : `<form class="wem"><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="닫아도 받으려면 메일 주소"><button>받기</button></form>`;
       const f = $(".wem"); if (f) f.onsubmit = async (e) => { e.preventDefault(); const v = $("#em").value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return $("#em").focus(); inp.email = v; try { localStorage.setItem("yak_email", JSON.stringify(v)); } catch {} wmail(); post(inp).catch(() => {}); /* 같은 입력이면 서버는 메일만 적고 409(짓는 중) */ };
     };
