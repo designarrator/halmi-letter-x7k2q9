@@ -856,7 +856,7 @@ input:focus,textarea:focus{outline:2px solid #C9A25B;outline-offset:0}
 .pof{display:block;margin:40px 16px 0}.pof b{display:block;font-family:var(--serif);font-size:17px;line-height:28px}.pof small{display:block;margin-bottom:8px;font-size:13px;line-height:20px;color:var(--ink2)}.pof input{width:100%;height:56px;padding:0 16px;border:2px solid #1d1d1d;border-radius:0;background:#fff;font-family:var(--sans);font-size:17px;color:var(--ink)}
 .pos{margin:40px 16px 0;padding:20px;border:2px solid #1d1d1d;background:linear-gradient(rgba(255,251,240,.7),rgba(255,251,240,.7)),url(img/ui/hanji.jpg) center/cover;font-size:15px;line-height:24px}.pos div{display:flex;justify-content:space-between;padding:4px 0}.pos .m{color:var(--red)}.pos .fin{align-items:baseline;margin-top:8px;padding-top:12px;border-top:1px solid #C9AC74}.pos .fin b{font-size:24px;line-height:34px;color:var(--red)}.pon{margin:16px 16px 0;font-size:13px;line-height:20px;color:var(--ink2)}
 body:has(.po) .bot{background:linear-gradient(rgba(255,255,255,0),#fff 30%)}@media(max-width:350px){.poc{grid-template-columns:24px minmax(0,1fr);row-gap:4px}.pocp{grid-column:2;text-align:left;display:flex;gap:8px;align-items:center}.pocp b{order:-1}}
-.ft{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;margin:0 16px 24px}.ft a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--ink2)}
+.ft{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;margin:0 16px 24px}.ft a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--ink2)}.ft .sell{flex-basis:100%;margin:0;text-align:center;font-size:13px;line-height:19px;color:var(--ink2)}
 .vrxb{display:grid;gap:8px}.vrxb div{display:grid;grid-template-columns:48px 60px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13px;line-height:20px;color:var(--ink2)}.vrxb b{font-family:var(--serif);font-size:15px;line-height:24px;color:var(--ink)}.vrxb i{display:block;height:8px;background:#EADBBD}.vrxb u{display:block;height:8px}.vrxb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}.vrxn{margin:12px 0 0;font-size:13px;line-height:20px;color:var(--ink2)}
 .psh{position:fixed;inset:0;z-index:60;background:rgba(20,14,8,.5);display:flex;align-items:flex-end;animation:pshIn .2s ease-out}
 .psh>div{width:100%;max-width:448px;margin:0 auto;background:#fff;border-radius:20px 20px 0 0;padding:12px 20px calc(16px + env(safe-area-inset-bottom));animation:pshUp .25s ease-out}
@@ -2316,7 +2316,7 @@ function renderResult(v, dry) {
   H.push(`<section class="letter"><span>우리 ${esc(NAME)}${voc(NAME)}.<br>할미가 싫은 소리만 해서 미안하구나.<br>그래도 모르고 다치는 것보단<br>낫지 싶었단다.<br>약 잘 챙겨 가고,<br>밥도 거르지 말거라.</span><p class="sig">끝까지 네 편인 할미가</p>${SNOW(10)}</section>`);
   if (!SHARED) H.push(`<section class="share"><p>가까운 사람한테도<br>네 맥 기록을 보여 주련?</p><button id="shareBtn">내 결과 공유하기</button><small>고민 쪽지는 빼고 보내져요.</small></section>`);
   if (!SHARED) H.push(`<section class="again"><button id="againBtn" class="lnk">다른 고민으로 처음부터 보기</button></section>`);
-  H.push(`<footer class="ft"><a href="guide.html">이용 안내와 환불</a><a href="guide.html#ask">문의</a><a href="guide.html#privacy">개인정보</a></footer>`);
+  H.push(`<footer class="ft"><a href="guide.html">이용 안내와 환불</a><a href="guide.html#ask">문의</a><a href="guide.html#privacy">개인정보</a><p class="sell">판매와 결제는 그로블, 문의는 halmi.yakbang@gmail.com</p></footer>`);
   if (dry) return H.join("");
   $("#res").innerHTML = `<div class="res">${H.join("")}</div>`;
   aiApply(v);
@@ -2426,7 +2426,7 @@ function P1(say) {
   document.querySelector(".psh")?.remove();
   const E = EARLY(), o = PRICE.full, pr = E ? PRICE.early : PRICE.full, cta = $("#cta"), had = cta?.classList.contains("on");
   const d = document.createElement("div"); d.className = "psh"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "결제");
-  d.innerHTML = `<div><button class="x" aria-label="닫기">✕</button><div class="hd"></div><p class="psay">${typeof say === "string" && say ? say : "할미가 다 싸 두었단다.<br><em>이제 받아 가거라.</em>"}</p><div class="box"><div><span>2027 처방전</span><span>${won(o)}</span></div>${pr < o ? `<div><span>얼리버드 ${Math.round((1 - pr / o) * 100)}%</span><span class="m">-${won(o - pr)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(pr)}</b></div></div><button class="btn go">${won(pr)} 결제하기</button><button class="no">조금 더 볼게요</button></div>`;
+  d.innerHTML = `<div><button class="x" aria-label="닫기">✕</button><div class="hd"></div><p class="psay">${typeof say === "string" && say ? say : "할미가 다 싸 두었단다.<br><em>이제 받아 가거라.</em>"}</p><div class="box"><div><span>2027 처방전</span><span>${won(o)}</span></div>${pr < o ? `<div><span>얼리버드 ${Math.round((1 - pr / o) * 100)}%</span><span class="m">-${won(o - pr)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(pr)}</b></div></div><button class="btn go">${won(pr)} 결제하기</button><p class="pnote">결제하면 할미가 바로 처방전을 짓기 시작해요. 받은 뒤에는 마음이 바뀌어도 환불이 어려워요. <a href="guide.html#refund" target="_blank" rel="noopener">환불 기준</a></p><button class="no">조금 더 볼게요</button></div>`;
   document.body.appendChild(d); cta?.classList.remove("on"); document.body.style.overflow = "hidden";
   const close = () => { d.remove(); document.body.style.overflow = ""; if (had) cta?.classList.add("on"); };
   d.onclick = (e) => { if (e.target === d) close(); };
@@ -2562,6 +2562,23 @@ let end = Date.parse(PRICE.until);
   const ref = !SHARED && !Q.get("demo") ? LS.get("yak_ref") : null; if (!ref) return;
   try { const o = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "order_status", ref }) }).then((r) => r.json()); if (o?.paid && !o.reading_id) location.replace("read.html"); /* 다 지은 뒤엔 메일 링크로. 새로 보려는 사람을 막지 않게 */ } catch {}
 })();
+/* 12/22 문 6 단계 기록: land(첫 화면) · pay_view(결제 시트 열림) · pay_click(결제 버튼 누름). index.html evQ 방식 그대로, 못 보내면 쌓았다가 다음에 다시.
+   uid는 이 브라우저 무작위 번호(yak_uid), 결제 뒤 주문과 잇도록 yak_ref가 있으면 같이. 꼬리표(utm_*)는 들어올 때 저장해 모든 단계에 싣는다. 열쇠·?test 접속은 test=true */
+const EV_TEST = !!KEY || Q.has("test");
+const UTM = (() => { const m = { utm_source: "src", utm_campaign: "camp", utm_content: "ad", utm_medium: "med", utm_term: "term" }, o = {}; for (const [k, f] of Object.entries(m)) { const v = Q.get(k); if (v) o[f] = v.slice(0, 80); } if (Object.keys(o).length) LS.set("yak_utm", o); return LS.get("yak_utm") || {}; })();
+const EVUID = (() => { let u = LS.get("yak_uid"); if (!u) { u = crypto.randomUUID(); LS.set("yak_uid", u); } return u; })();
+const evQ = () => LS.get("yak_ev_q") || [];
+async function sendEv(rec) { try { const r = await fetch(API, { method: "POST", keepalive: true, headers: { "content-type": "application/json", ...(KEY ? { "x-halmi-key": KEY } : {}) }, body: JSON.stringify({ action: "event", ...rec }) }); return r.ok || r.status === 400; } catch { return false; } }
+async function track(step) {
+  const ref = LS.get("yak_ref"), rec = { uid: EVUID, variant: "y2", step, price: EARLY() ? PRICE.early : PRICE.full, test: EV_TEST, at: new Date().toISOString(), ...UTM, ...(ref ? { ref } : {}) };
+  if (!(await sendEv(rec))) LS.set("yak_ev_q", [...evQ(), rec].slice(-50));
+}
+async function flushEv() { const q = evQ(); if (!q.length) return; LS.set("yak_ev_q", []); for (const rec of q) if (!(await sendEv(rec))) LS.set("yak_ev_q", [...evQ(), rec].slice(-50)); }
+if (!SHARED && !Q.get("demo")) {
+  flushEv().then(() => track("land"));
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && n.classList.contains("psh") && track("pay_view")))).observe(document.body, { childList: true });
+  document.addEventListener("click", (e) => { if (e.target.closest?.(".psh .go")) track("pay_click"); }); /* 결제 버튼 함수는 그대로 두고, 버튼 함수가 yak_ref를 만든 뒤(거품 단계) 따로 보낸다 */
+}
 /* 시작 */
 if (GO) (askAnswer(), fetchChart()).then(() => S8()).catch((e) => ($("#app").innerHTML = `<p style="padding:40px;text-align:center">계산을 못 했어요 (${esc(e.message)})</p>`));
 else if (SHARED) fetchChart().then(() => S8()).catch((e) => ($("#app").innerHTML = `<p style="padding:40px;text-align:center">계산을 못 했어요 (${esc(e.message)})</p>`));
