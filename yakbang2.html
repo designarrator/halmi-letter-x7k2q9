@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<!-- 12/22 메타 픽셀(할미약방 신년 처방전 1528014115867242, Palo & Alto 포트폴리오). 열쇠(#k=)·?test·?demo 접속은 안 보냄. Purchase는 안 씀(결제는 그로블) -->
+<script>
+(function(){var q=new URLSearchParams(location.search);window.PX_OFF=/[#&]k=/.test(location.hash)||q.has("test")||!!q.get("demo");
+if(window.PX_OFF){window.px=function(){};return;}
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1528014115867242');fbq('track','PageView');
+var sent={};window.px=function(ev,custom){if(sent[ev])return;sent[ev]=1;try{fbq(custom?'trackCustom':'track',ev)}catch(e){}};})();
+</script>
 <title>[v2] 할미약방 · 2027 정미년</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Hahmlet:wght@700;900&display=swap" rel="stylesheet">
@@ -1426,6 +1434,7 @@ async function S8() {
   show(`<section class="cover"><img src="${IMG("S8")}" alt=""><div class="ct"><p class="ey">${U.y}년 ${String(U.m).padStart(2, "0")}월 ${String(U.d).padStart(2, "0")}일생</p><p class="nm">${esc(U.name)}</p><p class="ln">${esc(callName(U.name))}의 2027년,<br>다칠 곳부터 짚어 보마</p><p class="down">아래로 내려 읽어요 ↓</p></div>${SNOW(28)}</section><div id="res"></div>`, "", false);
   renderResult(CH);
   loadAnswer();
+  if (!SHARED) px("FreeResult", true); // 메타 픽셀: 무료 결과 도달(광고 최적화 기준)
 }
 
 /* 고민에 대한 할미 답(Haiku, 서버 answer). 실패하면 계산값으로 만든 기본 문장 */
@@ -2590,8 +2599,8 @@ async function track(step) {
 async function flushEv() { const q = evQ(); if (!q.length) return; LS.set("yak_ev_q", []); for (const rec of q) if (!(await sendEv(rec))) LS.set("yak_ev_q", [...evQ(), rec].slice(-50)); }
 if (!SHARED && !Q.get("demo")) {
   flushEv().then(() => track("land"));
-  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && n.classList.contains("psh") && track("pay_view")))).observe(document.body, { childList: true });
-  document.addEventListener("click", (e) => { if (e.target.closest?.(".psh .go")) track("pay_click"); }); /* 결제 버튼 함수는 그대로 두고, 버튼 함수가 yak_ref를 만든 뒤(거품 단계) 따로 보낸다 */
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && n.classList.contains("psh") && (track("pay_view"), px("ViewContent"))))).observe(document.body, { childList: true });
+  document.addEventListener("click", (e) => { if (e.target.closest?.(".psh .go")) { track("pay_click"); px("InitiateCheckout"); } }); /* 결제 버튼 함수는 그대로 두고, 버튼 함수가 yak_ref를 만든 뒤(거품 단계) 따로 보낸다 */
 }
 /* 시작 */
 if (GO) (askAnswer(), fetchChart()).then(() => S8()).catch((e) => ($("#app").innerHTML = `<p style="padding:40px;text-align:center">계산을 못 했어요 (${esc(e.message)})</p>`));
