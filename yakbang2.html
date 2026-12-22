@@ -1015,7 +1015,7 @@ if (Q.get("demo")) U = { wish: "내년에 이직해도 될까요? 지금 회사�
 if (Q.get("demo") && Q.get("wish") != null) { U.wish = Q.get("wish"); const b = (Q.get("b") || "").split("-"); if (b.length >= 3) Object.assign(U, { y: +b[0], m: +b[1], d: +b[2], hour: +(b[3] ?? 12), minute: 0, known: b[3] != null, love: Q.get("love") || "" }); if (Q.get("name")) U.name = Q.get("name"); if (Q.get("g")) U.gender = Q.get("g"); if (Q.get("cal")) U.cal = Q.get("cal"); U.loveLen = Q.get("ll") || ""; } // 시험용
 /* 12/17 목업: ?go=1&n=이름&b=YYYY-MM-DD-HH-mm&w=고민&love=연애중&g=f 로 열면 첫 화면을 건너뛰고 바로 결과 */
 const GO = !!Q.get("go");
-if (GO) { const b = (Q.get("b") || "").split("-"); U = { wish: Q.get("w") || "", name: (Q.get("n") || "손주").slice(0, 10), y: +b[0], m: +b[1], d: +b[2], cal: "solar", hour: b[3] != null ? +b[3] : "", minute: b[4] != null ? +b[4] : 0, known: b[3] != null, gender: Q.get("g") === "m" ? "m" : "f", love: Q.get("love") || "", loveLen: Q.get("ll") || "" }; }
+if (GO) { const b = (Q.get("b") || "").split("-"); U = { wish: Q.get("w") || "", name: (Q.get("n") || "손주").slice(0, 10), y: +b[0], m: +b[1], d: +b[2], cal: Q.get("cal") === "lunar" ? "lunar" : "solar", hour: b[3] != null ? +b[3] : "", minute: b[4] != null ? +b[4] : 0, known: b[3] != null, gender: Q.get("g") === "m" ? "m" : "f", love: Q.get("love") || "", loveLen: Q.get("ll") || "" }; }
 /* A12 공유 링크로 들어온 사람: 남의 결과를 보여 주고, 버튼은 «나도 짚어 보기» */
 let SHARED = false;
 if (Q.get("s")) { try { const o = JSON.parse(decodeURIComponent(escape(atob(Q.get("s").replace(/-/g, "+").replace(/_/g, "/"))))); U = { wish: "", name: String(o.n || "").slice(0, 10), y: +o.y, m: +o.m, d: +o.d, cal: o.c === "lunar" ? "lunar" : "solar", hour: o.h === "" ? "" : +o.h, minute: o.mi === "" ? "" : +o.mi, known: o.h !== "", gender: o.g === "m" ? "m" : "f", love: String(o.l || ""), loveLen: "" }; SHARED = true; } catch {} }
@@ -1352,7 +1352,7 @@ async function S5() {
 }
 /* S6 맥 짚기 (꾹 누르기) */
 async function S6() {
-  fetchChart().catch(() => {}); askAnswer();
+  fetchChart().then((c) => aiStart(c)).catch(() => {}); askAnswer();
   show(`<section class="sc split pulse"><div class="pic">${media("S6", 'style="object-position:center bottom"')}<div class="pulse-zone wait" id="pz"><b></b><svg class="pring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" pathLength="1" id="pg"/></svg></div><p class="ptip off" id="st">여기 손목을 꾹 눌러 주세요</p></div><div class="low"><div id="say"></div></div></section>`, `<button class="btn" id="go" disabled>결과 읽으러 가기</button>`, true, true);
   /* 11/30 누르기 전엔 세 줄만 바로바로, 나머지 말은 손목을 누르는 동안. 동그라미와 안내는 말이 끝난 뒤에 */
   const sid = SID, LOVESAY = { 솔로: "내년에 다가올 사람이 있는지도 같이 보마", 연애중: "만나는 사람 얘기도 같이 보마", 짝사랑중: "마음에 둔 사람, 그 마음 갈 데도 같이 보마", 썸타는중: "오가는 그 사이도 같이 보마", 기혼: "곁 사람 얘기도 같이 보마", 이혼: "곁에 둘 사람 얘기도 같이 보마", 사별: "곁에 남은 사람들 얘기도 같이 보마" };
@@ -1512,6 +1512,7 @@ function crisis(v) {
   const keyE = EG[key.split(":")[1] || lo], miss = key.startsWith("miss"), BAL = isBal(v);
   const FX = { 식상: "삼키던 말이 목까지 차오르지", 재성: "챙길 일이 더 늘어나지", 관성: "눌러 오는 일이 더 많아지지", 인성: "생각이 더 많아지지", 비겁: "고집이 더 세지지" };
   const act1 = [
+    RM(`2 버릇 · ${BAL ? "다섯 기운이 고르게 선 사주: 어디서나 쓰임이 많아 사람들이 자꾸 찾는다, 그게 탈" : `저울이 기운 쪽은 ${WXN[keyE]} 기운(${key.split(":")[1]}, 이 손님에게 «${GMEAN[key.split(":")[1]]}»)이 ${miss ? (gp[lo] < 8 ? "거의 없음" : "모자람") : "넘침"}. 그래서 사는 모습이 보인다`}. 그림 C1: 할미가 이름(${NAME})을 부르며 이 버릇을 짚는 말풍선(bb), 둘레에 이 버릇의 사람이 입버릇처럼 하는 짧은 말 셋이 pop으로 뜸. 이어 큰 글: 그 버릇으로 사는 모습. 다음 글: 그렇게 삼키거나 미뤄 둔 것들이 쌓인 곳(주머니)으로 넘어감. 그림 C2(휘청): 주머니가 산더미${key === "over:재성" ? ", 남 챙기는 일까지 떠안음" : ""}`),
     capt(BAL ? `고르게 선 사람은<br><em>어디서나 쓰임이 많단다.</em>` : `저울이 기운 걸 보면<br><em>네가 어떻게 사는지도 보인단다.</em>`),
     BAL ? capt(`그래서 사람들이<br>자꾸 너를 찾지.<br><em>그게 탈이란다.</em>`) : capt(`${JO(WXN[keyE], "은", "는")} 네게<br>${GMEAN[key.split(":")[1]]}이거든.<br><em>그게 ${miss ? (gp[lo] < 8 ? "거의 없으니" : "모자라니") : "넘치니"}…</em>`),
     `<div class="pn full" id="p1" style="--h:460px;--p:center 30%"><img class="im" src="img/w/c/C1.webp" alt=""><div class="bb" style="left:2%;top:-8%;width:48%"><span>${esc(NAME)}${voc(NAME)}.<br>${T.hit}</span></div>${T.pops.map((t, i) => `<span class="bbs" style="left:${[30, 70, 44][i]}%;top:${[78, 66, 54][i]}%;transition-delay:${0.9 + i * 0.7}s">«${t}»</span>`).join("")}</div>`,
@@ -1596,7 +1597,7 @@ const DR = (() => {
 })();
 /* 12/17 다혜 F: 핑퐁 묻기. ① 왜(원인) → 글자·자리 근거(공짜) → ② 그게 뭔데(본질) → 반만, 문제 첫 마디에서 흐림 → ③ 앞으로(문제) → 잠김(결제 창) */
 const PPD = [];
-const PP = (t, say) => { const id = PPD.push({ t, say }) - 1; return `<section class="pp" data-pp="${id}">${PPask(id, 0)}</section>`; };
+const PP = (t, say, r) => { const id = PPD.push({ t, say, r }) - 1; return `<section class="pp" data-pp="${id}">${PPask(id, 0)}</section>`; };
 function PPask(id, k) { const s = PPD[id].t[k], lk = s.lock ? "🔒 " : ""; return `<div class="ppask"><p class="pph">${k ? "또 걸리는 게 있니?" : "할미한테 물어볼까?"}</p><div class="ppchips">${[s.q, s.alt].filter(Boolean).map((q, i) => `<button type="button" class="${i ? "" : "on"}" data-ppk="${i}">${lk}${q}</button>`).join("")}</div><div class="ppin"><span data-ppt="${esc(s.q)}"></span><button type="button" data-ppgo="${k}">${lk}묻기</button></div></div>`; }
 function PPhide() { const c = document.querySelector("#cta"); if (!c) return; const H = innerHeight; c.classList.toggle("pph", [...document.querySelectorAll(".ppask")].some((a) => { const r = a.getBoundingClientRect(); return r.top < H && r.bottom > H - 170; })); }
 addEventListener("scroll", PPhide, { passive: true }); addEventListener("resize", PPhide);
@@ -1633,7 +1634,79 @@ document.addEventListener("click", (e) => {
 }, true);
  /* 12/16 다혜: 잠근 약 카드 대신 손님 말투로 묻는 말풍선, 누르면 결제 창 */
 document.addEventListener("click", (e) => { const hk = e.target.closest?.(".hask"); if (hk) P1(hk.dataset.say); });
-const capt = (h, s = "") => `<p class="cap">${h}${s ? `<small>${s}</small>` : ""}</p>`;
+/* 12/19 흐름만 주고 문장은 Sonnet이 처음부터: 칸 앞에 «이 자리에서 할 일과 사실»을 주석으로 단다(화면엔 안 보임) */
+const RM = (t) => "<!--r:" + String(t).replace(/<[^>]+>/g, "").replace(/-{2,}/g, "–").replace(/>/g, "›") + "-->";
+const capt = (h, s = "") => `<p class="cap"><span class="cm">${h}</span>${s ? `<small>${s}</small>` : ""}</p>`;
+/* 12/19 «흐름은 유지, 문장·이야기는 사주마다». 틀이 만든 칸을 모아 AI가 이 손님 글로 새로 쓰고(free_text, 12/22부터 Haiku), 줄마다 받아 바꿔 끼운다.
+   사실 검사: 한자는 초안·만세력 글자만, 숫자는 초안 것만, ●는 그대로, 길이 한도. 어긋난 칸은 원래 문장 그대로 */
+const AION = Q.get("ai") !== "0"; /* 12/22 손님 화면 기본으로 켬(?ai=0이면 원래 문장만) */
+const AIS = { key: "", map: {}, done: false, slots: [], live: null };
+const SLOT_SEL = ".cap .cm, .cap small, .bb > span, .bbs, .mem p, .why1, .soul p, .blk > p.tt, .blk > p.ask, .gk, .gl, .dd p, .qenv li > span, .bagb b, .rps article h4, .rps article > p:not(.blur):not(.rpn):not(.rpm), .letter > span, section.pp";
+const plainT = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "x");
+function slotsOf(root, ppd) {
+  const pk = root.querySelector(".pk9"), out = [], tw = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_COMMENT); let r = "", el;
+  while ((el = tw.nextNode())) {
+    if (el.nodeType === 8) { const m = el.data.match(/^r:([\s\S]*)$/); if (m) r = m[1].trim(); continue; }
+    if (!el.matches(SLOT_SEL)) continue;
+    const late = pk && (pk.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !el.closest(".rps,.letter");
+    if (late) continue;
+    if (el.matches("section.pp")) {
+      const P = ppd(+el.dataset.pp); if (!P) continue; const pr = P.r || r;
+      P.t.forEach((it, k) => ["q", "alt", "a", "fog"].forEach((f) => { if (it[f]) out.push({ k: f, t: it[f], pp: [+el.dataset.pp, k, f], r: `${pr} ‖ ${k + 1}번째 물음${it.lock ? "(잠긴 물음: 칩만, 답 없음)" : ""}` }); }));
+      if (P.say) out.push({ k: "say", t: P.say, pp: [+el.dataset.pp, -1, "say"], r: `${pr} ‖ 잠긴 물음을 누르면 나오는 할미 말` });
+      continue;
+    }
+    const t = el.innerHTML.trim(); if (!plainT(t).trim()) continue;
+    const kind = el.matches(".bb > span, .bbs") ? (el.matches(".bbs") ? "pop" : "bb") : el.matches(".cap small") ? "sub" : el.matches(".cap .cm") ? "cap" : el.matches(".qenv li > span, .bagb b, .rps article h4") ? "label" : el.matches(".rps *") ? "rps" : el.matches(".letter *") ? "letter" : el.matches(".mem p") ? "mem" : "line";
+    out.push({ k: kind, t, el, r });
+  }
+  return out.map((x, i) => ({ ...x, i, n: Math.round(plainT(x.t).length * (/bb|pop|label/.test(x.k) ? 1.25 : 1.6) + (/bb|pop|label/.test(x.k) ? 6 : 20)) }));
+}
+/* 초안 문장은 안 보낸다. 그 칸에 든 사실(한자·숫자·감춤 ●)과 모양(줄 수·힘준 곳·보통 길이)만 */
+function slotFacts(t) {
+  const p = plainT(t), hz = [...new Set(p.match(/[一-鿿]/g) || [])].join(""), nu = [...new Set(p.match(/\d+/g) || [])], dots = (p.match(/●/g) || []).length, br = (String(t).match(/<br>/g) || []).length + 1;
+  return [hz && `한자 ${hz}`, nu.length && `숫자 ${nu.join(",")}`, dots && `● ${dots}개`, `줄 ${br}`, /<(em|b)>/.test(t) && "힘준 곳 하나", `보통 ${p.length}자`].filter(Boolean).join(" · ");
+}
+function aiOk(o, n, lim, v) {
+  if (!n || n === "=") return null;
+  let h = esc(n.trim()).replace(/&lt;br\s*\/?&gt;/g, "<br>").replace(/&lt;(\/?)(em|b)&gt;/g, "<$1$2>");
+  if ((h.match(/<em>/g) || []).length !== (h.match(/<\/em>/g) || []).length || (h.match(/<b>/g) || []).length !== (h.match(/<\/b>/g) || []).length) return null;
+  const p = plainT(h); if (p.length > lim || p.length < 2) return null;
+  const G = new Set([...plainT(o), ..."丁未", ...(v.pillars || []).map((x) => x.gz).join(""), ...(v.months || []).map((x) => x.gz).join(""), ...(v.daeun || []).map((x) => x.gz).join("")]);
+  if ([...p].some((c) => /[一-鿿]/.test(c) && !G.has(c))) return null;
+  const on = new Set(plainT(o).match(/\d+/g) || []); if ((p.match(/\d+/g) || []).some((d) => !on.has(d))) return null;
+  if ((p.match(/●/g) || []).length !== (plainT(o).match(/●/g) || []).length) return null;
+  return h;
+}
+function aiFacts(v) {
+  const D = DR(v); const vv = { ...v }; delete vv.flow; delete vv.stages;
+  return { 손님: { 이름: U.name, 성별: U.gender === "m" ? "남" : "여", 나이: 2027 - U.y, 연애: U.love || "", 함께한때: U.loveLen || "", 고민: U.wish || "" }, 만세력: vv, 원국_자리끼리: D.natal, 비어있는자리: D.kong, 별: D.sha };
+}
+function aiStart(v) {
+  if (!AION || !v) return;
+  const PS = PPD.length, html = renderResult(v, true), box = document.createElement("div"); box.innerHTML = html;
+  const sl = slotsOf(box, (id) => PPD[id]); PPD.length = PS;
+  const key = JSON.stringify([U.name, U.wish, U.love, sl.map((x) => x.t)]); if (key === AIS.key) return; 
+  Object.assign(AIS, { key, map: {}, done: false, slots: sl.map(({ k, t, i, n, r }) => ({ k, t, i, n, r, f: slotFacts(t) })) });
+  const my = key;
+  fetch(API, { method: "POST", headers: { "content-type": "application/json", ...(KEY ? { "x-halmi-key": KEY } : {}) }, body: JSON.stringify({ action: "free_text", ...(Q.get("m") === "s" ? { model: "claude-sonnet-5-5" } : {}), facts: aiFacts(v), slots: AIS.slots.map(({ k, i, n, r, f }) => ({ k, i, n, r, f })) }) }).then(async (r) => {
+    if (!r.ok || !r.body) return;
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    const take = (ln) => { const m = ln.match(/^@(\d+)\s+(?:\[[^\]]*\]\s*)?(.*)$/); if (!m || AIS.key !== my) return; const s = AIS.slots[+m[1]]; if (!s) return; const h = aiOk(s.t, m[2], s.n, v); if (h) { AIS.map[s.i] = h; aiPush(s.i); } };
+    for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); const ls = buf.split("\n"); buf = ls.pop(); ls.forEach(take); }
+    if (buf) take(buf); AIS.done = true; console.log("AI 칸", Object.keys(AIS.map).length, "/", AIS.slots.length);
+  }).catch(() => {});
+}
+/* 화면에 이미 그려진 칸: 아직 안 본 곳(화면 아래)만 바꾼다. 처음 그릴 때는 다 */
+function aiPush(i, all) {
+  const L = AIS.live; if (!L) return; const s = L[i], h = AIS.map[i]; if (!s || !h || s.t !== AIS.slots[i]?.t) return;
+  if (s.pp) { const [id, k, f] = s.pp, P = PPD[id]; if (!P) return; if (k < 0) { P.say = h; return; }
+    const sec = document.querySelector(`section.pp[data-pp="${id}"]`); if (sec?.querySelector(".ppme")) return; P.t[k][f] = h;
+    if (k === 0 && (f === "q" || f === "alt") && sec && (all || sec.getBoundingClientRect().top > innerHeight)) sec.innerHTML = PPask(id, 0);
+    return; }
+  if (!s.el.isConnected) return; if (!all && s.el.getBoundingClientRect().top < innerHeight) return; s.el.innerHTML = h;
+}
+function aiApply(v) { if (!AION) return; aiStart(v); AIS.live = slotsOf($("#res"), (id) => PPD[id]); Object.keys(AIS.map).forEach((i) => aiPush(+i, true)); }
 const lockList = (t, items) => `<div class="lock"><h5>🔒 ${t}</h5><ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
 const GRADES = ["대길", "길", "중길", "소길", "말길", "흉", "대흉"];
 const gradeOf = (v) => (/힘이 붙/.test(v.yearVerdict) ? "길" : /섞인/.test(v.yearVerdict) ? "소길" : /정리/.test(v.yearVerdict) ? "소길" : "말길");
@@ -1741,7 +1814,7 @@ function startOwn() { try { localStorage.removeItem("yak_user"); localStorage.re
 /* 11/26 고민 속 사람이 남일 때(«엄마 건강»): 그림은 네 몫(걱정하다 상하는 너), 고민 칸은 «○○ 일은» */
 const WHO_RE = /(엄마|아빠|어머니|아버지|부모님|부모|어머님|아버님|시어머니|시아버지|장모님|장인어른|남동생|여동생|동생|언니|오빠|누나|형|할머니|할아버지|남편|아내|와이프|아들|딸|아이|애기|남자친구|여자친구|남친|여친|애인|친구|동료)/;
 const whoOf = (w) => { const m = String(w || "").match(new RegExp(WHO_RE.source + "(?:의|가|이|는|은|도|랑|이랑)?\\s*(건강|병|수술|아프|아픈|입원|취업|시험|수능|일|사업|빚|돈|결혼|이혼|진로)")); if (!m) return null; const k = m[2]; return { who: m[1], topic: /건강|병|수술|아프|입원/.test(k) ? "body" : /빚|돈/.test(k) ? "money" : /결혼|이혼/.test(k) ? "people" : "work" }; };
-function renderResult(v) {
+function renderResult(v, dry) {
   const WO = whoOf(U.wish), L = { topic: WO ? WO.topic : topicOf(U.wish), who: WO ? WO.who : "" }; L.open = L.topic ? `${{ love: "마음", work: "일", money: "돈", body: "몸", people: "사람" }[L.topic]} 얘기부터 하자꾸나. 네가 물은 게 그쪽이니.` : "";
   const NAME = callName(U.name), T = Object.fromEntries((v.table || []).map((c) => [c.label, c]));
   const meCh = T["일"]?.gan || "", baseCh = T["월"]?.zhi || "", me = T["일"]?.ganM || "", base = T["월"]?.zhiM || "";
@@ -1880,6 +1953,7 @@ function renderResult(v) {
   const ORD = ["하나", "둘", "셋"];
   /* R1 쪽지 */
   H.push(`<div class="wt">`);
+  H.push(RM(`1 들어가기 · 그림 R1a: 할미가 손님이 적어 낸 고민 쪽지를 펴 읽는 장면. 그림 R1b: 쪽지 위에 고민 글이 보이고 할미가 한 군데 동그라미를 침. 고민: «${U.wish || ""}». 할 일: 쪽지를 다 읽었고 그 속 어디가 마음에 걸렸는지 알아챘다는 것, 이 고민은 반드시 짚어 주겠다는 약속. 작은 글: 본론 전에 먼저 볼 것이 있다는 다리. 답·판정은 아직 없음`));
   if (U.wish) {
     H.push(pn({ img: "R1a", h: 460, kind: "full", pos: "center 25%", b: [{ t: "네가 적은 것부터<br>읽어 봤다.", x: 50, y: 60, w: 46 }] }));
     H.push(`<div class="pn box wish" style="--h:360px"><img class="im" src="${IMG("R1b")}" alt=""><p class="wt2" id="wt2">${esc(U.wish)}</p><svg class="ring" viewBox="0 0 200 120" preserveAspectRatio="none"><path pathLength="1" d="M150 14 C 118 2, 52 4, 22 26 C -2 44, 4 84, 42 104 C 84 124, 160 116, 188 86 C 206 64, 196 26, 160 14 C 132 6, 96 8, 70 16"/></svg><div class="bb" style="left:46%;top:72%;width:50%"><span>…그래그래,<br>이게 마음에<br>걸렸구나.</span></div></div>`);
@@ -1887,17 +1961,21 @@ function renderResult(v) {
   }
   /* 1장 맥 기록지 + 2장 병 하나(저울·삼킴·이런 적) — 원래 R2~R4 */
   /* R2 맥 기록지 */
+  H.push(RM(`1 맥 기록지 · 그림 R2a: 할미가 손가락으로 짚어 가며 여덟 글자를 기록지에 옮겨 적는 장면. 이어 기록지 표(오른쪽부터 태어난 해·달·날·시, 붉은 칸이 일간). 태어난 때 ${U.y}년 ${U.m}월 ${U.d}일${U.known ? ` ${U.hour}시${+U.minute ? ` ${U.minute}분` : ""}` : "(시간 모름)"}. 큰 글: 태어난 때 확인, 작은 글: 기록지 읽는 법. 다음 큰 글: 붉은 칸 일간 ${meCh}(${me})가 손님 자신임을 알려 줌`));
   H.push(pn({ img: "R2a", h: 280, kind: "tilt", pos: "center", sfx: [{ t: "톡, 톡", x: 60, y: 60, r: -10 }], b: [{ t: "네 여덟 글자를<br>맥 기록지에<br>적어 보자.", x: 4, y: -22, w: 50 }] }));
   const EL = { 木: ["목", "#5E9C8F"], 火: ["화", "#D9705A"], 土: ["토", "#C9A25B"], 金: ["금", "#9A948C"], 水: ["수", "#4E5A7A"] };
   const tag = (c) => { const [k, col] = EL[ELOF(c)]; return `<i style="background:${col}">${k}</i>`; };
   H.push(`<div class="pn box ms" style="--h:360px"><img class="im" src="${IMG("R2b")}" alt=""><div class="grid">${["시", "일", "월", "년"].map((l) => { const c = T[l]; return `<div class="${l === "일" ? "me" : ""}"><small>${l}</small><b>${c ? c.gan : "?"}</b>${c ? tag(c.gan) : ""}<b>${c ? c.zhi : "?"}</b>${c ? tag(c.zhi) : ""}</div>`; }).join("")}</div></div>`);
   H.push(capt(`${U.y}년 ${U.m}월 ${U.d}일${U.known ? ` ${U.hour}시${+U.minute ? ` ${U.minute}분` : ""}` : ""}에<br>태어났구나.`, "할미가 맥 기록지에 옮겨 적었단다.<br>오른쪽부터 태어난 해, 달, 날, 시간이야.<br>붉은 칸이 바로 너란다."));
   H.push(capt(`여기 이 <em>${esc(meCh)}</em> 자가 바로 너란다.<br>${esc(me)} 하나지.`));
+  H.push(RM(`1 아픈 데부터 · 그림 R5c: 할미가 잠깐 머뭇거림(듣기 좋은 말로 시작할지 망설이는 순간). 큰 글: 이 손님은 약한 곳부터 봐야 한다는 할미의 결정. 작은 글: 불편한 말이 나와도 손님을 지키려는 뜻이니 끝까지 보라는 당부. 겁주거나 공격하는 말투 금지`));
   H.push(pn({ img: "R5c", h: 300, kind: "box", pos: "center 30%", sfx: [{ t: "흠…", x: 70, y: 8, r: 8 }], b: [{ t: "좋은 말부터<br>해 줄까 하다가…", x: 46, y: -24, w: 50 }] }), capt(`네 사주는<br><em>아픈 데부터 짚어야 약이 되는 사주란다.</em>`, "듣기 싫은 말도 조금 있을 게다. 다 너 덜 다치라고 하는 말이니, 끝까지 들어 보거라.")); /* 12/19 다혜 어머니: «좋은 말로 시작하면 안 되는 사주야»가 너무 공격적 → 문제는 짚되 약이 된다는 쪽으로 */
   /* R3 체질 + 저울 */
+  H.push(RM(`2 태어난 달과 나 · 그림: ${baseCh}(${base}) 철 풍경 속 ${meCh}(${me}). 그림 밑 line: 태어난 달 ${baseCh}(${base})와 그 철에 난 일간 ${meCh}(${me})를 한 줄로 그려 냄. 이어 큰 글: 태어난 달 ${baseCh} 소개, 작은 글: 그 철과 일간 사이(${(() => { const be = ELOF(baseCh), md = ELOF(meCh); return be === md ? "같은 기운의 철: 힘은 넉넉, 고집도 셈" : GEN[be] === md ? "철이 일간을 받쳐 줌: 바탕 힘이 있음" : GEN[md] === be ? "일간이 철에 힘을 내주며 큼: 늘 쓰는 쪽" : CTL[be] === md ? "철이 일간을 누름: 일찍 철이 듦" : "일간이 철을 다스려야 함: 늘 바쁨"; })()}). 다음 큰 글: 겉모습(${WXN[ELOF(meCh)]} 기운이 그대로 드러나 남들 눈엔 멀쩡함), 작은 글: 아무도 모르는 속(겉과 속이 다름)`));
   H.push(`<div class="soul"><img src="img/w/s/${encodeURIComponent(meCh + baseCh)}.webp" onerror="this.src='img/l/L1-7.jpg'" alt=""><p>${esc(baseCh)} ${esc(base)},<br>그 달에 난 ${esc(meCh)} ${esc(me)}</p></div>`);
   H.push(capt(`네가 태어난 달이 <em>${esc(baseCh)}</em>, ${esc(JO(base, "이야", "야"))}.`, (() => { const be = ELOF(baseCh), md = ELOF(meCh); return be === md ? "같은 기운의 철에 났으니, 힘은 넉넉한데 고집도 그만큼 세단다." : GEN[be] === md ? "태어난 철이 너를 받쳐 줬으니, 바탕 힘은 있는 게다." : GEN[md] === be ? "태어난 철에 네 힘을 내주며 컸으니, 늘 쓰는 쪽이었을 게다." : CTL[be] === md ? "태어난 철이 너를 누르니, 일찍 철이 들었을 게다." : "태어난 철을 네가 다스려야 하니, 늘 바빴을 게다."; })()));
   H.push(capt(`${({ 木: "곧게 서 있으니", 火: "환하게 타고 있으니", 土: "묵직하게 앉아 있으니", 金: "단단해 보이니", 水: "잔잔하게 흐르니" })[ELOF(meCh)] || "곧게 서 있으니"}<br>남들은 네가 튼튼한 줄 안단다.`, "속이 어떤지는 아무도 모르고."));
+  H.push(RM(`2 체질 저울 · 그림 R3a 말풍선: 할미가 저울을 꺼내 손님 기운을 달아 보겠다고 함. 이어 저울 놀이 카드(제목 line: 손님이 기운을 하나씩 직접 올려 보도록 권함, 안내 line: 저울 읽는 법 — 왼쪽이 내려가면 넘침, 올라가면 모자람). 그림 R3b 말풍선: 다 올린 뒤 결과 발표: ${isBal(v) ? "다섯 기운이 고르게 섰다" : `${WXN[heavy]}(${Math.round(v.pct[heavy])}%)는 한쪽으로 쿵 내려가고 ${WXN[weak]}(${Math.round(v.pct[weak])}%)는 ${v.pct[weak] < 5 ? "하나도 없다" : "모자라다"}`}`));
   H.push(pn({ img: "R3a", h: 260, kind: "box", pos: "center", b: [{ t: "네 몸에 든 기운을<br>저울에 한번<br>달아 보자꾸나.", x: 48, y: -26, w: 50 }] }));
   H.push(`<section class="blk scale" id="scale"><p class="ey">체질 저울</p><p class="tt">하나씩 올려 보거라</p><p class="ask">왼쪽이 내려가면 넘치고, 올라가면 모자란 거다.</p><div class="stage"><img class="bg" id="scimg" src="img/ui/scale-0.jpg?v=2" alt=""><img class="pre" src="img/ui/scale-L.jpg?v=2" alt=""><img class="pre" src="img/ui/scale-R.jpg?v=2" alt=""><img class="drop" id="drop" src="" alt=""><div class="bub" id="wbub"></div></div><p class="ptip2" id="sctip">약재를 하나 눌러 저울에 올려 보거라</p><div class="tokens">${["木", "火", "土", "金", "水"].map((e, k) => `<button data-e="${e}" style="--k:${k}"><img src="img/ui/i-${ICON[e]}.jpg" alt="">${WXN[e]}</button>`).join("")}</div><p class="tkcnt" id="tkcnt"></p><div class="wres" id="wres"></div></section>`);
   H.push(pn({ img: "R3b", h: 420, kind: "full", pos: "center 30%", b: [{ t: `${isBal(v) ? `자, 봤지?<br>다섯 기운이<br><b>고르게 섰구나.</b>` : `자, 봤지?<br>${JO(WXN[heavy], "은", "는")} 한쪽으로 쿵,<br><b>${JO(WXN[weak], "은", "는")} ${v.pct[weak] < 5 ? "하나도 없구나" : "모자라구나"}.</b>`}`, x: 46, y: 58, w: 52 }] }));
@@ -1918,6 +1996,7 @@ function renderResult(v) {
   if (nTop[1] >= 30) {
     const X8 = [[21.4, 61.6], [40.6, 61.6], [59.4, 61.6], [78.3, 61.6], [19.1, 82.1], [39.9, 82.1], [60.1, 82.1], [80.8, 82.1]]; /* 그림 칸 선을 재서 잡은 칸 한가운데 */
     const cells = [...["시", "일", "월", "년"].map((l) => [T8[l]?.gan, GE]), ...["시", "일", "월", "년"].map((l) => [T8[l]?.zhi, ZE])];
+    H.push(RM(`2 넘치는 기운 · 그림 NP8: 할미가 여덟 글자 판을 짚고 ${nE(nTopE)} 글자에 빨간 동그라미(${n8 ? `${n8}개${ZE[T8["월"]?.zhi] === nTopE ? ", 제일 센 달 자리 포함" : ""}` : "글자엔 안 보이고 속에 숨음"}). 말풍선: 그 표시를 짧게. 큰 글: 일간 ${w}에게 ${nE(nTopE)}는 «${nMean}». 작은 글: 몸으로 치면 ${FRAC} ${nE(nTopE)}, 뿌리보다 많다. 다음 큰 글: 손님이 제 성격 탓으로 여겼을 법한 오해를 짚고, 사주 생김새 때문임을 알려 줌. 다음 그림(${({ jae: "일과 책임을 먼저 집어 드는", gwan: "회사든 집이든 혼자 짊어진", bi: "고집 때문에 돈이 사람한테 새는", sik: "벌여 놓고 마무리 전에 지친", in: "머리로만 백 번 하고 몸이 안 움직이는" })[nRel]} 모습) 말풍선`));
     H.push(`<div class="pn full p8"><img class="im" src="${IMG("NP8")}" alt="여덟 글자를 짚는 할미" loading="lazy"><div class="g8">${cells.map(([c, m], k) => `<span class="${c && m[c] === nTopE ? "on" : ""}" style="left:${X8[k][0]}%;top:${X8[k][1]}%">${c || "?"}</span>`).join("")}</div><div class="bb" style="left:2%;top:-30%;width:54%"><span>${n8 ? `네 여덟 글자 중<br><b>${JO(NUM8, "이", "가")} ${JO(nE(nTopE), "이", "")}다.</b>${ZE[T8["월"]?.zhi] === nTopE ? "<br>제일 센 달 자리까지." : ""}` : `글자엔 안 보여도<br><b>속에 ${JO(nE(nTopE), "이", "가")}<br>숨어 있다.</b>`}</span></div></div>`);
     H.push(capt(`${w}한테 ${JO(nE(nTopE), "은", "는")}<br><em>${nMean}이란다.</em>`, `몸으로 치면 ${FRAC} ${JO(nE(nTopE), "이", "")}다. 네 뿌리보다 많다.`));
     const SC3 = { jae: ["MW3", `누가 시키지 않아도<br><b>네가 먼저 집어 들지.</b>`], gwan: ["MW2", `회사든 집이든<br><b>네가 다 짊어지고 있지.</b>`], bi: ["R6a", `고집은 센데<br><b>돈은 꼭 사람한테 샌다.</b>`], sik: ["MF3", `벌여 놓은 건 많은데<br><b>마무리 전에 지치지.</b>`], in: ["M1", `머리로는 백 번 했는데<br><b>몸이 안 움직이지.</b>`] }[nRel];
@@ -1928,10 +2007,12 @@ function renderResult(v) {
   /* 2장 입이 없다 (식상이 거의 없을 때) */
   const sikE = GEN[dmE], sikP = v.pct[sikE] || 0;
   if (sikP < 8) {
+    H.push(RM(`2 입이 없다 · ${nE(sikE)}(일간 ${w}에게 말·재주, 곧 «입»)가 여덟 글자에 ${nMiss.includes(sikE) ? "한 점도 없음" : "거의 없음"}. 그림 R9b 말풍선: 빠진 게 하나 더 있고 그게 말(입)이라는 것. 그림 NP2 말풍선: 말 대신 행동으로 보여 왔는데 알아주지 않았던 일을 짚는 확인`));
     H.push(PHB("R9b", `하나 더.<br>네 사주엔 ${JO(nE(sikE), "이", "가")}<br><b>${nMiss.includes(sikE) ? "한 점도 없다." : "거의 없다."}</b><br>${w}에게 ${JO(nE(sikE), "은", "는")} 입이란다.`));
     H.push(PHB("NP2", `그게 없으니 너는<br>말 대신 <b>일로</b> 보여 줬지.<br>…안 알아주더라.<br>그렇지?`));
   }
   H.push(CR.act1);
+  H.push(RM(`2 이런 적 있었을 게다 · 그림 R4 말풍선: 손님의 지난 장면으로 넘어가는 다리. 이어 mem 세 줄: 위 버릇(${CR.key})이 만든 지난 장면 셋, 줄마다 다른 생활 장면 하나(누가·어디서·무슨 말). 고민·나이(${2027 - U.y}살 무렵)·연애 상태(${U.love || "모름"})에 맞게, 받은 사실에 없는 직장·자녀·돈 사정은 짓지 않는다. 다음 큰 글: 지금까지 짚은 게 맞았는지 손님에게 되묻는 확인`));
   H.push(pn({ img: "R4", h: 420, kind: "boxR", pos: "center 30%", b: [{ t: "그래서 말이다,<br>이런 적<br><b>있었을 게다.</b>", x: -24, y: 54, w: 60 }] }));
   H.push(`<section class="mem">${CR.past.map((t) => `<p>${lines(t)}</p>`).join("")}</section>`);
   H.push(capt(`어떠냐.<br><em>할미 말이 틀렸니.</em>`));
@@ -1941,7 +2022,7 @@ function renderResult(v) {
     { q: "내년엔 그 말, 어떻게 돼요?", alt: "누구 앞에서 터져요?", lock: 1 }] : [
     { ...(() => { const d = dmE, e = nTopE, g = e === d ? ["저는 왜 늘 혼자 다 해요?", "제가 고집이 센 거예요?"] : GEN[d] === e ? ["저는 왜 말이 먼저 나가요?", "제가 성격이 급한 거예요?"] : CTL[d] === e ? ["저는 왜 늘 남부터 챙겨요?", "제가 오지랖인 거예요?"] : CTL[e] === d ? ["저는 왜 늘 참아요?", "제가 착한 척하는 거예요?"] : ["저는 왜 생각만 많아요?", "제가 겁이 많은 거예요?"]; return { q: g[0], alt: g[1] }; })(), /* 12/19 다혜: «왜 늘 참아요»가 6명에게 */ a: `네 여덟 글자 중 <em>${n8 ? `${JO(NUM8, "이", "가")} ${JO(nE(nTopE), "이", "")}` : `몸의 ${FRAC} ${JO(nE(nTopE), "이", "")}`}</em>다. ${w}한테 그건 ${nMean}이야. 그게 늘 네 몸보다 커서, <em>내려놓는 법을 몰랐던</em> 거다.` },
     { q: "그럼 참은 건 다 어디로 가요?", alt: "그래서 제가 늘 지쳤던 거예요?", a: `몸으로 간다. 말로 못 푼 걸 몸이 대신 앓지.`, fog: `그런데 내년엔 그게 한 번에 올라오는 때가 있다. 그게 누구 앞에서냐가` },
-    { q: "내년엔 어떻게 돼요?", alt: "누구 앞에서 터져요?", lock: 1 }], "누구 앞에서 터지는지가 제일 중요하단다.<br><em>그 사람과 그 달까지 처방전에 적어 두었다.</em>"), `<i id="ctaAt"></i>`);
+    { q: "내년엔 어떻게 돼요?", alt: "누구 앞에서 터져요?", lock: 1 }], "누구 앞에서 터지는지가 제일 중요하단다.<br><em>그 사람과 그 달까지 처방전에 적어 두었다.</em>", `3 채팅 1 · 손님이 칩을 눌러 세 번 묻는다. 첫 물음 주제: ${sikP < 8 ? "말을 삼키는 까닭" : "늘 이렇게 되는 까닭(위 넘치는 기운)"}, 제 성격 탓인지 → 답 사실: ${sikP < 8 ? `일간 ${v.dm} ${w}에게 ${nE(sikE)}는 입인데 여덟 글자에 ${nMiss.includes(sikE) ? "한 점도 없음" : "거의 없음"}, 못 하는 게 아니라 꺼낼 길이 없게 태어남` : `여덟 글자 중 ${n8 ? `${NUM8} ${nE(nTopE)}` : `몸의 ${FRAC} ${nE(nTopE)}`}, 타고난 것`}. 둘째 물음 주제: 참은 것이 가는 곳 → 답 사실: ${sikP < 8 && nTop[1] >= 30 && nTopE !== dmE ? "일로 떠안음" : "몸이 대신 앓음"}; fog: 내년에 그게 한꺼번에 올라오는 때가 있고, 그 상대가 누구인지 말하기 직전에 끊김. 셋째 물음(잠김) 주제: 내년, 그리고 누구 앞에서. say: 그 사람과 그 달은 처방전에 있다는 것`), `<i id="ctaAt"></i>`);
   H.push(`</div>`);
   /* 3장 네 자리끼리 싸운다 */
   const RELT = { 원진: "이유 없이 서로 꺼리는 사이다", 형: "서로 찌른다", 충: "정면으로 부딪힌다", 해: "서로 발을 건다", 파: "서로 깨뜨린다" };
@@ -1954,15 +2035,18 @@ function renderResult(v) {
   const NAT = DD.natal.filter((r, i, a) => a.findIndex((q) => q.a + q.b === r.a + r.b) === i).slice(0, 3);
   if (NAT.length || ["겁재", "비견"].includes((v.ss || []).find((x) => x.label === "월")?.gan)) {
     H.push(`<div class="wt">`);
+    H.push(RM(`4 본론 · 그림 H1 말풍선: 할미가 자세를 고쳐 앉음, 본론 시작 신호. 큰 글: 사주는 글자뿐 아니라 자리와 자리 사이를 본다는 설명(년=어린 시절·부모, 월=집안·일터, 일=나와 곁 사람, 시=앞날)`));
     H.push(W3("H1", BR("이제부터가<br><b>진짜다.</b>"), { h: 300 }));
     H.push(capt(`사주는 글자만 보는 게 아니야.<br><em>글자가 어느 자리에 앉았는지,<br>그 자리끼리 사이가 어떤지를 본다.</em>`));
     NAT.forEach((r, ri) => {
       const sc = SCN[r.a + r.b] || SCN[r.b + r.a] || ["NJ1", "두 자리가<br><em>서로 등을 돌린다.</em>", ""];
+      H.push(RM(`4 자리끼리 · ${SN4[r.a]}에 ${r.za}, ${SN4[r.b]}에 ${r.zb}. 둘이 ${r.rel}(${RELT[r.rel]}). 그림 말풍선: 두 자리와 글자, 그 사이를 짧게. 큰 글·작은 글: 그 두 자리(${SN4[r.a]}, ${SN4[r.b]})가 부딪혀 이 손님 삶에서 생겼을 모습`));
       H.push(PHB(sc[0], `${SN4[r.a]}엔 ${r.za},<br>${SN4[r.b]}엔 ${ZJ(r.zb, "이", "가")} 앉았다.<br>이 둘이 <b>${r.rel}</b>,<br>${RELT[r.rel]}.`, ri % 2));
       H.push(capt(sc[1], sc[2]));
     });
     const mSS = (v.ss || []).find((x) => x.label === "월")?.gan;
     if (mSS === "겁재" || mSS === "비견") {
+      H.push(RM(`4 옆 자리 · 월간에 ${mSS}: 일간 바로 옆에 ${ELOF(T["월"]?.gan || "") === dmE ? "닮은 같은 기운" : "닮은 기운"} 하나가 붙어 있다. 그림 VS2·MW1 말풍선: 함께 크는 사이 같지만 볕(공)은 그쪽이 먼저 쬠. 큰 글: 일은 손님이 하고 공은 곁 사람이 가져간 경험을 짚음`));
       H.push(pn({ img: "VS2", h: 320, kind: "boxR", pos: "center 30%", b: [{ t: `네 바로 옆에<br><b>너랑 닮은 ${ELOF(T["월"]?.gan || "") === dmE && dmE === "木" ? "풀 한 포기" : "기운 하나"}</b>가<br>붙어 있단다.`, x: -24, y: 56, w: 60 }] }));
       H.push(W3("MW1", BL(`같이 크는 사이 같아도<br><b>볕은 그쪽이 먼저 쬔단다.</b>`)));
       H.push(capt(`일은 네가 다 해 놓고<br><em>공은 옆에서 가져간 적, 있었지.</em>`));
@@ -1974,7 +2058,7 @@ function renderResult(v) {
       H.push(PP([
         { q: "왜 하필 그 둘이 부딪혀요?", alt: "제가 예민한 거예요?", a: `${SN4[r0.a]} ${ZJ(r0.za, "과", "와")} ${SN4[r0.b]} ${ZJ(r0.zb, "이", "가")} ${r0.rel}이다. ${DEEP[r0.rel]}` },
         { q: "그게 누구 얘기예요?", alt: cpl ? "제 짝이랑도 그래요?" : "사람 얘기예요, 일 얘기예요?", a: `${ZJ(r0.zb, "은", "는")} 네게 <em>${ssB || "가까운 기운"}</em>, ${JO(WHO, "이", "")}다.`, fog: `그게 ${JO(SN4[r0.a], "과", "와")} 엉켰으니, 네가 고르는 사람은 늘 ${JO(SN4[r0.a], "을", "를")} 닮은 데가 있어서` },
-        { q: "그 사람이랑 내년엔 어떻게 돼요?", alt: "끊어야 해요, 버텨야 해요?", lock: 1 }], `엉킨 자리마다 사람이 하나씩 앉아 있다.<br><em>${NAT.map((r) => r.za + r.zb).join(", ")}, 누가 누군지 적어 두었다.</em>`));
+        { q: "그 사람이랑 내년엔 어떻게 돼요?", alt: "끊어야 해요, 버텨야 해요?", lock: 1 }], `엉킨 자리마다 사람이 하나씩 앉아 있다.<br><em>${NAT.map((r) => r.za + r.zb).join(", ")}, 누가 누군지 적어 두었다.</em>`, `4 채팅 2 · 첫 물음 주제: 그 둘이 부딪히는 까닭 / 손님이 예민한 탓인지 → 답 사실: ${SN4[r0.a]} ${r0.za}와 ${SN4[r0.b]} ${r0.zb}가 ${r0.rel}, ${DEEP[r0.rel].replace(/<[^>]+>/g, "")}. 둘째 물음 주제: 그게 누구 이야기인지${cpl ? " / 짝과의 사이" : " / 사람 일인지 일 문제인지"} → 답 사실: ${r0.zb}는 이 손님에게 ${ssB || "가까운 기운"}, 곧 ${WHO}; fog: 그게 ${SN4[r0.a]}와 엉켜 손님이 고르는 사람이 늘 ${SN4[r0.a]}를 닮는다는 데서, 누구인지 직전에 끊김. 셋째 물음(잠김) 주제: 그 사람과의 내년 / 끊을지 버틸지. say: 엉킨 자리(${NAT.map((r) => r.za + r.zb).join(", ")})마다 앉은 사람이 누구인지 처방전에 있다는 것`));
     }
     H.push(`</div>`);
   }
@@ -1984,13 +2068,14 @@ function renderResult(v) {
   const K0 = DD.kong[0], S0 = DD.sha[0];
   if (K0 || S0) {
     H.push(`<div class="wt">`);
-    if (K0) { const kg = KG(K0.ss); H.push(PHB("NK1", `${SN4[K0.seat]} ${K0.zhi}엔<br>탈이 하나 더 있다.<br><b>비어 있다.</b>`), capt(`${ZJ(K0.zhi, "은", "는")} 네게 ${kg[0]}이다.<br><em>그게 비었어.</em>`, `${kg[1]} ${kg[2]}`)); }
-    if (S0) { const t = SHT[S0.n]; H.push(PHB(t[0], `${SN4[S0.seat]}엔<br><b>${S0.n}</b>가 앉았다.<br>${t[1]}.`), capt(t[2])); }
+    if (K0) { const kg = KG(K0.ss); H.push(RM(`4 비어 있는 자리 · ${SN4[K0.seat]} ${K0.zhi}가 비었다(공망). ${K0.zhi}는 이 손님에게 «${kg[0]}». 그림 NK1 말풍선: 탈이 하나 더, 빈자리가 있다는 것. 큰 글: 그 자리가 빈 것. 작은 글: 그래서 겪었을 헛헛함(예: ${kg[1]})`)); H.push(PHB("NK1", `${SN4[K0.seat]} ${K0.zhi}엔<br>탈이 하나 더 있다.<br><b>비어 있다.</b>`), capt(`${ZJ(K0.zhi, "은", "는")} 네게 ${kg[0]}이다.<br><em>그게 비었어.</em>`, `${kg[1]} ${kg[2]}`)); }
+    if (S0) { const t = SHT[S0.n]; H.push(RM(`4 별 · ${SN4[S0.seat]}에 ${S0.n}(${t[1].replace(/<br>/g, " ")}). 그림 말풍선: 그 자리에 앉은 별. 큰 글: 그 별이 이 손님 삶에서 사는 모습`)); H.push(PHB(t[0], `${SN4[S0.seat]}엔<br><b>${S0.n}</b>가 앉았다.<br>${t[1]}.`), capt(t[2])); }
     H.push(`</div>`);
   }
   /* 5장 지나온 길 */
   H.push(`<div class="wt">`);
   /* 4장 지나온 길: 지난 해 달력에 코드로 표시 */
+  H.push(RM(`5 지나온 길 · 그림 R15a: 지난 다섯 해 달력(2022~2026, 해마다 ○힘·✕막힘·△섞임 표시), 말풍선: 지난 다섯 해 달력을 펼침. 힘 붙은 해 ${nGood.join(",") || "없음"}, 막힌 해 ${nBad.join(",") || "없음"}. 큰 글: 그 해들의 흐름(${nGood.length && nBad.length >= 2 ? `${nGood.slice(-2).join(", ")}년엔 힘이 붙다가 ${nBad[0]}년부터 무거워짐` : "있는 사실만"}). ${nBad.includes(2026) ? "그림 말풍선: 올해(2026)도 막힌 해였는데 겉으로 티 안 내고 버틴 것을 알아봄." : ""}${nDae ? ` 십 년 운: ${nDae.age}살(${nDae.year}년)에 십 년 판 ${nDae.gz}로 바뀜 → 큰 글 두 개: 그 해 십 년 판이 바뀐 것, 그 뒤 달라진 것(${nBad.includes(nDae.year) ? "막히기 시작한 해가 바로 판이 바뀐 해" : "있는 사실만"}).` : ""}`));
   const yr5 = nY.filter((x) => x.y >= 2022 && x.y <= 2026);
   if (yr5.length === 5) {
     const MKY = (x) => (/힘이 붙/.test(x.label) ? ["○", "힘"] : /조심/.test(x.label) ? ["✕", "막힘"] : ["△", "섞임"]);
@@ -2004,36 +2089,46 @@ function renderResult(v) {
     H.push(`<div class="dstrip">${d3.map((d) => `<div class="${d === nDae ? "cur" : ""}"><small>${d === nDae ? "지금 십 년" : d.age < nDae.age ? "지난 십 년" : "다음 십 년"}</small><b>${d.age}~${d.age + 9}살</b><small>${d.year}~${d.year + 9}</small></div>`).join("")}</div>`);
     H.push(capt(nBad.includes(nDae.year) ? `${nDae.year}년, 막히기 시작한 그 해가<br><em>바로 판이 바뀐 해란다.</em>` : ((() => { const sc = [...String(nDae.gz || "")].reduce((a, c) => a + ((v.useful || []).includes(ELOF(c)) ? 1 : (v.avoid || []).includes(ELOF(c)) ? -1 : 0), 0), L = sc >= 1 ? "힘이 붙" : sc <= -1 ? "조심" : ""; /* 12/19: 십 년 운 글자가 채울 기운인지 덜 기운인지 */ return /힘이 붙/.test(L) ? `${nDae.year}년부터<br><em>길이 조금씩 열렸을 게다.</em>` : /조심/.test(L) ? `${nDae.year}년부터<br><em>지는 짐이 늘었을 게다.</em>` : `그때부터 좋고 궂은 게<br><em>섞여 들어왔을 게다.</em>`; })())));
   }
+  H.push(RM(`5 애썼구나 · 그림 M4: 지친 손님 곁의 할미. 큰 글: 지금까지 버텨 온 것을 인정, 작은 글: 위로`));
   H.push(pn({ img: "M4", h: 300, kind: "full m4", pos: "center" }));
   H.push(capt(`그래도 지금까지는<br><em>어떻게든 버텨 왔지.</em>`, "참 많이 애썼구나."));
+  H.push(RM(`6 돌아서기 · 큰 글: 다른 풀이들은 듣기 좋은 말을 해 주고 그것도 나쁘지 않다는 인정. 그림 M5 말풍선: 그래도 할미는 손님이 덜 힘들기를 바라는 마음. 큰 글: 가장 어려운 고비를 미리 알아야 막으니 불편해도 짚겠다는 다짐. 겁주기 아님`));
   H.push(capt(`다른 데 가면<br>다들 좋은 얘기를 해 줄 게다.<br>그것도 좋지.`));
   H.push(pn({ img: "M5", h: 500, kind: "full m5", pos: "center 30%", b: [{ t: "그런데 할미는<br><b>네가 결국<br>덜 힘들었으면 해서.</b>", x: 20, y: 95, w: 60 }] }));
   H.push(capt(`제일 어려운 걸 알아야<br>미리 막을 수 있거든.<br><em>조금 불편해도 콕 짚어 주마.</em>`));
   H.push(`</div>`);
   /* 6장 2027, 세 방향에서 온다 */
   H.push(`<div class="wt">`);
+  H.push(RM(`7 2027 약재 · 그림 R5a 말풍선: 할미가 약연에 내년 기운을 담아 두고 손님이 직접 문질러 보도록 권함. 이어 약재 문지르기 카드: 제목 line(문지르면 2027년이 드러난다는 안내), 머리 line(${ASKED ? "손님이 물은 일의 내년" : "손님의 내년"}을 여는 말, 이름 ${NAME}), 판정은 가려 둠, 밑줄 line(${ASKED ? "되는지·언제인지는 따로 싸 두었다는 것" : "어디가 센지는 처방전에 있다는 것"}). 판정 내용은 말하지 않는다`));
   H.push(pn({ img: "R5a", h: 440, kind: "full", pos: "center 30%", b: [{ t: "이제 네 2027년이다.<br>내년 기운을 약재에<br>담아 뒀으니<br><b>문질러 보거라.</b>", x: 46, y: 56, w: 52 }] }));
   H.push(`<section class="blk"><p class="tt">약재를 문지르면<br>네 2027년이 보인단다</p><div class="grind snap" id="grind"><div class="gradeCard"><p class="gy">2027 정미년, 붉은 양의 해</p><p class="gk">${esc(NAME)}${hasJ(NAME) ? "이" : ""}${ASKED ? "가 물은 것, 내년엔" : "의 내년은"}</p><p class="g gv">${TP ? `<span class="gfog">${TP.big.replace(/\n/g, "<br>")}</span>` : ASKED ? `<span class="gfog">${verdictBr(v, CR)}</span>` : verdictBr(v, CR)}</p><p class="gl">${ASKED ? "되는지, 언제인지는 따로 싸 두었다." : "어디가 센지는 처방전에 적어 두었다."}</p></div><canvas id="gc"></canvas>${SNOW(8)}</div><div id="after" style="display:none"></div></section>`);
   H.push(`<div style="height:40px"></div>`);
+  if (nY27 && nY27.score <= -8) H.push(RM(`7 센 해 · 그림 VS2b 말풍선: 할미가 놀람, 이만큼 센 해는 드묾`));
   if (nY27 && nY27.score <= -8) H.push(pn({ img: "VS2b", h: 300, kind: "boxR", pos: "center 30%", b: [{ t: "이 일 오래 했어도<br><b>이렇게 센 해는<br>드물게 본다.</b>", x: -24, y: 58, w: 60 }] }));
   const YGM = { 상관: "참던 입이 열리는 기운", 식신: "뭔가 벌이고 싶어지는 기운", 겁재: "네 몫을 나눠 가져가는 기운", 비견: "너랑 같은 걸 노리는 사람이 나타나는 기운", 정인: "기댈 데가 생기는 기운", 편인: "생각이 꼬리를 무는 기운", 정관: "윗사람이 조여 오는 기운", 편관: "정면으로 눌러 오는 기운", 정재: "돈과 책임이 늘어나는 기운", 편재: "큰돈이 눈앞에 어른거리는 기운" };
+  H.push(RM(`7 내년 글자 · 큰 글: 내년 글자를 내보임(밑에 丁未 카드: 붉은 불·마른 여름 흙). 다음 큰 글: 하늘 글자 丁은 이 손님에게 ${DD.yGan}, 곧 «${YGM[DD.yGan]}»`));
   H.push(capt(`내년 글자는 이거다.`), `<div class="gz27"><b>丁未</b><small>붉은 불 · 마른 여름 흙</small></div>`);
   H.push(capt(`하늘 글자 丁은 네게<br><em>${YGM[DD.yGan]}</em>이다.`));
   if (nMiss.includes("火")) {
+    H.push(RM(`7 없던 불 · 이 손님 여덟 글자에 불이 없는데 내년엔 크게 들어온다. 그림 C3 말풍선: 없던 불이 오니 반가울 거라는 손님 생각을 짚음. 그림 C4(펑!) 말풍선: 반전, 삼켜 온 말이 한꺼번에 터짐`));
     H.push(pn({ img: "../c/C3", h: 420, kind: "full", pos: "center 30%", b: [{ t: "네 사주에 없는 불이<br><b>내년엔 크게 들어와.</b><br>반가울 것 같지?", x: 46, y: 64, w: 52 }] }));
     H.push(pn({ img: "../c/C4", h: 260, kind: "tilt", pos: "center", sfx: [{ t: "펑!", x: 6, y: 8, r: -8 }], b: [{ t: "아니다.<br><b>삼키던 말이<br>한꺼번에 터진단다.</b>", x: 2, y: 62, w: 54 }] }));
   }
+  if (DD.sgg) H.push(RM(`7 윗자리 · 내년 丁 불이 곧장 ${SN4[DD.sgg.seat]} ${DD.sgg.ch}를 친다. ${DD.sgg.ch}는 윗사람·직함·규칙. 그림 NX1 말풍선: 옳은 말을 해도 윗사람 눈 밖에 나기 쉬운 해. 큰 글: 문제는 그 한마디가 나오는 때`));
   if (DD.sgg) H.push(PHB("NX1", `그 불이 곧장<br>${SN4[DD.sgg.seat]} ${ZJ(DD.sgg.ch, "을", "를")} 친다.<br><b>맞는 말을 해도<br>찍히는 해다.</b>`), capt(`${ZJ(DD.sgg.ch, "은", "는")} 윗사람, 직함, 규칙이야.<br><em>그 한 마디가 언제 나오느냐가 문제다.</em>`));
   if (DD.tri) {
     const two = [...DD.tri].filter((z) => z !== "未"), said = NAT.some((r) => two.includes(r.za) && two.includes(r.zb));
+    H.push(RM(`7 삼형 · 이 손님 안의 ${two[0]}와 ${two[1]}${said ? "(앞에서 서로 찌른다고 말함)" : "(원래 서로 엉킴)"}, 내년 땅 글자 未가 들어와 ${DD.tri} 삼형이 다 모인다. 몇십 년에 한 번. 평생 안에서 찌르던 게 내년엔 밖으로 터진다`));
     H.push(capt(`${said ? "아까 네 안에서" : "네 안의"} ${two[0]}과 ${two[1]}${said ? "이 찌른다 했지." : "은 원래 서로 엉켜 있다."}<br><em>내년 땅 글자가 未다.</em>`));
     H.push(`<div class="tri3"><div><b>${two[0]}</b><small>네 안</small></div><div><b>${two[1]}</b><small>네 안</small></div><div class="in"><b>未</b><small>2027</small></div><p>${DD.tri} 삼형</p></div>`);
     H.push(capt(`<em>셋이 다 모인다.</em><br>몇십 년에 한 번 오는 판이야.`, "평생 안에서 찌르던 게, 내년엔 밖으로 터진다."));
   }
   const STB = { 묘: ["창고에 든다", "힘껏 뻗던 기운이 한 해 갇힌다.<br><em>벌일수록 막히는 해다.</em>", "창고에 드는"], 사: ["숨이 멎는 자리에 든다", "하던 게 한 번 뚝 끊긴다.<br><em>억지로 이으면 더 아프다.</em>", "숨이 멎는"], 절: ["끊어지는 자리에 든다", "붙잡고 있던 게 끊어진다.<br><em>사람이든 일이든.</em>", "끊어지는"], 병: ["앓는 자리에 든다", "마음보다 몸이 먼저 신호를 보낸다.<br><em>그걸 무시하면 오래 간다.</em>", "앓는"], 쇠: ["꺾이는 자리에 든다", "기운이 한풀 꺾인다.<br><em>예전처럼 밀어붙이면 부러진다.</em>", "꺾이는"] }[DD.st27];
+  if (STB) H.push(RM(`7 갇히는 해 · 일간 ${w}, 未에 가면 «${STB[0]}»: ${STB[1].replace(/<[^>]+>/g, " ")}. 그림 NT1 말풍선은 그 사실. 큰 글: 무엇이 그렇게 되는지는 아직 말 안 한다`));
   if (STB) H.push(PHB("NT1", `그리고 네 ${JO(w, "은", "는")}<br>未에 가면<br><b>${STB[0]}.</b>`), capt(`${STB[1].split("<br>")[0]}<br><em>무엇이 그렇게 되는지는 아직 말 안 하마.</em>`));
-  if (nHits.length) H.push(capt(`그리고 마른 흙이 들어와서<br><em>네 자리 ${["", "한", "두", "세"][Math.min(3, nHits.length)]} 군데를 친다.</em>`));
   const STN = { 년: "태어난 해", 월: "태어난 달", 일: "태어난 날", 시: "태어난 시간" };
+  if (nHits.length) H.push(RM(`7 맞는 자리 · 내년 未(마른 여름 흙)가 이 손님 자리 ${nHits.length}군데를 친다. 첫째: ${STN[nHits[0].seat[0]]} ${nHits[0].mine}(${ZM[nHits[0].mine]}), ${SEATC[nHits[0].seat][1]}: ${SEATC[nHits[0].seat][2].replace(/<[^>]+>/g, " ")}. 그림 말풍선은 그 자리 이름과 벌어질 일, 밑 line은 그 자리 글자와 未가 어떻게 부딪히는지${nHits.length > 1 ? ". 마지막 큰 글: 나머지 하나는 처방전에 적어 두마" : ""}`));
+  if (nHits.length) H.push(capt(`그리고 마른 흙이 들어와서<br><em>네 자리 ${["", "한", "두", "세"][Math.min(3, nHits.length)]} 군데를 친다.</em>`));
   nHits.slice(0, 1).forEach((h, k) => {
     const [im, nm, eff] = SEATC[h.seat];
     H.push(im.startsWith("..") ? pn({ img: im, h: 340, kind: "box", pos: "center", b: BL(`${["하나는", "또 하나는"][k]} <b>${nm}</b>.<br>${eff}`) }) : W3(im, BL(`${["하나는", "또 하나는"][k]} <b>${nm}</b>.<br>${eff}`)));
@@ -2041,25 +2136,30 @@ function renderResult(v) {
   });
   if (nHits.length > 1) H.push(capt(`또 하나는…<br><em>처방전에 적어 두마.</em>`));
   if (nC[0]) {
+    let C3R = "";
+    H.push(RM(`7 제일 센 달 · ${MK(nC[0].m)}(${nC[0].gz}). 그림 R8b 말풍선: 제일 센 때는 ${whenOf(nC[0].m).replace(" 무렵", "")}. 밑 카드: 조심할 날 ${nC[0].days.length}일(날짜는 ●●로 가림)${nC[0].gz === "丁未" ? ", 카드 밑 line: 그 달은 달 글자까지 丁未라 같은 기운이 두 번 겹친다" : ""}`));
     H.push(pn({ img: "R8b", h: 420, kind: "boxL", pos: "center 30%", b: [{ t: `제일 센 때는<br><b>${whenOf(nC[0].m).replace(" 무렵", "")}</b>이다.`, x: 52, y: 54, w: 48 }] }));
     H.push(`<section class="dd"><small>조심할 날 ${nC[0].days.length}일</small><b>${nC[0].days.map((d) => d.replace(/\/\d+$/, "/●●")).join(" · ")}</b>${nC[0].gz === "丁未" ? `<p>내년 ${MK(nC[0].m)}은 달 글자까지 丁未라, 같은 기운이 두 번 겹친다.</p>` : ""}</section>`);
     H.push(PP((() => {
       const mz = (nC[0].gz || "")[1] || "", hs = mz ? DD.hitOf(mz) : [], h0 = hs[0], tri = DD.tri && mz === "未";
       const TM = (ss) => (/재/.test(ss) ? "돈이고 일" : /관/.test(ss) ? "자리고 윗사람" : /인/.test(ss) ? "기댈 데와 문서" : /식|상관/.test(ss) ? "네 말과 일솜씨" : "곁 사람과 네 몫");
       const hss = h0 ? (v.ss || []).find((x) => x.label === h0.seat)?.zhi || "" : "";
+      C3R = `7 채팅 3 · 첫 물음 주제: 왜 하필 ${MK(nC[0].m)}인지 / 작년 그 달은 어땠는지 → 답 사실: ${tri ? `그 달은 未월, 이 손님의 ${[...DD.tri].filter((z) => z !== "未").join("·")}에 未가 들어와 삼형이 다 맞춰진다, 일 년에 이 달뿐` : h0 ? `그 달은 ${mz}월, ${mz}가 ${NS(h0.seat)} ${h0.zhi}와 ${h0.rel}(${RELT[h0.rel]})` : "그 달 기운이 이 손님과 제일 세게 부딪힌다"}. 둘째 물음 주제: 그때 무엇이 깨지는지 / 돈인지 사람인지 → 답 사실: ${h0 ? `${h0.zhi}는 이 손님에게 ${TM(hss)}, 그쪽이 흔들림` : "제일 아끼는 쪽부터 흔들림"}; fog: 약속·맡은 일, 그리고 조심할 날들에 사람 하나가 얽힌다는 데서 직전에 끊김(fog는 흐리게 보이는 꼬리라 조심할 날짜 ${nC[0].days.join(" · ")}를 재료대로 넣음). 셋째 물음(잠김) 주제: 미리 막을 수 있는지 / 그날 피할 것. say: 그 날짜와 오는 일은 처방전에 있다는 것`;
       return [
         { q: `왜 하필 ${MK(nC[0].m)}이에요?`, alt: `작년 ${MK(nC[0].m)}도 그랬어요?`, a: tri ? `${MK(nC[0].m)}은 <em>未</em>월이다. 네 사주에 ${[...DD.tri].filter((z) => z !== "未").join("과 ")}이 앉아 있는데, 거기 未가 들어오면 <em>셋이 서로 찌르는 삼형</em>이 다 맞춰진다. 셋이 한꺼번에 맞춰지는 건 일 년에 이 달뿐이야.` : h0 ? `${MK(nC[0].m)}은 <em>${mz}</em>월이다. 그 ${ZJ(mz, "이", "가")} ${NS(h0.seat)} ${ZJ(h0.zhi, "과", "와")} <em>${h0.rel}</em>이야. ${RELT[h0.rel]}. ${ZJ(mz, "이", "가")} 드는 달은 일 년에 이 한 달이다.` : `${MK(nC[0].m)}엔 네가 꺼리는 기운이 한꺼번에 들어온다. 일 년 중 그 달이 제일 세다.` },
         { q: "그때 뭐가 깨지는데요?", alt: "돈이 나가요, 사람이 나가요?", a: h0 ? `${ZJ(h0.zhi, "은", "는")} 네게 <em>${TM(hss)}</em>이다. 그러니 흔들리는 건` : `네가 제일 아끼는 쪽부터 흔들린다.`, fog: `약속한 것, 맡은 일, 그리고 ${nC[0].days.join(" · ")} 이 날들에 사람 하나가` },
         { q: "미리 알면 막을 수 있어요?", alt: "그날들엔 뭘 피해야 해요?", lock: 1 }];
-    })(), `${MK(nC[0].m)}은 미리 알아야 넘긴다.<br><em>그날이 며칠인지, 무슨 일이 오는지 적어 두었다.</em>`));
+    })(), `${MK(nC[0].m)}은 미리 알아야 넘긴다.<br><em>그날이 며칠인지, 무슨 일이 오는지 적어 두었다.</em>`, C3R));
   }
   if (nC[1]) {
+    H.push(RM(`7 한 번 더 · ${whenOf(nC[1].m)}(${nC[1].gz})에 한 번 더 온다. 그림 R6a 말풍선: 그때는 ${(() => { const d = ELOF(meCh), e = ELOF(String(nC[1].gz || "").slice(-1)); return e === d ? "돈이 새어 나간다" : GEN[d] === e ? "말이 앞서 탈이 난다" : CTL[d] === e ? "챙길 일과 나갈 돈이 몰린다" : CTL[e] === d ? "위에서 누르는 일이 몰린다" : "생각에 발이 묶인다"; })()}`));
     H.push(W3("R6a", BL(`${whenOf(nC[1].m)}에 한 번 더.<br><b>그땐 ${(() => { const d = ELOF(meCh), e = ELOF(String(nC[1].gz || "").slice(-1)); return e === d ? "돈이 새어 나간다" : GEN[d] === e ? "말이 앞서 탈이 난다" : CTL[d] === e ? "챙길 일과 나갈 돈이 몰린다" : CTL[e] === d ? (2027 - U.y >= 60 ? "남의 일에 짓눌린다" : "위에서 누르는 일이 몰린다") : "생각에 발이 묶인다"; })()}.</b>`)));
   }
   H.push(`</div>`);
   /* 7장 네가 물은 것 */
   if (U.wish) {
     H.push(`<div class="wt">`);
+    H.push(RM(`8 네가 물은 것 · 그림 R11 말풍선: 할미가 처음 그 고민 쪽지를 다시 꺼냄(잊지 않았다는 것). 고민: «${U.wish}». 그림 S2b 말풍선: 하필 그 고민이라 할미가 한숨. 이어 큰 글: 앞에서 짚은 내년 고비들이 물은 일에 닿아 있다는 것. 다음 큰 글: 판정과 때는 따로 싸 두었다는 것. 이어 봉투 카드 속 항목 label 셋(${QROWS.join(" / ")}에 해당하는 것)을 이 고민에 맞는 짧은 항목 이름으로. 답은 말하지 않음`));
     H.push(pn({ img: "R11", h: 460, kind: "full", pos: "center 25%", b: [{ t: `자, 이제<br>네가 물은 거다.<br><b>할미가 잊지 않았다.</b>`, x: 46, y: 58, w: 52 }] }));
     H.push(`<section class="qslip io2${U.wish.length > 50 ? " long" : ""}"><p>${esc(U.wish)}</p><svg viewBox="0 0 200 120" preserveAspectRatio="none"><path pathLength="1" d="M150 10C118 0 52 2 22 24C-2 42 4 86 42 106C84 124 160 116 188 86C206 64 196 24 160 10C132 4 96 6 70 14"/></svg></section>`);
     const HIT = [];
@@ -2074,29 +2174,33 @@ function renderResult(v) {
     H.push(PP([
       { q: QK === "be" ? "제 사주로 될 일이에요?" : QK === "what" ? "제 사주에 맞는 일이 있어요?" : "이 일, 제 사주랑 맞아요?", alt: QK === "do" ? "제가 욕심내는 거예요?" : QK === "be" ? "제가 너무 바라는 거예요?" : QK === "what" ? "지금 시작하기엔 늦은 거예요?" : "제가 괜히 걱정하는 거예요?", a: S0 ? `${NS(S0.seat)}에 <em>${S0.n}</em>가 있다. ${SHT[S0.n][1].replace("<br>", " ")}이야. 네가 물은 일, <em>네 사주에 없는 일은 아니다.</em>` : `${v.dm} ${JO(w, "은", "는")} 한번 정하면 끝까지 가는 글자다. 네가 물은 일, <em>네 사주로 못 할 일은 아니다.</em>` },
       { q: { do: "그럼 하면 잘 돼요?", be: "그럼 바라는 대로 될까요?", how: "그럼 내년엔 괜찮아져요?", what: "그럼 그 일 하면 잘 돼요?" }[QK], alt: { do: "안 하면 후회해요?", be: "안 되면 어떡해요?", how: "더 나빠지면 어떡해요?", what: "안 맞는 일 하면 어떡해요?" }[QK], a: `${{ do: "하는 건 된다.", be: "될 일이다.", how: "나아질 길은 있다.", what: "맞는 길은 있다." }[QK]} 문제는 때야. ${HIT.length ? `방금 말한 ${["", "그게", "그 둘이 다", "그 셋이 다"][HIT.length]} 네가 물은 일에 걸려 있어서,` : "내년은 자리가 한 번 크게 흔들리는 해라,"}`, fog: "먼저 움직이면 하나를 두고 가게 되고, 그 달을 넘기고 움직이면" },
-      { q: { do: "그럼 언제 해야 해요?", be: "그럼 언제 풀려요?", how: "그럼 언제 나아져요?", what: "그럼 언제 시작해요?" }[QK], alt: QK === "do" ? "안 하면 어떻게 돼요?" : "그때까지 뭘 해요?", lock: 1 }], `답은 벌써 나왔다.<br><em>${{ do: "해도 되는지, 언제 해야 하는지", be: "되는지, 언제 풀리는지", how: "어떻게 되는지, 언제 나아지는지", what: "무엇이 맞는지, 언제 시작하면 좋은지" }[QK]} 봉투에 넣어 두었다.</em>`));
+      { q: { do: "그럼 언제 해야 해요?", be: "그럼 언제 풀려요?", how: "그럼 언제 나아져요?", what: "그럼 언제 시작해요?" }[QK], alt: QK === "do" ? "안 하면 어떻게 돼요?" : "그때까지 뭘 해요?", lock: 1 }], `답은 벌써 나왔다.<br><em>${{ do: "해도 되는지, 언제 해야 하는지", be: "되는지, 언제 풀리는지", how: "어떻게 되는지, 언제 나아지는지", what: "무엇이 맞는지, 언제 시작하면 좋은지" }[QK]} 봉투에 넣어 두었다.</em>`, `8 채팅 4 · 고민 «${U.wish}». 첫 물음 주제: 물은 일이 손님 사주에 맞는지 / 괜한 바람인지 → 답 사실: ${S0 ? `${NS(S0.seat)}에 ${S0.n}(${SHT[S0.n][1].replace(/<br>/g, " ")}), 물은 일이 이 손님 사주에 없는 일은 아니다` : `일간 ${v.dm} ${w}의 성질로 보아 물은 일이 사주에 없는 일은 아니다`}. 둘째 물음 주제: 결국 잘 되는지 → 답은 방향만(${{ do: "하는 건 된다", be: "될 일이다", how: "나아질 길은 있다", what: "맞는 길은 있다" }[QK]}), 문제는 때${HIT.length ? ", 앞에서 말한 걸린 것들이 물은 일에 걸려 있다" : ""}; fog: 언제 움직여야 하는지 말하기 직전에 끊김. 셋째 물음(잠김) 주제: 때 / 그때까지 할 일. say: 판정과 때는 봉투(처방전)에 있다는 것`));
     H.push(`</div>`);
   }
   /* 8장 약: 못 돌려보냄 → B 봉지 고르기 → C 처방전 첫 장 */
   {
     H.push(`<div class="wt">`);
     const sick = [nTop[1] >= 30 ? (nRel === "jae" ? "짐" : `넘치는 ${nE(nTopE)}`) : "", "삼킨 말", NAT.length ? "엉킨 자리" : "", nC[0] ? `${MK(nC[0].m)} 고비` : ""].filter(Boolean);
+    H.push(RM(`9 못 돌려보냄 · 그림 H2 말풍선: 이대로 돌려보낼 수 없다는 할미 마음. 큰 글: 앞에서 짚은 병들(${sick.join(", ")})을 이름 부르며 먼저 다스리겠다는 것`));
     H.push(W3("H2", BR(`…그래.<br><b>이대로 그냥은<br>못 돌려보내겠다.</b>`)), capt(`네 ${sick.join(", ")}.<br><em>이것부터 다스리마.</em>`));
     const BAGT = { 짐: ["떠안은 일을 종이에 다 적고, 네 것이 아닌 것에 줄을 그어라. 한 주에 하나씩만 돌려주거라.", "줄 그은 일을 돌려줄 때는 이렇게 말하거라. «이건 제가 맡기"], "삼킨 말": ["오늘 자기 전, 낮에 삼킨 말 하나를 종이에 적거라. 적는 것만으로 목에 걸린 게 한 칸 내려간다.", "사흘째 되는 날, 그중 제일 작은 것 하나를 그 사람한테 꺼내거라. 첫마디는"], "엉킨 자리": ["한 자리에서 생긴 일을 다른 자리로 들고 가지 마라. 문턱에서 숨 세 번 쉬고 내려놓는 것부터다.", "두 자리가 찌르는 날엔 둘 중 한 자리를 비워 두거라. 그날은"], 고비: [`${nC[0]?.days[0] || "그날"}은 달력에 동그라미를 쳐 두거라. 그날은 서명도, 큰 말도 하루만 미루거라.`, `그 주엔 사람 부탁을 하루씩 묵혀라. 그 대신 아침마다`] };
     const BAGS = [...sick.filter((n) => n !== "삼킨 말"), "삼킨 말"].slice(0, 3).map((n) => ({ n, free: (BAGT[n] || BAGT[/고비/.test(n) ? "고비" : "짐"])[0], more: (BAGT[n] || BAGT[/고비/.test(n) ? "고비" : "짐"])[1] }));
     window.BAGS = BAGS;
+    H.push(RM(`9 봉지 · 그림 R7b 말풍선: 봉지 ${BAGS.length}개 중 손님이 고른 하나는 값 없이 준다는 것. 이어 봉지 이름표(label) ${BAGS.length}개: ${BAGS.map((b) => b.n).join(" / ")} 순서 그대로, 같은 병을 가리키는 두세 단어 이름으로`));
     H.push(pn({ img: "R7b", h: 260, kind: "box", pos: "center", b: [{ t: `봉지 ${["", "하나", "둘", "셋"][BAGS.length]} 중에<br><b>하나만 골라 보거라.<br>그건 그냥 주마.</b>`, x: 42, y: -30, w: 56 }] }));
     H.push(`<div class="three">${BAGS.map((b, k) => `<button type="button" class="bagb hanji" data-k="${k}"><b>${b.n.replace(" ", "<br>")}</b><span>눌러 열기</span></button>`).join("")}</div>`);
     H.push(`<section class="hrx hanji" id="rx" hidden><span class="vstamp">할미<br>약방</span><h4>二〇二七 처방전</h4><p class="vto">${esc(NAME)}에게</p><div class="vits"></div><div class="vlock"><b>나머지 여덟 첩</b><button type="button" class="hmore" data-say="나머지 여덟 첩도<br><em>네 것으로 다 싸 두었다.</em>">처방전 마저 받기</button></div></section>`);
+    H.push(RM(`9 귀인 · 그림 R10a 말풍선: 좋은 소식 하나, 내년엔 끌어 줄 사람이 ${v.guiren?.in2027 ? "찾아옴" : "가까이 있음"}`));
     H.push(pn({ img: "R10a", h: 460, kind: "full", pos: "center 30%", b: [{ t: `하나 더.<br>내년엔<br><b>너를 끌어 줄 사람이<br>${v.guiren?.in2027 ? "제 발로 찾아온다." : "가까이 와 있다."}</b>`, x: 46, y: 58, w: 52 }] }));
     H.push(PP([
       { q: "왜 하필 그때 와요?", alt: "제가 뭘 잘해서요?", a: `그때 네게 <em>${nE(ue)}</em> 기운이 들어온다. 네 사주가 제일 목말라하는 기운이야. <em>그걸 들고 오는 사람</em>이 귀인이다.` },
       { q: "그 사람, 누군지 알 수 있어요?", alt: "벌써 만난 사람이에요?", a: `${GU[0]}이다. ${GU[2]} ${GU[3]}.`, fog: "처음 만나는 곳은 네가 잘 안 가는 자리고, 그 사람한테 네가 먼저 해야 할 말이" },
-      { q: "그 사람 놓치면 어떻게 돼요?", alt: "어떻게 붙잡아요?", lock: 1 }], `알아보게 적어 두었다.<br><em>몇 살쯤인지, 어디서 만나는지까지.</em>`));
+      { q: "그 사람 놓치면 어떻게 돼요?", alt: "어떻게 붙잡아요?", lock: 1 }], `알아보게 적어 두었다.<br><em>몇 살쯤인지, 어디서 만나는지까지.</em>`, `9 채팅 5 · 첫 물음 주제: 그 사람이 그때 오는 까닭 → 답 사실: 그때 ${nE(ue)} 기운이 들어온다, 이 손님 사주가 제일 목말라하는 기운, 그걸 들고 오는 사람이 귀인. 둘째 물음 주제: 그 사람을 알아볼 수 있는지 / 이미 만난 사람인지 → 답 사실: ${GU[0]}, ${GU[2]} ${GU[3]}(생김새는 준다); fog: 처음 만나는 곳과 먼저 건넬 말 직전에서 끊김. 셋째 물음(잠김) 주제: 놓치면 / 붙잡는 법. say: 몇 살쯤인지·어디서 만나는지는 처방전에 있다는 것`));
     H.push(`</div>`);
   }
   /* 쥐여 줌: 처방전 */
   H.push(`<div class="wt">`);
+  H.push(RM(`10 처방전 · 큰 글: 지금까지 잠가 둔 것들(누구·언제·무엇)이 처방전 한 벌에 다 있다는 것. 작은 글: 처방전이 무엇인지(조심할 곳과 막는 법을 적은 약방문). 이어 아홉 첩 목차가 나온다`));
   H.push(capt(`약은 처방전 한 벌에<br><em>다 싸 두었단다.</em>`, "어디를 조심하고 어떻게 막을지 적은 약방문이란다."));
   /* 12/1 처방전: 나에 대한 설명은 계산값으로 자세히, 아홉 첩 목차는 실제로 써 주는 것만(prompt-yak 편지 틀과 같은 항목) 세어서 */
   const gOf = (e) => Object.keys(CR.EG).find((g) => CR.EG[g] === e), bal = isBal(v), hg = gOf(heavy), lg = gOf(weak), dotless = (t) => String(t).split("·")[0].trim();
@@ -2143,6 +2247,7 @@ function renderResult(v) {
   /* v4 목업: «할미가 본 ○○» 설명표는 진단서와 겹쳐서 뺌 */
   H.push(`<section class="pk9">${PACK.map((p, i) => `<a href="#pk${i}" data-k="${i}"><span><small>${i + 1}첩</small>${p[0]}<em>${PN[i]}가지</em></span></a>`).join("")}</section>`);
   /* v4 목업: 첩마다 긴 목록은 약값 «다 보기»와 겹쳐서 뺌 */
+  H.push(RM(`10 처방전 가짓수 · 큰 글: 다 합쳐 아홉 첩 ${PSUM}가지. 작은 글(손님께 드리는 안내, 해요체): 2만 자가 넘는 글, 천천히 읽으면 한 시간쯤`));
   H.push(capt(`다 합쳐서<br><em>아홉 첩, ${PSUM}가지란다.</em>`, "2만 자가 넘는 글이에요. 천천히 읽으면 한 시간쯤 걸려요."));
   /* 처방전 미리보기 */
   /* 11/26 성별 예시: 여자는 결혼 준비(사람), 남자는 일. «실제» 표현은 뺌 */
@@ -2150,6 +2255,7 @@ function renderResult(v) {
     ? ["이직을 고민하던 다른 손주의 처방전 한 장이에요. 셋째 첩, 첫째 그림.", "첫째 그림, 일<br>남의 일까지 떠안고 혼자 밤을 새우는 너", "할미 눈에는 다들 퇴근한 사무실에서, 남이 미룬 일까지 붙잡고 앉아 있는 네가 보인다.", "일이 많은 게 아니라, 거절 못 해 쌓인 일이 한 번에 몰리는 그림이다. «제가 할게요»가 먼저 나오기 쉽다.", "네 일 자리에 내년 마른 흙이 겹쳐, 맡은 짐이 두 배로 무거워진다.", "●월이 가장 크다. 조심할 날은 ●/●, ●/●다. 이 이틀에는 새 일을 받지 마라.", "공은 남이 가져가고 실수만 네 이름으로 남는다. 참다 참다 윗사람 앞에서…", "첫째, 새 일을 받을 땐 «언제까지»부터 물어라. 둘째, 일주일에 한 번은…"]
     : ["결혼을 앞둔 다른 손주의 처방전 한 장이에요. 셋째 첩, 첫째 그림.", "첫째 그림, 사람<br>약속하고 서류 맞추다 말이 날카로워지는 너", "할미 눈에는 날짜와 예식장, 집 문제를 맞추다 사소한 말 한마디에 서로 얼굴이 굳는 네가 보인다.", "큰 싸움이 아니라 작은 말 한마디가 며칠씩 가는 그림이다. «그때 내가 말했잖아» 하는 말이 먼저 나오기 쉽다.", "네 곁 사람 자리의 마른 흙에 내년 마른 흙이 닿아, 고집이 두 배로 단단해진다.", "●월이 가장 크다. 조심할 날은 ●/●, ●/●, ●/●다. 이 사흘에는 도장 찍는 일을 피해라.", "사소한 말다툼이 쌓여 «정말 맞는 걸까» 하는 의심으로 번진다. 물러서지도 못하고 속으로만 곪다가…", "첫째, 날짜, 비용, 서류는 입으로 정하지 말고 둘이 같이 쓰는 메모 하나에 전부 적어라. 둘째, 마음이 상하면…"];
   /* 12/1 뒷부분 호흡: 보기 한 첩 → 근거 → 손주 이야기 → 남긴 말 → 왜 지금 → 약값 → 마지막 말 */
+  H.push(RM(`10 맛보기 · 큰 글: 직접 펼쳐 보라는 권유. 작은 글(해요체 안내): 보기 글이고 실제로는 이 손님 글자로 새로 쓴다는 것. 이어 처방전 맛보기 탭 세 개: 1첩 ${PACK[0][1]}(태어난 해 ${T["년"]?.gan || ""}${T["년"]?.zhi || ""} 자리로 보는 어린 시절과 부모), 2첩 ${PACK[1][1]}(내년 글자가 건드리는 첫째 자리${nHits[0] ? `: ${SEATC[nHits[0].seat][1]}` : ""}), 3첩 ${PACK[2][1]}(첫째 그림 ${VIS[VO[0]]?.name || ""}). 제목(label)은 그 항목 이름, 문단(rps)은 이 손님 사주로 쓴 처방전 첫머리처럼 할미 말투로 구체적으로, 뒷부분은 잠겨 흐려 보이니 문단 끝은 이어질 듯 맺는다`));
   H.push(capt(`말로만 들으면 모르지.<br><em>한 첩씩 펴 보거라.</em>`, "보기로 써 본 글이에요. 받을 때는 네 글자로 새로 써요."));
   /* 12/1 보기 글: 사람이 손으로 쓴 가상의 손주 글(실제 손님 글 아님). 글자 수는 시험 처방전 한 통을 잰 값을 어림 */
   /* 12/19 다혜: 보기 첩의 둘째·셋째 자리를 내년이 실제로 건드리는 자리로 */
@@ -2165,6 +2271,7 @@ function renderResult(v) {
     : `<h4>${LPX[1]}</h4><p>${LPX[2]}</p><b>무엇이</b><p>${LPX[3]}</p>` + [["왜", 4], ["언제", 5], ["그대로 두면", 6], ["할미라면", 7]].map(([t, n]) => `<b>${t}</b><p class="blur" aria-hidden="true">${LPX[n]}</p>`).join("");
   const LKS = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4.5 11.5c5-.8 10-.7 15 0 .5 3 .4 6-.2 9-4.9.7-9.7.7-14.6 0-.6-3-.7-6-.2-9Z" fill="currentColor"/></svg>`;
   H.push(`<section class="rps"><div class="rpt" role="tablist">${[0, 1, 2].map((i) => `<button role="tab" data-r="${i}" aria-selected="${i === 0}"><small>${i + 1}첩</small>${PACK[i][0]}</button>`).join("")}</div>${[0, 1, 2].map((i) => `<article data-a="${i}"${i === 0 ? "" : " hidden"}><p class="rpn">${i + 1}첩 ${PACK[i][1]}</p>${i === 2 ? RPL : RPH(i)}<p class="rpm">${i + 1}첩은 모두 ${RPC[i]}란다.</p></article>`).join("")}<p class="rlh">여기부터는 잠가 두었단다.</p><div class="rlk">${PACK.slice(3).map((p, i) => `<button><span>${i + 4}첩</span><b>${p[1]}</b><em>${PN[i + 3]}가지</em>${LKS}</button>`).join("")}</div></section>`);
+  H.push(RM(`10 근거 · 큰 글: 처방전 쓰는 법(손님 여덟 글자를 내년 글자에 하나씩 대 봄). 이어 그림 ST2 말풍선: 이미 1,482명이 받아 갔다는 것(숫자 그대로)`));
   H.push(capt(`네 여덟 글자를<br><em>내년 글자에 하나씩 대 보고 쓴단다.</em>`));
   /* 12/1 수치: 가온가 다른 곳에서 먼저 운영해 얻은 값(가온 확인). 어디 값인지 화면에 적어 둠 */
   H.push(pn({ img: "ST2", h: 260, kind: "full", pos: "center", b: [{ t: "벌써 <b>1,482명</b>이<br>보고 갔단다.", x: 4, y: -18, w: 52 }] }));
@@ -2173,15 +2280,18 @@ function renderResult(v) {
      알림이 울렸다는 말, 여름까지 버텼다는 말은 2027 날짜가 아직 오지 않아 들을 수 없던 말이라 넣지 않음. 실제로 들은 말을 더 받으면 RVC에 추가 */
   /* 앞의 셋은 가온가 들은 그대로 준 글(12/1). 고치지 말 것 */
   const RVC = ["아니 내년 운세 보러 왔는데 왜 평소에 제가 싸우는 방식부터 들키죠… 괜찮다고 해놓고 혼자 쌓아두는 거에서 멈춤", "남친한테 보여주고 싶은데 보여주기 싫음… 내가 괜찮다고 해놓고 나중에 터지는 거 너무 자세하게 나와 있어서", "내년에 안 좋다는 말만 있었으면 찝찝했을 것 같은데 어떻게 대처할지도 같이 알려주는 게 좋네요. 그 부분이 궁금해서 계속 보게 됨", "아니 이거 뭐임;; 작년에 참다가 터진 거 어케 알았지.. 나 진짜 아무 말도 안 했는데", "솔직히 기분 좋으려고 본 건데 할머니한테 혼남 ㅋㅋㅋㅋ 근데 다 맞는 말이라 할 말이 없음"];
+  H.push(RM(`10 후기 · 큰 글: 먼저 받아 본 사람들의 후기로 넘어가는 다리(뒤에 후기 카드)`));
   H.push(capt(`먼저 본 손주들이<br><em>이런 말을 남겼단다.</em>`));
   H.push(`<section class="rvc">${RVC.map((x) => `<p>${x}</p>`).join("")}</section>`);
   /* A11 어느 손주 이야기(후기 아님, 이야기로 둠 — 11/26 운영 결정. «후기»라고 부르지 말 것). 12/1 성별 없는 뒷모습으로 다시 그림 */
+  H.push(RM(`10 다른 손주 이야기 · 큰 글: 다른 손주 하나를 예로 들겠다는 다리(뒤에 내년이 궁금해 잠 못 이루다 처방전으로 미리 알아 둔 손주의 그림 이야기). 끝 큰 글: 그 손주는 미리 알아 둔 것, 이 손님은 어떻게 할지 묻기`));
   H.push(capt(`이를테면<br><em>이런 손주가 있다고 하자꾸나.</em>`));
   H.push(`<section class="story">${[["KN1", "내년이 궁금해서<br>잠을 못 이루는 손주란다."], ["KN2", "할미가 조심할 날을 짚어 주니<br>「설마」 하더구나."], ["KN3n", "그래도 그날에<br>동그라미를 쳐 두었단다."], ["KN4n", "하필 그날, 집 계약서에<br>도장을 찍으려는데<br>그 동그라미가 떠올랐단다."], ["KN5n", "하루만 미루고 알아봤더니,<br>빚이 잔뜩 걸린 집이었단다.<br>하마터면 모은 돈을<br>다 날릴 뻔했지."]].map(([im, t]) => `<figure class="cut"><img src="${GIMG(im)}" alt="" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("")}</section>`);
   H.push(capt(`그 손주는 미리 알아 두었지.<br><em>너는 어떠냐.</em>`));
   H.push(`</div>`);
   /* 왜 지금 */
   H.push(`<div class="wt">`);
+  H.push(RM(`10 왜 지금 · 그림 R15b(달력 넘기는 할미) 말풍선: 올해가 끝나 감. 큰 글: 다친 뒤의 약은 늦음. 그림 R10b 말풍선: 내년엔 새 기운이 들어옴. 그림 R15c 말풍선: 내년에도 같은 일을 겪는 걸 할미가 보고 싶지 않은 마음. 큰 글: 그래서 약을 미리 지었다는 것. 그림 R16 말풍선: 다 싸 두었으니 받아 가라는 권유. 큰 글: 덤인 조심 달력, 폰 달력에 넣으면 그날 아침 알림`));
   H.push(pn({ img: "R15b", h: 420, kind: "boxR", pos: "center 30%", sfx: [{ t: "팔락", x: -16, y: 20, r: -10 }], b: [{ t: "올해도 다<br>지나고 나서야<br><b>알았잖니.</b>", x: -24, y: 56, w: 60 }] }));
   H.push(capt(`다친 뒤에 먹는 약은<br><em>늦은 약이란다.</em>`));
   H.push(pn({ img: "R10b", h: 260, kind: "box", pos: "center", b: [{ t: "내년엔 또<br>다른 기운이<br>들어온단다.", x: 42, y: -24, w: 56 }] }));
@@ -2196,16 +2306,20 @@ function renderResult(v) {
   const NOW = EARLY() ? PRICE.early : PRICE.full;
   const PLI = PACK.map((q, i) => i === 2 ? NUM.slice(0, 5).flatMap((o) => ["무엇이", "왜", "언제", "그대로 두면", "막는 법"].map((x) => `${o} 그림, ${x}`)) : i === 7 ? [...MN12.map((m) => `${m}에 할 일`), "제일 조심할 달의 조심할 날", "둘째로 조심할 달의 조심할 날", "기회가 오는 달의 좋은 날"] : q[3]);
   let pzn = 0;
+  H.push(RM(`10 묶음 · 큰 글: 지금까지 모든 것이 손님 몫이라는 정리. 그림 BX1(약봉지 아홉과 달력·폰·편지를 차려 놓은 할미) 말풍선: 아홉 첩, 모두 ${PSUM}가지`));
   H.push(capt(`자, 이게 다<br><em>네 거란다.</em>`));
   H.push(`<section class="pzp"><img src="${IMG("BX1")}" alt="약봉지 아홉 개와 달력, 휴대폰, 편지를 차려 놓은 할미" loading="lazy"><div class="bb" style="left:6%;top:3%;width:56%"><span>약이 아홉 첩,<br><b>모두 ${PSUM}가지란다.</b></span></div></section>`);
   H.push(`<div class="pzt">${PACK.map((q, i) => `<p><small>${i + 1}첩</small><em>${PN[i]}가지</em><b>${esc(q[1])}</b></p>`).join("")}<p class="d"><small>덤 하나</small><em>아침 알림</em><b>조심 달력</b></p><p class="d"><small>덤 둘</small><em>한 장</em><b>부적 배경화면</b></p><p class="d"><small>함께</small><em>링크</em><b>언제든 다시 보기</b></p></div><button class="pza" aria-expanded="false" aria-controls="pzl">${PSUM}가지 다 보기</button><section class="pzl" id="pzl" hidden>${PLI.map((l, i) => `<h4><span>${i + 1}첩 ${esc(PACK[i][1])}</span><em>${l.length}</em></h4><ol>${l.map((x) => `<li><i>${++pzn}</i>${esc(x)}</li>`).join("")}</ol>`).join("")}</section>`);
   H.push(`<section class="price"><div class="pzs"><span>글자 수</span><b>2만 자 넘게</b><span>읽는 데</span><b>한 시간쯤</b></div>${EARLY() ? `<div class="r"><span>약값</span><s>${won(PRICE.full)}</s></div><div class="r"><span>얼리버드 ${Math.round((1 - PRICE.early / PRICE.full) * 100)}%</span><span class="m">-${won(PRICE.full - PRICE.early)}</span></div>` : ""}<div class="fin"><span>${EARLY() ? "지금 값" : "약값"}</span><b>${won(NOW)}</b></div>${EARLY() ? `<p class="eb">12월 31일까지예요. 1월 1일부터 ${won(PRICE.full)}이에요.</p>` : ""}<p class="pr3">값을 치르면 1분쯤 뒤에 이 화면에서 읽어요.<br>받은 처방전은 링크로 다시 열 수 있어요.</p></section>`);
   /* 마지막 말 */
+  H.push(RM(`10 할미 편지 · 마지막 편지(letter) 줄들: 이름(${NAME})을 불러 시작, 쓴소리만 한 데 대한 마음, 그래도 모르고 다치는 것보다 낫다는 뜻, 처방전 권유, 이 손님 고민·내년 고비를 한 번 짚는 다정한 당부로 끝. 줄 6개 안팎`));
   H.push(`<section class="letter"><span>우리 ${esc(NAME)}${voc(NAME)}.<br>할미가 싫은 소리만 해서 미안하구나.<br>그래도 모르고 다치는 것보단<br>낫지 싶었단다.<br>약 잘 챙겨 가고,<br>밥도 거르지 말거라.</span><p class="sig">끝까지 네 편인 할미가</p>${SNOW(10)}</section>`);
   if (!SHARED) H.push(`<section class="share"><p>가까운 사람한테도<br>네 맥 기록을 보여 주련?</p><button id="shareBtn">내 결과 공유하기</button><small>고민 쪽지는 빼고 보내져요.</small></section>`);
   if (!SHARED) H.push(`<section class="again"><button id="againBtn" class="lnk">다른 고민으로 처음부터 보기</button></section>`);
   H.push(`<footer class="ft"><a href="guide.html">이용 안내와 환불</a><a href="guide.html#ask">문의</a><a href="guide.html#privacy">개인정보</a></footer>`);
+  if (dry) return H.join("");
   $("#res").innerHTML = `<div class="res">${H.join("")}</div>`;
+  aiApply(v);
   /* 하단 결제 버튼: 탈 구간(#ctaAt)에 닿으면 나타남 */
   const ca = $("#ctaAt"); if (ca) { const f = () => { if (ca.getBoundingClientRect().top < 0) { $("#cta").classList.add("on"); removeEventListener("scroll", f); } }; addEventListener("scroll", f, { passive: true }); } /* 12/17: 첫 핑퐁을 다 지나쳤을 때(묻기 안 누른 사람). 누른 사람은 🔒 뜰 때 */ /* 12/1 위로 지나친 것도 닿은 것으로(건너뛰면 버튼이 안 뜨던 것) */
   /* 말풍선 등장 */
