@@ -1,4 +1,4 @@
-/* 12/19 다혜 Go: 상세페이지가 약속한 덤 둘(조심 달력·부적 배경화면)을 결제 뒤 화면에서 준다.
+/* 12/19 운영 Go: 상세페이지가 약속한 덤 둘(조심 달력·부적 배경화면)을 결제 뒤 화면에서 준다.
    yakbang2.html의 P3(예전 가짜 결제 흐름)에서 옮김. 날짜는 처방전과 같은 값(chart.sum)을 쓴다 */
 (() => {
   const WXC = { 木: "#5E9C8F", 火: "#D9705A", 土: "#C9A25B", 金: "#9A948C", 水: "#4E5A7A" }, WXN = { 木: "나무", 火: "불", 土: "흙", 金: "쇠", 水: "물" };
@@ -31,7 +31,7 @@
   /* 부적 배경화면(12/19 다시): 핀터레스트 «사주 배경화면» 조사 — 사람들은 모자란 기운의 풍경 한 장을 잠금화면에 둔다(틀·종이·글자 없음).
      그래서 힘이 되는 기운의 할미 그림체 풍경(img/wp/木~水)을 화면 가득, 위쪽은 하늘(시계 자리), 아래에 이름 한 줄과 작은 할미 도장만 */
   const WPF = { 木: "wood", 火: "fire", 土: "earth", 金: "metal", 水: "water" };
-  /* 12/19 다혜 «글자가 있으면 배경화면 안 하고 싶다» → 글자 없이 그림만. 할미가 길 가운데서 손 흔드는 판(h)과 풍경만 있는 판 둘 */
+  /* 12/19 운영 «글자가 있으면 배경화면 안 하고 싶다» → 글자 없이 그림만. 할미가 길 가운데서 손 흔드는 판(h)과 풍경만 있는 판 둘 */
   const useOf = (c) => (c.useKind === "press" ? c.help : c.useful)?.[0] || "木";
   async function wallpaper(c, hal) {
     const W = 1080, H = 2340, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
@@ -40,7 +40,7 @@
     return cv.toDataURL("image/jpeg", 0.92);
   }
   /* 목차 아래에 붙일 HTML과 버튼 연결.
-     12/19 다혜 «파일 받고 어떻게 넣는지 모르겠다» → 폰마다 넣는 길을 단계로 보여 준다.
+     12/19 운영 «파일 받고 어떻게 넣는지 모르겠다» → 폰마다 넣는 길을 단계로 보여 준다.
      아이폰: 서버 달력 주소를 열면 «모두 추가» 창이 바로 뜬다. 안드로이드: 날짜마다 구글 캘린더 «저장»(구글 캘린더 앱은 파일을 못 읽음), 삼성 캘린더는 파일로 한 번에 */
   const ICS = (id) => `https://ddtmqpcrfrvdwxtpcsfb.supabase.co/functions/v1/halmi?ics=${id}`;
   const RID = () => new URLSearchParams(location.search).get("id") || window.RID || "";
