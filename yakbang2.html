@@ -2319,7 +2319,7 @@ function renderResult(v, dry) {
   H.push(capt(`자, 이게 다<br><em>네 거란다.</em>`));
   H.push(`<section class="pzp"><img src="${IMG("BX1")}" alt="약봉지 아홉 개와 달력, 휴대폰, 편지를 차려 놓은 할미" loading="lazy"><div class="bb" style="left:6%;top:3%;width:56%"><span>약이 아홉 첩,<br><b>모두 ${PSUM}가지란다.</b></span></div></section>`);
   H.push(`<div class="pzt">${PACK.map((q, i) => `<p><small>${i + 1}첩</small><em>${PN[i]}가지</em><b>${esc(q[1])}</b></p>`).join("")}<p class="d"><small>덤 하나</small><em>아침 알림</em><b>조심 달력</b></p><p class="d"><small>덤 둘</small><em>한 장</em><b>부적 배경화면</b></p><p class="d"><small>함께</small><em>링크</em><b>언제든 다시 보기</b></p></div><button class="pza" aria-expanded="false" aria-controls="pzl">${PSUM}가지 다 보기</button><section class="pzl" id="pzl" hidden>${PLI.map((l, i) => `<h4><span>${i + 1}첩 ${esc(PACK[i][1])}</span><em>${l.length}</em></h4><ol>${l.map((x) => `<li><i>${++pzn}</i>${esc(x)}</li>`).join("")}</ol>`).join("")}</section>`);
-  H.push(`<section class="price"><div class="pzs"><span>글자 수</span><b>2만 자 넘게</b><span>읽는 데</span><b>한 시간쯤</b></div>${EARLY() ? `<div class="r"><span>약값</span><s>${won(PRICE.full)}</s></div><div class="r"><span>얼리버드 ${Math.round((1 - PRICE.early / PRICE.full) * 100)}%</span><span class="m">-${won(PRICE.full - PRICE.early)}</span></div>` : ""}<div class="fin"><span>${EARLY() ? "지금 값" : "약값"}</span><b>${won(NOW)}</b></div>${EARLY() ? `<p class="eb">12월 31일까지예요. 1월 1일부터 ${won(PRICE.full)}이에요.</p>` : ""}<p class="pr3">값을 치르면 1분쯤 뒤에 이 화면에서 읽어요.<br>받은 처방전은 링크로 다시 열 수 있어요.</p></section>`);
+  H.push(`<section class="price"><div class="pzs"><span>글자 수</span><b>2만 자 넘게</b><span>읽는 데</span><b>한 시간쯤</b></div>${EARLY() ? `<div class="r"><span>약값</span><s>${won(PRICE.full)}</s></div><div class="r"><span>설날까지 ${Math.round((1 - PRICE.early / PRICE.full) * 100)}% 할인</span><span class="m">-${won(PRICE.full - PRICE.early)}</span></div>` : ""}<div class="fin"><span>${EARLY() ? "지금 값" : "약값"}</span><b>${won(NOW)}</b></div>${EARLY() ? `<p class="eb">설날(2월 7일)까지만 이 값이에요.</p>` : ""}<p class="pr3">값을 치르면 1분쯤 뒤에 이 화면에서 읽어요.<br>받은 처방전은 링크로 다시 열 수 있어요.</p></section>`);
   /* 마지막 말 */
   H.push(RM(`10 할미 편지 · 마지막 편지(letter) 줄들: 이름(${NAME})을 불러 시작, 쓴소리만 한 데 대한 마음, 그래도 모르고 다치는 것보다 낫다는 뜻, 처방전 권유, 이 손님 고민·올해 고비를 한 번 짚는 다정한 당부로 끝. 줄 6개 안팎`));
   H.push(`<section class="letter"><span>우리 ${esc(NAME)}${voc(NAME)}.<br>할미가 싫은 소리만 해서 미안하구나.<br>그래도 모르고 다치는 것보단<br>낫지 싶었단다.<br>약 잘 챙겨 가고,<br>밥도 거르지 말거라.</span><p class="sig">끝까지 네 편인 할미가</p>${SNOW(10)}</section>`);
@@ -2435,7 +2435,7 @@ function P1(say) {
   document.querySelector(".psh")?.remove();
   const E = EARLY(), o = PRICE.full, pr = E ? PRICE.early : PRICE.full, cta = $("#cta"), had = cta?.classList.contains("on");
   const d = document.createElement("div"); d.className = "psh"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "결제");
-  d.innerHTML = `<div><button class="x" aria-label="닫기">✕</button><div class="hd"></div><p class="psay">${typeof say === "string" && say ? say : "할미가 다 싸 두었단다.<br><em>이제 받아 가거라.</em>"}</p><div class="box"><div><span>2027 처방전</span><span>${won(o)}</span></div>${pr < o ? `<div><span>얼리버드 ${Math.round((1 - pr / o) * 100)}%</span><span class="m">-${won(o - pr)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(pr)}</b></div></div><label class="pem"><span>처방전 받을 메일</span><input id="pem" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="예: halmi@gmail.com" value="${esc(LS.get("yak_email") || "")}"></label><button class="btn go">${won(pr)} 결제하기</button><p class="pnote">결제하면 바로 처방전을 짓기 시작해요. 받기 전에는 전액 환불, 받은 뒤 마음이 바뀐 때만 환불이 어려워요. <a href="guide.html#refund" target="_blank" rel="noopener">환불 기준</a></p><button class="no">조금 더 볼게요</button></div>`;
+  d.innerHTML = `<div><button class="x" aria-label="닫기">✕</button><div class="hd"></div><p class="psay">${typeof say === "string" && say ? say : "할미가 다 싸 두었단다.<br><em>이제 받아 가거라.</em>"}</p><div class="box"><div><span>2027 처방전</span><span>${won(o)}</span></div>${pr < o ? `<div><span>설날까지 ${Math.round((1 - pr / o) * 100)}% 할인</span><span class="m">-${won(o - pr)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(pr)}</b></div></div><label class="pem"><span>처방전 받을 메일</span><input id="pem" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="예: halmi@gmail.com" value="${esc(LS.get("yak_email") || "")}"></label><button class="btn go">${won(pr)} 결제하기</button><p class="pnote">결제하면 바로 처방전을 짓기 시작해요. 받기 전에는 전액 환불, 받은 뒤 마음이 바뀐 때만 환불이 어려워요. <a href="guide.html#refund" target="_blank" rel="noopener">환불 기준</a></p><button class="no">조금 더 볼게요</button></div>`;
   document.body.appendChild(d); cta?.classList.remove("on"); document.body.style.overflow = "hidden";
   const close = () => { d.remove(); document.body.style.overflow = ""; if (had) cta?.classList.add("on"); };
   d.onclick = (e) => { if (e.target === d) close(); };
@@ -2479,7 +2479,7 @@ function P1full() {
   <div class="pos" id="pos"></div>
   <p class="pon">지금은 시험 중이라 실제로 돈이 나가지 않아요.</p></section>`, `<button class="btn" id="go" disabled></button>`, false);
   const pick = 0, telOk = () => /^010\d{8}$/.test($("#tel").value.replace(/\D/g, ""));
-  const draw = () => { const [t, , o, p] = OPTS[pick]; $("#pos").innerHTML = `<div><span>${t}</span><span>${won(o)}</span></div>${p < o ? `<div><span>얼리버드 ${pct(o, p)}%</span><span class="m">-${won(o - p)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(p)}</b></div>`; $("#go").textContent = `${won(p)} 결제하기`; $("#go").disabled = !telOk(); U.plan = "base"; save(); };
+  const draw = () => { const [t, , o, p] = OPTS[pick]; $("#pos").innerHTML = `<div><span>${t}</span><span>${won(o)}</span></div>${p < o ? `<div><span>설날까지 ${pct(o, p)}% 할인</span><span class="m">-${won(o - p)}</span></div>` : ""}<div class="fin"><span>결제할 금액</span><b>${won(p)}</b></div>`; $("#go").textContent = `${won(p)} 결제하기`; $("#go").disabled = !telOk(); U.plan = "base"; save(); };
   $("#tel").addEventListener("input", (e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 11); e.target.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; $("#go").disabled = !telOk(); });
   $("#pob").onclick = () => history.back();
   $("#go").onclick = P2; draw();
@@ -2572,8 +2572,8 @@ async function makeWallpaper(v, NAME) {
   return cv.toDataURL("image/png");
 }
 
-/* 가격: 얼리버드는 실제 마감일까지만(여기 한 곳만 고치면 됨) */
-const PRICE = { full: 59000, early: 39000, until: "2026-12-31T23:59:59+09:00", bundle: { full: 118000, early: 69000 } }; // 11/26 운영: 2027 + 평생 체질 처방전 묶음 69,000원(얼리버드). 1/1 뒤 묶음값은 미정(지금은 118,000원)
+/* 가격: 설날 값은 실제 마감일까지만(여기 한 곳만 고치면 됨. 그로블 상품 값과 서버 MIN_PAY도 같이 맞춘다) */
+const PRICE = { full: 39000, early: 29900, until: "2027-02-07T23:59:59+09:00", bundle: { full: 118000, early: 69000 } }; // 11/26 운영: 2027 + 평생 체질 처방전 묶음 69,000원(얼리버드). 1/1 뒤 묶음값은 미정(지금은 118,000원)
 const EARLY = () => Date.now() < Date.parse(PRICE.until);
 const won = (n) => n.toLocaleString() + "원";
 /* 할인 타이머: 얼리버드 마감까지 실제로 줄어듦 */
