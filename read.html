@@ -45,7 +45,7 @@ const API = "https://ddtmqpcrfrvdwxtpcsfb.supabase.co/functions/v1/halmi";
 /* 12/18 목업: ?mock=1 이면 결제·짓기를 흉내 내고, 처방전은 12/18 시험 처방전(가온, 늘린 판)을 불러온다 */
 const MOCK = Q.has("mock"), MOCK_ID = "230e7ee0-6653-4bc0-a3cd-3bc5087c29f9";
 if (MOCK) {
-  try { localStorage.setItem("yak_ref", JSON.stringify("mock-0000-0000-0000-000000000000")); if (!Q.get("id")) localStorage.setItem("yak_user", JSON.stringify({ name: "김가온", y: 1995, m: 10, d: 20, known: true, hour: 9, minute: 30, cal: "solar", gender: "m", love: "솔로", wish: "내년에 하는 사업, 크게 벌여도 될까요?" })); localStorage.removeItem("yak_email"); } catch {}
+  try { localStorage.setItem("yak_ref", JSON.stringify("mock-0000-0000-0000-000000000000")); if (!Q.get("id")) localStorage.setItem("yak_user", JSON.stringify({ name: "김가온", y: 1995, m: 10, d: 20, known: true, hour: 9, minute: 30, cal: "solar", gender: "m", love: "솔로", wish: "올해 하는 사업, 크게 벌여도 될까요?" })); localStorage.removeItem("yak_email"); } catch {}
   const real = window.fetch.bind(window); let n = 0;
   window.fetch = async (u, o) => {
     const b = JSON.parse(o?.body || "{}");
@@ -134,20 +134,20 @@ function pillarFig() {
 function bodyFig() {
   const B = D?.chart?.balance, C = D?.chart?.climate; if (!Array.isArray(B) || !B.length) return "";
   const K = { 木: ["나무", "#6B8E4E"], 火: ["불", "#C8553D"], 土: ["흙", "#B08850"], 金: ["쇠", "#8C8C8C"], 水: ["물", "#4A78A8"] }, mx = Math.max(4, ...B.map((b) => Math.max(b.now, b.y2027 ?? 0)));
-  const rows = B.map((b) => { const k = K[b.e] || [b.ko, "#999"], hi = b.level === "넘침" || b.level === "없음"; const add = (b.y2027 ?? b.now) - b.now; return `<div class="r${hi ? " hi" : ""}"><i>${k[0]}</i><span class="tr"><u style="width:${Math.max(b.now ? 6 : 0, b.now / mx * 100)}%;background:${k[1]}"></u></span><small>${b.now}자 · ${esc(b.level)}${add > 0 ? `<br>내년 +${add}` : ""}</small></div>`; }).join("");
-  let tp = ""; if (C && typeof C.temp === "number") { const pos = (v) => Math.max(4, Math.min(96, 50 + v * 8)); tp = `<div class="tp"><div class="tl"><span>차가움</span><span>더움</span></div><div class="tb"><u style="left:${pos(C.temp)}%"></u>${typeof C.temp2027 === "number" ? `<s style="left:${pos(C.temp2027)}%"></s>` : ""}</div><p class="tc">${esc(C.tempLabel || "")}${typeof C.temp2027 === "number" && C.temp2027 !== C.temp ? ` · 점선은 내년, ${C.temp2027 > C.temp ? "조금 덜 차가워져요" : "조금 더 차가워져요"}` : ""}</p></div>`; }
+  const rows = B.map((b) => { const k = K[b.e] || [b.ko, "#999"], hi = b.level === "넘침" || b.level === "없음"; const add = (b.y2027 ?? b.now) - b.now; return `<div class="r${hi ? " hi" : ""}"><i>${k[0]}</i><span class="tr"><u style="width:${Math.max(b.now ? 6 : 0, b.now / mx * 100)}%;background:${k[1]}"></u></span><small>${b.now}자 · ${esc(b.level)}${add > 0 ? `<br>올해 +${add}` : ""}</small></div>`; }).join("");
+  let tp = ""; if (C && typeof C.temp === "number") { const pos = (v) => Math.max(4, Math.min(96, 50 + v * 8)); tp = `<div class="tp"><div class="tl"><span>차가움</span><span>더움</span></div><div class="tb"><u style="left:${pos(C.temp)}%"></u>${typeof C.temp2027 === "number" ? `<s style="left:${pos(C.temp2027)}%"></s>` : ""}</div><p class="tc">${esc(C.tempLabel || "")}${typeof C.temp2027 === "number" && C.temp2027 !== C.temp ? ` · 점선은 올해, ${C.temp2027 > C.temp ? "조금 덜 차가워져요" : "조금 더 차가워져요"}` : ""}</p></div>`; }
   return `<figure class="ow"><p class="pt">다섯 기운, 여덟 글자 속 개수</p>${rows}${tp}</figure>`;
 }
 
-/* 12/18 운영: 2첩에서 내년 글자와 십 년 운 글자가 섞여 혼란 → 따로 묶고, 내년이 네 기둥에 닿는 모습·십 년 운 흐름·열두 달 띠를 그림 */
+/* 12/18 운영: 2첩에서 올해 글자와 십 년 운 글자가 섞여 혼란 → 따로 묶고, 올해가 네 기둥에 닿는 모습·십 년 운 흐름·열두 달 띠를 그림 */
 function cardHead(role) {
-  if (role === "year") return `<p class="gh"><b>내년 · 2027 정미년</b>한 해 동안 들어오는 두 글자</p>`;
+  if (role === "year") return `<p class="gh"><b>올해 · 2027 정미년</b>한 해 동안 들어오는 두 글자</p>`;
   if (role !== "dae") return "";
   const L = D?.chart?.daeun || [], cur = D?.chart?.curDaeun, k = L.findIndex((d) => d.gz === cur), c = L[k];
-  const head = `<p class="gh"><b>십 년 운${c ? ` · ${c.year}~${c.year + 9}년` : ""}</b>내년을 품은 더 큰 흐름, 열 해 동안 같은 두 글자</p>`;
+  const head = `<p class="gh"><b>십 년 운${c ? ` · ${c.year}~${c.year + 9}년` : ""}</b>올해를 품은 더 큰 흐름, 열 해 동안 같은 두 글자</p>`;
   if (k < 0) return head;
   const row = L.slice(Math.max(0, k - 1), k + 3).map((d) => `<div class="d${d.gz === cur ? " on" : ""}"><b lang="zh">${esc(d.gz)}</b><small>${d.year}~</small><small>${d.age}살</small></div>`).join("");
-  return head + `<figure class="dl"><p class="pt">십 년 운이 바뀌는 흐름</p><div class="row">${row}</div><p class="nt">진한 칸이 지금 걷는 십 년 운이에요. 내년(2027)은 이 안의 ${2027 - c.year + 1}번째 해예요.</p></figure>`;
+  return head + `<figure class="dl"><p class="pt">십 년 운이 바뀌는 흐름</p><div class="row">${row}</div><p class="nt">진한 칸이 지금 걷는 십 년 운이에요. 올해(2027)는 이 안의 ${2027 - c.year + 1}번째 해예요.</p></figure>`;
 }
 const SEATU = { 년: "태어난 해", 월: "태어난 달", 일: "태어난 날", 시: "태어난 시간" };
 const ELK = { 보태짐: ["힘 보태짐", "up"], "새어 나감": ["힘이 샘", ""], 다스림: ["누르느라 애씀", ""], 눌림: ["눌림", "dn"], 겹침: ["같은 기운 겹침", ""] };
@@ -155,7 +155,7 @@ const RELW = { 충: "부딪힘", 형: "다그침", 파: "깨짐", 해: "엉킴",
 function meetFig() {
   const M = D?.chart?.meet; if (!Array.isArray(M) || M.length < 6) return "";
   const cols = ["시", "일", "월", "년"].map((L) => { const cell = (pos) => { const m = M.find((x) => x.seat === L + pos); if (!m) return ""; const e = ELK[m.el] || [m.el, ""], bad = (m.rels || []).length; return `<div class="c ${bad ? "dn" : e[1]}"><b lang="zh">${esc(m.mine)}</b><small>${esc(HJ[m.mine] || "")}</small><small>${esc(e[0])}</small>${bad ? `<em>${m.rels.map((r) => RELW[r] || r).join("·")}</em>` : ""}</div>`; }; return `<div class="col"><i>${SEATU[L]}</i>${cell("간")}${cell("지")}</div>`; }).join("");
-  return `<figure class="mt"><p class="pt">내년 글자가 네 기둥에 닿는 모습</p><p class="lg">위 칸엔 丁(등불), 아래 칸엔 未(여름 흙)이 닿아요. 초록은 힘이 붙는 곳, 빨강은 부딪히는 곳</p><div class="cols">${cols}</div></figure>`;
+  return `<figure class="mt"><p class="pt">올해 글자가 네 기둥에 닿는 모습</p><p class="lg">위 칸엔 丁(등불), 아래 칸엔 未(여름 흙)이 닿아요. 초록은 힘이 붙는 곳, 빨강은 부딪히는 곳</p><div class="cols">${cols}</div></figure>`;
 }
 /* 달 판정: 처방 요지의 «달 판정표»(코드가 정함)에서 읽는다. 없으면 요약의 좋은 달·조심할 달만 */
 function monthVerdict() {
@@ -168,7 +168,7 @@ const MCLS = { "좋은 달": "good", "조심할 달": "bad", "살필 달": "mid"
 function monthStrip() {
   const Ms = D?.chart?.months; if (!Array.isArray(Ms)) return ""; const V = monthVerdict(); if (!Object.keys(V).length) return "";
   const cells = Ms.map((m) => { const lab = m.label.replace(/^2028년 /, ""); return `<span class="${MCLS[V[parseInt(lab)]] || ""}">${esc(lab)}</span>`; }).join("");
-  return `<figure class="ms"><p class="pt">내년 열두 달 한눈에 (2027년 2월~2028년 1월)</p><div class="g">${cells}</div><div class="lg"><span><i style="background:#E3EEDD"></i>좋은 달</span><span><i style="background:#F3C9BD"></i>살필 달</span><span><i style="background:var(--red)"></i>조심할 달</span></div></figure>`;
+  return `<figure class="ms"><p class="pt">올해 열두 달 한눈에 (2027년 2월~2028년 1월)</p><div class="g">${cells}</div><div class="lg"><span><i style="background:#E3EEDD"></i>좋은 달</span><span><i style="background:#F3C9BD"></i>살필 달</span><span><i style="background:var(--red)"></i>조심할 달</span></div></figure>`;
 }
 function blocks(src, n) {
   const out = []; let list = null, shown = {}; const flush = () => { if (list) { out.push(`<${list.k}>${list.v.map((x) => `<li>${x}</li>`).join("")}</${list.k}>`); list = null; } };
@@ -179,7 +179,7 @@ function blocks(src, n) {
     /* 12/18 해설책: [물음] 할미, ○○가 뭐예요? 다음 줄 [답] … → 연한 상자. [글자] 甲 | 큰 나무 | 모양과 뜻 | 너에게는 → 글자 카드(한자를 보여 줌) */
     if ((m = l.match(/^\[물음\]\s*(.+)$/))) { flush(); out.push(`<aside class="qa"><p class="q">${inl(m[1])}</p></aside>`); continue; }
     if ((m = l.match(/^\[답\]\s*(.+)$/)) && out.length && out[out.length - 1].startsWith('<aside class="qa"')) { out[out.length - 1] = out[out.length - 1].replace(/<\/aside>$/, `<p class="a">${inl(m[1])}</p></aside>`); continue; }
-    if ((m = l.match(/^\[글자\]\s*([一-鿿]{1,2})\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*(.+)$/))) { flush(); const role = /십 년 운/.test(m[2]) ? "dae" : /내년/.test(m[2]) ? "year" : "", T = n === 1 && role === "dae" ? (shown.dbuf ??= []) : out; /* 12/18 운영: 십 년 운 묶음은 «십 년 운» 문단 바로 위로 */ if (role && shown.role !== role) T.push(cardHead(role)); shown.role = role; shown.card = 1; T.push(`<div class="gz"><b lang="zh">${esc(m[1])}</b><div><p class="gn">${esc(m[2].trim())}</p><p>${inl(m[3])}</p><p class="gm">${inl(m[4])}</p></div></div>`); continue; }
+    if ((m = l.match(/^\[글자\]\s*([一-鿿]{1,2})\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*(.+)$/))) { flush(); const role = /십 년 운/.test(m[2]) ? "dae" : /내년|올해/.test(m[2]) ? "year" : "", T = n === 1 && role === "dae" ? (shown.dbuf ??= []) : out; /* 12/18 운영: 십 년 운 묶음은 «십 년 운» 문단 바로 위로 */ if (role && shown.role !== role) T.push(cardHead(role)); shown.role = role; shown.card = 1; T.push(`<div class="gz"><b lang="zh">${esc(m[1])}</b><div><p class="gn">${esc(m[2].trim())}</p><p>${inl(m[3])}</p><p class="gm">${inl(m[4])}</p></div></div>`); continue; }
     if ((m = l.match(/^\*\*(.+)\*\*$/))) { flush(); out.push(`<h4>${inl(m[1])}</h4>`); continue; }
     if (n === 7 && (m = l.match(/^(\d{1,2})월 · (.*)$/))) { flush(); const p = m[2].split(" · "); const vv = monthVerdict()[+m[1]], c = vv === "조심할 달" || /조심 달/.test(p[0]) ? " bad" : vv === "좋은 달" || /좋은 달|기회의 달/.test(p[0]) ? " good" : vv === "살필 달" ? " mid" : ""; out.push(`<div class="mo${c}"><b>${m[1]}월</b><div>${p.map((x) => `<p>${inl(x)}</p>`).join("")}</div></div>`); continue; }
     if (n === 7 && (m = l.match(/^(조심할 날|좋은 날) · (.*)$/)) && out.length && out[out.length - 1].startsWith('<div class="mo')) { out[out.length - 1] = out[out.length - 1].replace(/<\/div><\/div>$/, `<p class="d">${m[1]}, ${inl(m[2])}</p></div></div>`); continue; }
@@ -233,7 +233,7 @@ function askBirth() {
 <div class="mfl"><b>성별</b><div class="bseg" id="xg"><button type="button" data-v="f" class="on">여자</button><button type="button" data-v="m">남자</button></div></div>
 <label class="mfl"><b>연애 상태</b><select id="xl">${LVS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label>
 <label class="mfl" id="xll" hidden><b>얼마나 됐니?</b><select id="xln">${LLS.map((x) => `<option>${x}</option>`).join("")}</select></label>
-<label class="mfl"><b>내년 고민</b><small>결제 전에 적은 고민과 같게 적어 주세요.</small><textarea id="xw" maxlength="500" rows="4" placeholder="예: 내년에 이직해도 될까요?"></textarea></label>
+<label class="mfl"><b>올해 고민</b><small>결제 전에 적은 고민과 같게 적어 주세요.</small><textarea id="xw" maxlength="500" rows="4" placeholder="예: 올해 이직해도 될까요?"></textarea></label>
 <p class="berr" id="xe"></p></div>`;
     $("#nav").hidden = false; $("#nav").innerHTML = `<div><button class="nx one">다 적었어요</button></div>`;
     const seg = (id) => document.querySelectorAll(`#${id} button`).forEach((b) => (b.onclick = () => document.querySelectorAll(`#${id} button`).forEach((x) => x.classList.toggle("on", x === b))));
@@ -286,8 +286,8 @@ history.scrollRestoration = "manual"; $("#home").onclick = goHome; addEventListe
     if (!ref) return fail("여기서는 주문을 찾을 수 없어요.<br>결제할 때 적은 메일로 처방전 링크를 보내 드려요.<br>메일이 안 오면 스팸함을 보거나 아래로 물어봐 주세요."); /* 12/22 다른 기기: 서버가 결제 알림으로 혼자 짓고 메일로 보낸다 */
     const st = () => post({ action: "order_status", ref }).then((r) => r.json());
     /* 12/10 운영: 결제 뒤엔 누를 것 없이 바로 짓는다. 몇 %인지, 지금 무엇을 쓰는지 그림과 함께 보여 준다(결제 확인도 같은 화면) */
-    const WS = [["R9c", "결제를 확인하는 중"], ["R9c", "네 맥을 다시 짚는 중"], ["CH1", "첫째 첩, 타고난 체질을 적는 중"], ["CH2", "둘째 첩, 내년 맥을 짚는 중"], ["CH3", "셋째 첩, 그림 다섯 장을 그리는 중"], ["CH4", "넷째 첩, 네 고민을 풀어 쓰는 중"], ["CH5", "다섯째 첩, 일 쪽 처방을 쓰는 중"], ["CH6", "여섯째 첩, 돈 쪽 처방을 쓰는 중"], ["CH7", "일곱째 첩, 사람 쪽 처방을 쓰는 중"], ["CH8", "여덟째 첩, 열두 달을 채우는 중"], ["CH9", "아홉째 첩, 매일 할 일을 적는 중"], ["R9c", "한 번 더 읽으며 다듬는 중"], ["R9c", "다 지었단다"]];
-    const WL = ["타고난 체질", "내년 맥", "그림 다섯 장", "네 고민", "일과 시험", "돈", "마음과 사람", "달마다", "매일 막는 법"];
+    const WS = [["R9c", "결제를 확인하는 중"], ["R9c", "네 맥을 다시 짚는 중"], ["CH1", "첫째 첩, 타고난 체질을 적는 중"], ["CH2", "둘째 첩, 올해 맥을 짚는 중"], ["CH3", "셋째 첩, 그림 다섯 장을 그리는 중"], ["CH4", "넷째 첩, 네 고민을 풀어 쓰는 중"], ["CH5", "다섯째 첩, 일 쪽 처방을 쓰는 중"], ["CH6", "여섯째 첩, 돈 쪽 처방을 쓰는 중"], ["CH7", "일곱째 첩, 사람 쪽 처방을 쓰는 중"], ["CH8", "여덟째 첩, 열두 달을 채우는 중"], ["CH9", "아홉째 첩, 매일 할 일을 적는 중"], ["R9c", "한 번 더 읽으며 다듬는 중"], ["R9c", "다 지었단다"]];
+    const WL = ["타고난 체질", "올해 맥", "그림 다섯 장", "네 고민", "일과 시험", "돈", "마음과 사람", "달마다", "매일 막는 법"];
     { /* 12/18 r5: 처방전은 고민에 따라 5~7첩 순서를 돌린다(서버 ORDER와 같게) */
       const w = String((U && U.wish) || ""), od = /(회사|이직|직장|취업|퇴사|승진|발령|출장|사업|창업|커리어|업무|일을|일이|어떤 일)/.test(w) ? null : /(연애|결혼|애인|남친|여친|남자친구|여자친구|헤어|썸|남편|아내|이별|재회)/.test(w) ? ["사람", "돈", "일"] : /(돈|재물|투자|저축|모으|모일|빚|월급|부동산|코인|주식)/.test(w) ? ["돈", "일", "사람"] : null;
       if (od) { const NM = { 일: ["일 쪽 처방을 쓰는 중", "일과 시험"], 돈: ["돈 쪽 처방을 쓰는 중", "돈"], 사람: ["사람 쪽 처방을 쓰는 중", "마음과 사람"] }, ORD = ["다섯째", "여섯째", "일곱째"];
