@@ -985,6 +985,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 #res .blk,#res .price,#res .share,#res .mem,#res .pk9,#res .rps,#res .nms,#res .rvc,#res .story,#res .pzt,#res .letter,#res .qslip,#res .why1{margin-left:20px!important;margin-right:20px!important}
 #res .pza{width:calc(100% - 40px)!important;margin-left:20px!important;margin-right:20px!important}
 /* 2027-01-01 결론 한 줄 · 1월 달력 카드 (글자 20·15·13, 간격 4의 배수, 모서리 20) */
+#res .qenv .dirw{margin:-8px 0 20px;font-size:15px;line-height:24px;color:var(--ink);text-align:left;word-break:keep-all}
 #res .qenv b.dir{color:var(--red);font-family:var(--title);letter-spacing:var(--tls)}
 #res .qenv .st + small + b{font-family:var(--guest);font-weight:400}
 #res .qenv .st{line-height:44px!important}
@@ -1819,6 +1820,28 @@ function wishTopic(v) {
   const [big, fn] = T[2][k];
   return { k, name: T[3], big, line: fn(g ? `${g}월` : "", b ? `${b}월` : "").join("\n") };
 }
+/* 2027-01-02 결론 한 줄의 까닭. 판정(areas)과 같은 값만 쓴다: 물은 일을 맡은 기운이 몇 글자인지, 이 손님에게 약인지 짐인지, 올해 글자(丁未 = 불·흙)에 실려 오는지.
+   언제·무엇부터는 여기서 말하지 않는다(봉투 안) */
+function dirWhy(v, TP) {
+  const dm = ELOF(v.dm), of = Object.keys(CTL).find((e) => CTL[e] === dm), m = (v.gender || U.gender) === "m";
+  const [what, e] = { 일: ["일을", of], 연애: ["짝을", m ? CTL[dm] : of], 돈: ["돈을", CTL[dm]], 시험: ["공부와 문서를", Object.keys(GEN).find((x) => GEN[x] === dm)], 몸: ["몸을", GEN[dm]], 자식: ["자식을", m ? of : GEN[dm]] }[TP.name] || [];
+  if (!e) return null;
+  const n = (v.balance || []).find((b) => b.e === e)?.now ?? 0, W = WXN[e], all = (v.pillars || []).length === 3 ? "여섯" : "여덟", comes = e === "火" || e === "土";
+  const good = v.useful.includes(e), bad = v.avoid.includes(e), cold = TP.name === "몸" && v.climate?.tempLabel === "차가운 사주";
+  const cnt = n === 0 ? "하나도 없다" : n === 1 ? "하나뿐이다" : n === 2 ? "둘 있다" : `${["", "", "", "셋", "넷", "다섯", "여섯", "일곱", "여덟"][n]}이나 된다`;
+  const why = good ? (comes ? (n < 2 ? "모자라서 아쉽던 그 기운이 올해 글자에 실려 온다. 그래서 올해는 막는 해가 아니라 미는 해다." : "많아도 너한테는 약인데, 올해 글자에도 실려 온다. 그래서 올해는 막는 해가 아니라 미는 해다.") : "너한테는 약이 되는 기운이라 움직여도 네가 덜 축난다. 다만 올해 글자에는 없어서, 가만히 앉아 있으면 저절로 되지는 않는다.")
+    : bad ? (comes ? (n ? "안 그래도 너한테 무거운 기운인데 올해 글자가 더 얹는다. 그래서 크게 벌이면 일보다 네가 먼저 지친다." : "너한테 무거운 기운인데 올해 글자가 들고 들어온다. 안 지던 짐을 지는 해라 금세 지친다.") : "너한테는 무거운 기운이라, 욕심내서 늘리는 만큼 네 어깨가 눌린다.")
+    : (comes ? "너한테 약도 짐도 아닌 기운이 올해 글자에 실려 온다. 기회도 오고 탈도 같이 오니, 언제 움직이느냐에 달렸다." : "너한테 약도 짐도 아닌 기운이라, 올해가 밀어 주지도 막아서지도 않는다. 그래서 언제 움직이느냐에 달렸다.");
+  return { t: `네 사주에서 ${what} 맡은 기운은 ${W}${hasJ(W) ? "이" : ""}다. ${all} 글자에 ${cnt}. ${cold ? "게다가 사주가 차서 몸이 먼저 식는다. " : ""}${why}`, r: `이 일을 맡은 기운 ${W}, ${all} 글자에 ${cnt}, 이 손님에게 ${good ? "약이 되는 기운" : bad ? "무거운 기운" : "약도 짐도 아닌 기운"}, 올해 글자에 ${comes ? "실려 옴" : "없음"}${cold ? ", 사주가 차가움" : ""}`, W, good, bad };
+}
+/* 주제를 못 알아본 고민은 판정이 올해 점수(yearVerdict)라, 까닭도 같은 재료로만 푼다: 丁(불)·未(흙)가 이 손님에게 약인지 짐인지 + 未가 치는 자리 수 */
+function yearWhy(v, k, hits) {
+  const kind = (e) => (v.useful.includes(e) ? 1 : v.avoid.includes(e) ? -1 : 0), f = kind("火"), e = kind("土"), nm = (x) => (x ? "흙" : "불");
+  const a = f === 1 && e === 1 ? "둘 다 너한테 약이 되는 기운이다." : f === -1 && e === -1 ? "둘 다 너한테는 무거운 기운이다." : f * e === -1 ? `${nm(e === 1)}은 너한테 약인데 ${nm(f === 1)}은 짐이다.` : f + e === 1 ? `그 가운데 ${nm(e)}이 너한테 약이다.` : f + e === -1 ? `그 가운데 ${nm(e)}이 너한테 무겁다.` : "둘 다 너한테 약도 짐도 아니다.";
+  const n = ["", "하나를", "둘을", "셋을"][Math.min(3, hits)], all = (v.pillars || []).length === 3 ? "여섯" : "여덟";
+  const b = hits ? (k === 2 ? `네 ${all} 글자 가운데 ${n} 건드리긴 해도, 미는 힘이 더 크다.` : `${f + e > 0 ? "그런데" : "게다가"} 네 ${all} 글자 가운데 ${n} 건드린다.`) : "";
+  return { t: `올해 글자 丁未는 불과 흙이다. ${a}${b ? " " + b : ""} ${["그래서 벌이기보다 지키는 게 먼저다.", "그래서 좋은 일과 무거운 일이 섞여 온다.", b ? "" : "그래서 올해는 미는 해다."][k]}`.trim() };
+}
 function areas(v) {
   const dm = ELOF(v.dm), use = new Set(v.useful), avoid = new Set(v.avoid);
   const wealth = CTL[dm], officer = Object.keys(CTL).find((e) => CTL[e] === dm), parent = Object.keys(GEN).find((e) => GEN[e] === dm), child = GEN[dm];
@@ -2325,7 +2348,7 @@ function renderResult(v, dry) {
   /* 7장 네가 물은 것 */
   if (U.wish) {
     H.push(`<div class="wt">`);
-    H.push(RM(`8 네가 물은 것 · 그림 R11 말풍선: 할미가 처음 그 고민 쪽지를 다시 꺼냄(잊지 않았다는 것). 고민: «${U.wish}». 그림 S2b 말풍선: 하필 그 고민이라 할미가 한숨. 이어 큰 글: 앞에서 짚은 올해 고비들이 물은 일에 닿아 있다는 것. 다음 큰 글: ${DIR ? "결론은 지금 말해 준다는 것" : "판정과 때는 따로 싸 두었다는 것"}. 이어 봉투 카드 속 항목 label ${DIR ? "둘" : "셋"}(${(DIR ? QROWS.slice(1) : QROWS).join(" / ")}에 해당하는 것)을 이 고민에 맞는 짧은 항목 이름으로. ${DIR ? "때와 할 일은" : "답은"} 말하지 않음`));
+    H.push(RM(`8 네가 물은 것 · 그림 R11 말풍선: 할미가 처음 그 고민 쪽지를 다시 꺼냄(잊지 않았다는 것). 고민: «${U.wish}». 그림 S2b 말풍선: 하필 그 고민이라 할미가 한숨. 이어 큰 글: 앞에서 짚은 올해 고비가 물은 일에 닿아 있다는 것(고비: ${[DD.sgg && "윗사람과 입이 부딪힘", STB && `네 ${JO(w, "이", "가")} ${STB[2]} 해`, nHits[0] && `${SEATC[nHits[0].seat][1]}가 정면으로 깨짐`].filter(Boolean).join(", ") || "크게 부서지는 데는 없고 조금씩 흔들림"}. 이 낱말을 그대로 살릴 것). 다음 큰 글: ${DIR ? "결론은 지금 말해 준다는 것" : "판정과 때는 따로 싸 두었다는 것"}. 이어 봉투 카드 속 항목 label ${DIR ? "둘" : "셋"}(${(DIR ? QROWS.slice(1) : QROWS).join(" / ")}에 해당하는 것)을 이 고민에 맞는 짧은 항목 이름으로. ${DIR ? "때와 할 일은" : "답은"} 말하지 않음`));
     H.push(pn({ img: "R11", h: 460, kind: "full", pos: "center 25%", b: [{ t: `자, 이제<br>네가 물은 거다.<br><b>할미가 잊지 않았다.</b>`, x: 46, y: 58, w: 52 }] }));
     H.push(`<section class="qslip io2${U.wish.length > 50 ? " long" : ""}"><p>${esc(U.wish)}</p><svg viewBox="0 0 200 120" preserveAspectRatio="none"><path pathLength="1" d="M150 10C118 0 52 2 22 24C-2 42 4 86 42 106C84 124 160 116 188 86C206 64 196 24 160 10C132 4 96 6 70 14"/></svg></section>`);
     const HIT = [];
@@ -2336,7 +2359,11 @@ function renderResult(v, dry) {
     if (HIT.length) H.push(capt(`${HIT.map((x, i) => (i < HIT.length - 1 ? x[0] : x[1])).join(", ")} 해다.<br><em>${HIT.length > 1 ? `${["", "", "둘", "셋"][HIT.length]} 다 네가 물은 일에 걸려 있다.` : "그게 네가 물은 일에 걸려 있다."}</em>`));
     /* 12/17엔 판정 문장을 봉투에 가렸으나 2027-01-01부터 결론 한 줄은 연다(DIR). 때와 할 일은 계속 봉투 안 */
     H.push(DIR ? capt(`${DIR.k === 2 && HIT.length ? "그래도 겁먹지 마라." : "돌려 말하지 않으마."}<br><em>결론은 지금 말해 주마.</em>`) : capt(`${{ do: "해도 되는지, 언제가 좋은지는", be: "되는지, 언제 풀리는지는", how: `어떻게 되는지, ${HARD}는`, what: "무엇이 맞는지, 언제가 좋은지는" }[QK]}<br><em>따로 한 봉지 싸 두었다.</em>`));
-    H.push(`<section class="qenv io2"><i class="st">할미</i><small>${esc(NAME)}${hasJ(NAME) ? "이" : ""}가 물은 것</small><b>${esc(wishQ.length > 34 ? wishQ.slice(0, 33) + "…" : wishQ)}</b>${DIR ? `<small>결론부터 말하면</small><b class="dir">${DIR.big.replace(/\n/g, "<br>")}다.</b><small>봉투에 넣어 둔 것</small>` : "<small>할미의 답</small>"}<ul>${(DIR ? QROWS.slice(1) : QROWS).map((t) => `<li><span>${t}</span><u class="blur">●●● ●●●●</u></li>`).join("")}</ul></section>`);
+    /* 2027-01-02 결론이 «누구에게나 하는 말»로 읽혀, 까닭을 이 손님 글자로 한 번 풀어 준다.
+       가상 손님 15명 시험에서 AI가 여기를 쓰면 올해 없는 기운을 있다 하거나 «하는 건 된다»고 못 박아서, 이 칸과 채팅 4의 답은 AI가 바꾸지 않는다(SLOT_SEL·slotsOf에서 뺌) */
+    const DW = !DIR ? null : TP ? dirWhy(v, TP) : DK === "재회" ? null : yearWhy(v, DIR.k, nHits.length);
+    if (DW) H.push(RM(`8 결론 봉투 · 결론과 그 까닭은 이미 정해져 바로 위에 적혀 있음: «${DIR.big.replace(/\n/g, " ")}다». 봉투 속 항목 label 둘(${QROWS.slice(1).join(" / ")}에 해당하는 것)만 이 고민에 맞는 짧은 항목 이름으로. 때와 할 일은 쓰지 않음(봉투 안)`));
+    H.push(`<section class="qenv io2"><i class="st">할미</i><small>${esc(NAME)}${hasJ(NAME) ? "이" : ""}가 물은 것</small><b>${esc(wishQ.length > 34 ? wishQ.slice(0, 33) + "…" : wishQ)}</b>${DIR ? `<small>결론부터 말하면</small><b class="dir">${DIR.big.replace(/\n/g, "<br>")}다.</b>${DW ? `<p class="dirw">${DW.t}</p>` : ""}<small>봉투에 넣어 둔 것</small>` : "<small>할미의 답</small>"}<ul>${(DIR ? QROWS.slice(1) : QROWS).map((t) => `<li><span>${t}</span><u class="blur">●●● ●●●●</u></li>`).join("")}</ul></section>`);
     const DIRA = DIR && ({ 몸: ["올해는 몸부터 아껴야 한다.", "조심할 때만 잘 넘기면 된다.", "올해는 몸이 따라 준다."], 자식: ["올해는 재촉할 일이 아니다.", "때만 맞추면 수월하다.", "올해는 길이 열려 있다."] }[TP?.name] || ["올해는 서두를 일이 아니다.", "때만 맞추면 길이 있다.", "올해는 길이 열려 있다."])[DIR.k];
     H.push(PP([
       { q: QK === "be" ? "제 사주로 될 일이에요?" : QK === "what" ? "제 사주에 맞는 일이 있어요?" : "이 일, 제 사주랑 맞아요?", alt: QK === "do" ? "제가 욕심내는 거예요?" : QK === "be" ? "제가 너무 바라는 거예요?" : QK === "what" ? "지금 시작하기엔 늦은 거예요?" : "제가 괜히 걱정하는 거예요?", a: S0 ? `${NS(S0.seat)}에 <em>${S0.n}</em>가 있다. ${SHT[S0.n][1].replace("<br>", " ")}이야. 네가 물은 일, <em>네 사주에 없는 일은 아니다.</em>` : `${v.dm} ${JO(w, "은", "는")} 더뎌도 제 길은 찾아가는 글자다. 네가 물은 일, <em>네 사주로 못 할 일은 아니다.</em>` },
