@@ -1696,8 +1696,8 @@ function slotsOf(root, ppd) {
     if (late) continue;
     if (el.matches("section.pp")) {
       const P = ppd(+el.dataset.pp); if (!P) continue; const pr = P.r || r;
-      P.t.forEach((it, k) => ["q", "alt", "a", "fog"].forEach((f) => { if (it[f]) out.push({ k: f, t: it[f], pp: [+el.dataset.pp, k, f], r: `${pr} ‖ ${k + 1}번째 물음${it.lock ? "(잠긴 물음: 칩만, 답 없음)" : ""}` }); }));
-      if (P.say) out.push({ k: "say", t: P.say, pp: [+el.dataset.pp, -1, "say"], r: `${pr} ‖ 잠긴 물음을 누르면 나오는 할미 말` });
+      P.t.forEach((it, k) => (/^8 채팅 4/.test(pr) ? ["q", "alt"] : ["q", "alt", "a", "fog"]).forEach((f) => { if (it[f]) out.push({ k: f, t: it[f], pp: [+el.dataset.pp, k, f], r: `${pr} ‖ ${k + 1}번째 물음${it.lock ? "(잠긴 물음: 칩만, 답 없음)" : ""}` }); }));
+      if (P.say && !/^8 채팅 4/.test(pr)) out.push({ k: "say", t: P.say, pp: [+el.dataset.pp, -1, "say"], r: `${pr} ‖ 잠긴 물음을 누르면 나오는 할미 말` });
       continue;
     }
     const t = el.innerHTML.trim(); if (!plainT(t).trim()) continue;
@@ -1727,8 +1727,13 @@ function aiOk(o, n, lim, v) {
   if ((p.match(/●/g) || []).length !== (plainT(o).match(/●/g) || []).length) return null;
   return h;
 }
+/* 2027-01-02 무료 글을 지을 때 진짜 이름은 밖으로 보내지 않는다. 받침이 같은 가짜 이름으로 보내고 돌아온 글에서 되돌린다 */
+const AINM = (n) => { const c = (String(n).match(/[가-힣]$/) ? n.charCodeAt(n.length - 1) - 44032 : 0) % 28, L = c === 0 ? ["서우", "지유"] : c === 8 ? ["은설", "한별"] : ["은찬", "도윤"]; return L.find((x) => x !== n && !String(U.wish || "").includes(x)) || L[0]; };
+const AIMASK = (t, full, nm, fk) => { t = String(t || ""); if (full) t = t.split(full).join(fk); return nm && nm.length > 1 ? t.split(nm).join(fk) : t; };
+/* 때와 할 일은 처방전 몫이라 올해 달·날과 내년 뒤의 해는 보내지 않는다 */
 function aiFacts(v) {
-  const D = DR(v); const vv = { ...v }; delete vv.flow; delete vv.stages;
+  const D = DR(v); const vv = { ...v }; for (const k of ["flow", "stages", "months", "caution", "chance", "goodDays"]) delete vv[k];
+  if (Array.isArray(vv.years)) vv.years = vv.years.filter((x) => +x.y <= 2027);
   return { 손님: { 이름: U.name, 성별: U.gender === "m" ? "남" : "여", 나이: 2027 - U.y, 연애: U.love || "", 함께한때: U.loveLen || "", 고민: U.wish || "" }, 만세력: vv, 원국_자리끼리: D.natal, 비어있는자리: D.kong, 별: D.sha };
 }
 function aiStart(v) {
@@ -1736,12 +1741,17 @@ function aiStart(v) {
   const PS = PPD.length, html = renderResult(v, true), box = document.createElement("div"); box.innerHTML = html;
   const sl = slotsOf(box, (id) => PPD[id]); PPD.length = PS;
   const key = JSON.stringify([U.name, U.wish, U.love, sl.map((x) => x.t)]); if (key === AIS.key) return; 
-  Object.assign(AIS, { key, map: {}, done: false, slots: sl.map(({ k, t, i, n, r }) => ({ k, t, i, n, r, f: slotFacts(t) })) });
+  const full = String(U.name || "").trim(), nm = callName(full), fk = AINM(nm), w0 = U.wish, n0 = U.name; let sf, facts;
+  try { U.name = "김" + fk; U.wish = w0 ? AIMASK(w0, full, nm, fk) : w0; const b2 = document.createElement("div"); b2.innerHTML = renderResult(v, true); sf = slotsOf(b2, (id) => PPD[id]); facts = aiFacts(v); facts.손님.이름 = fk; }
+  finally { U.name = n0; U.wish = w0; PPD.length = PS; }
+  Object.assign(AIS, { key, map: {}, done: false, slots: sl.map(({ k, t, i, n }, j) => ({ k, t, i, n, r: sf[j]?.r, f: slotFacts(sf[j]?.t || "") })) });
+  if (sf.length !== sl.length) return;
+  const back = (x) => x.replace(new RegExp(fk + "[아야](?=[ ,.!?~…<]|$)", "g"), nm + voc(nm)).split(fk).join(nm);
   const my = key;
-  fetch(API, { method: "POST", headers: { "content-type": "application/json", ...(KEY ? { "x-halmi-key": KEY } : {}) }, body: JSON.stringify({ action: "free_text", ...(Q.get("m") === "s" ? { model: "claude-sonnet-5-5" } : {}), facts: aiFacts(v), slots: AIS.slots.map(({ k, i, n, r, f }) => ({ k, i, n, r, f })) }) }).then(async (r) => {
+  fetch(API, { method: "POST", headers: { "content-type": "application/json", ...(KEY ? { "x-halmi-key": KEY } : {}) }, body: JSON.stringify({ action: "free_text", ...(Q.get("m") === "s" ? { model: "claude-sonnet-5-5" } : {}), facts, slots: AIS.slots.map(({ k, i, n, r, f }) => ({ k, i, n, r, f })) }) }).then(async (r) => {
     if (!r.ok || !r.body) return;
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
-    const take = (ln) => { const m = ln.match(/^@(\d+)\s+(?:\[[^\]]*\]\s*)?(.*)$/); if (!m || AIS.key !== my) return; const s = AIS.slots[+m[1]]; if (!s) return; const h = aiOk(s.t, m[2], s.n, v); if (h) { AIS.map[s.i] = h; aiPush(s.i); } };
+    const take = (ln) => { const m = ln.match(/^@(\d+)\s+(?:\[[^\]]*\]\s*)?(.*)$/); if (!m || AIS.key !== my) return; const s = AIS.slots[+m[1]]; if (!s) return; const h = aiOk(s.t, back(m[2]), s.n, v); if (h) { AIS.map[s.i] = h; aiPush(s.i); } };
     for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); const ls = buf.split("\n"); buf = ls.pop(); ls.forEach(take); }
     if (buf) take(buf); AIS.done = true; console.log("AI 칸", Object.keys(AIS.map).length, "/", AIS.slots.length);
   }).catch(() => {});
